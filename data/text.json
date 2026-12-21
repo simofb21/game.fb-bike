@@ -1,0 +1,346 @@
+{
+  "@water_bottle": [
+    "Borraccia",
+    "Water Bottle"
+  ],
+  "@power_gel": [
+    "Boccettino",
+    "Power Gel"
+  ],
+  "@team_car": [
+    "Ammiraglia",
+    "Team Car"
+  ],
+  "@downhill_boost": [
+    "Discesa",
+    "Downhill Boost"
+  ],
+  "@wings": [
+    "Ali",
+    "Wings"
+  ],
+  "@ride": [
+    "GIOCA",
+    "RIDE"
+  ],
+  "@shop": [
+    "Negozio",
+    "Shop"
+  ],
+  "@rider": [
+    "Ciclista",
+    "Rider"
+  ],
+  "@statistics": [
+    "Statistiche",
+    "Statistics"
+  ],
+  "@goals": [
+    "Obiettivi",
+    "Goals"
+  ],
+  "@settings": [
+    "Impostazioni",
+    "Settings"
+  ],
+  "@save_error": [
+    "Errore salvataggio",
+    "Save error"
+  ],
+  "@skip_guide": [
+    "Salta guida",
+    "Skip guide"
+  ],
+  "@low_energy": [
+    "Energia bassa",
+    "Low energy"
+  ],
+  "@speed_bump": [
+    "Dosso",
+    "Speed bump"
+  ],
+  "@swipe_right": [
+    "Scorri a destra",
+    "Swipe right"
+  ],
+  "@swipe_up": [
+    "Scorri in alto",
+    "Swipe up"
+  ],
+  "@swipe_down": [
+    "Scorri in basso",
+    "Swipe down"
+  ],
+  "@d_change_lane": [
+    "D  /  →    Cambia corsia",
+    "D  /  →    Change lane"
+  ],
+  "@w_jump": [
+    "W  /  ↑    Salta",
+    "W  /  ↑    Jump"
+  ],
+  "@s_tuck": [
+    "S  /  ↓    Abbassati",
+    "S  /  ↓    Tuck"
+  ],
+  "@collect_the_gold_coin_for_the_shop": [
+    "Raccogli la moneta dorata per il negozio.",
+    "Collect the gold coin for the shop."
+  ],
+  "@blue_bottle_36_kj_at_zero_your_ride_ends": [
+    "Borraccia blu   +36 kJ. A zero la corsa termina.",
+    "Blue bottle   +36 kJ. At zero your ride ends."
+  ],
+  "@red_gel_14_km_h_bonuses_activate_automatically": [
+    "Gel rosso   +14 km/h. I bonus si attivano da soli.",
+    "Red gel   +14 km/h. Bonuses activate automatically."
+  ],
+  "@paused": [
+    "Pausa",
+    "Paused"
+  ],
+  "@resume": [
+    "Riprendi",
+    "Resume"
+  ],
+  "@finish": [
+    "Termina",
+    "Finish"
+  ],
+  "@ride_over": [
+    "Fine corsa",
+    "Ride over"
+  ],
+  "@ride_ended": [
+    "Manche conclusa",
+    "Ride ended"
+  ],
+  "@out_of_energy": [
+    "Energia esaurita",
+    "Out of energy"
+  ],
+  "@collision": [
+    "Collisione",
+    "Collision"
+  ],
+  "@retry": [
+    "Riprova",
+    "Retry"
+  ],
+  "@shop_label": [
+    "NEGOZIO",
+    "SHOP"
+  ],
+  "@weight_kg": [
+    "Peso (kg)",
+    "Weight (kg)"
+  ],
+  "@efficiency": [
+    "Efficienza",
+    "Efficiency"
+  ],
+  "@acceleration": [
+    "Accelerazione",
+    "Acceleration"
+  ],
+  "@agility": [
+    "Agilità",
+    "Agility"
+  ],
+  "@climb": [
+    "Salita",
+    "Climb"
+  ],
+  "@descent": [
+    "Discesa",
+    "Descent"
+  ],
+  "@equipped": [
+    "Equipaggiato",
+    "Equipped"
+  ],
+  "@equip": [
+    "Equipaggia",
+    "Equip"
+  ],
+  "@buy": [
+    "Acquista",
+    "Buy"
+  ],
+  "@skin": [
+    "Pelle",
+    "Skin"
+  ],
+  "@face": [
+    "Viso",
+    "Face"
+  ],
+  "@hair_colour": [
+    "Colore capelli",
+    "Hair colour"
+  ],
+  "@length": [
+    "Lunghezza",
+    "Length"
+  ],
+  "@hairstyle": [
+    "Acconciatura",
+    "Hairstyle"
+  ],
+  "@height": [
+    "Altezza",
+    "Height"
+  ],
+  "@build": [
+    "Fisico",
+    "Build"
+  ],
+  "@lean": [
+    "Magro",
+    "Lean"
+  ],
+  "@athletic": [
+    "Atletico",
+    "Athletic"
+  ],
+  "@strong": [
+    "Robusto",
+    "Strong"
+  ],
+  "@distance": [
+    "Distanza",
+    "Distance"
+  ],
+  "@rides": [
+    "Partite",
+    "Rides"
+  ],
+  "@time": [
+    "Tempo",
+    "Time"
+  ],
+  "@top_speed": [
+    "Velocità max",
+    "Top speed"
+  ],
+  "@balance": [
+    "Saldo",
+    "Balance"
+  ],
+  "@language": [
+    "Lingua",
+    "Language"
+  ],
+  "@quality": [
+    "Qualità",
+    "Quality"
+  ],
+  "@music": [
+    "Musica",
+    "Music"
+  ],
+  "@effects": [
+    "Effetti",
+    "Effects"
+  ],
+  "@camera_shake": [
+    "Vibrazioni",
+    "Camera shake"
+  ],
+  "@low": [
+    "Bassa",
+    "Low"
+  ],
+  "@medium": [
+    "Media",
+    "Medium"
+  ],
+  "@high": [
+    "Alta",
+    "High"
+  ],
+  "@reset_progress": [
+    "Azzera progressi",
+    "Reset progress"
+  ],
+  "@confirm_reset": [
+    "Conferma azzeramento",
+    "Confirm reset"
+  ],
+  "@bikes": [
+    "Biciclette",
+    "Bikes"
+  ],
+  "@wheels": [
+    "Ruote",
+    "Wheels"
+  ],
+  "@shoes": [
+    "Scarpe",
+    "Shoes"
+  ],
+  "@helmets": [
+    "Caschi",
+    "Helmets"
+  ],
+  "@kits": [
+    "Divise",
+    "Kits"
+  ],
+  "@light": [
+    "Leggere",
+    "Light"
+  ],
+  "@low_profile": [
+    "Profilo basso",
+    "Low profile"
+  ],
+  "@deep_section": [
+    "Profilo alto",
+    "Deep section"
+  ],
+  "@light_aero": [
+    "Aero leggere",
+    "Light aero"
+  ],
+  "@elite": [
+    "Vertice",
+    "Elite"
+  ],
+  "@white": [
+    "Bianche",
+    "White"
+  ],
+  "@black": [
+    "Nere",
+    "Black"
+  ],
+  "@two_tone": [
+    "Bicolore",
+    "Two tone"
+  ],
+  "@grey": [
+    "Grigie",
+    "Grey"
+  ],
+  "@laces": [
+    "Lacci",
+    "Laces"
+  ],
+  "@dial": [
+    "Rotella",
+    "Dial"
+  ],
+  "@classic": [
+    "Classico",
+    "Classic"
+  ],
+  "@vented": [
+    "Ventilato",
+    "Vented"
+  ],
+  "@time_trial": [
+    "Crono",
+    "Time trial"
+  ]
+}

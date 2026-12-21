@@ -4,6 +4,7 @@ const World=preload("world.gd")
 const Rider=preload("rider.gd")
 const Profile=preload("profile.gd")
 const R=preload("res://data/rules.gd")
+var words=JSON.parse_string(FileAccess.get_file_as_string("res://data/text.json"))
 var profile=Profile.new()
 var p
 var sound=preload("sound.gd").new()
@@ -29,9 +30,9 @@ var pause_on_blur=true
 const LIME="c0ff32"
 const INK="101824"
 const MUTED="b0c1cd"
-const POWERS=["Borraccia|Water Bottle","Boccettino|Power Gel","Ammiraglia|Team Car","Discesa|Downhill Boost","Ali|Wings"]
+const POWERS=["@water_bottle","@power_gel","@team_car","@downhill_boost","@wings"]
 func t(s):
- return s.get_slice("|",p.settings[0]) if "|" in s else s
+ return words[s][p.settings[0]] if words.has(s) else s
 func _ready():
  profile.read_save()
  p=profile.p
@@ -161,14 +162,14 @@ func home():
  label("G   A   M   E",47,183,300,27,19)
  button("",44,242,348,79,start,true)
  icon("play",68,263,36,INK)
- title("GIOCA|RIDE",123,259,32).add_theme_color_override("font_color",Color(INK))
+ title("@ride",123,259,32).add_theme_color_override("font_color",Color(INK))
  icon("right",339,268,26,INK)
  for i in 6:
   var x=44+i%2*180
   var y=337+int(i/2)*83
   button("",x,y,168,74,[garage,shop,look,stats,goals,settings][i])
   icon(["bike","cart","user","chart","cup","tune"][i],x+13,y+23,28)
-  label(["Garage","Negozio|Shop","Ciclista|Rider","Statistiche|Statistics","Obiettivi|Goals","Impostazioni|Settings"][i],x+49,y,119,74,17)
+  label(["Garage","@shop","@rider","@statistics","@goals","@settings"][i],x+49,y,119,74,17)
  rect(44,601,348,1,"354151")
  button("IT   /   EN",44,626,118,53,language)
  icon("cup",196,638,26)
@@ -178,7 +179,7 @@ func home():
  rect(471,649,4,68,LIME)
  label("FB-BIKE   /   "+R.NAMES[0][p.equip[0]].to_upper(),493,651,350,34,19)
  label(R.NAMES[4][p.equip[4]],493,680,340,29,16,MUTED)
- if profile.error: label("Errore salvataggio|Save error",477,55)
+ if profile.error: label("@save_error",477,55)
 func language():
  p.settings[0]=1-p.settings[0]
  profile.save()
@@ -204,7 +205,7 @@ func build_hud():
  if race.tutorial:
   rect(230,574,820,122)
   hud.append(label("",253,585,770,91,23))
-  button("Salta guida|Skip guide",1061,613,186,60,skip)
+  button("@skip_guide",1061,613,186,60,skip)
 func skip():
  race.tutorial=false
  race.next=race.meters+33
@@ -220,19 +221,20 @@ func update_hud():
  hud[2].color=Color("ff513a" if r.energy<22 else LIME)
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
  hud[4].text="Record   %d m"%maxf(r.meters,p.best)
- hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("Energia bassa|Low energy") if r.energy<22 else (t("Dosso|Speed bump")+"   −28%" if r.bump>0 else ""))
+ hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("@low_energy") if r.energy<22 else (t("@speed_bump")+"   −28%" if r.bump>0 else ""))
+ if r.drink>0 and not r.power: hud[5].text=t(POWERS[0])+"   kJ ↑"
  if hud.size()>6:
   if not r.tutorial: skip()
   else:
    var touch=DisplayServer.is_touchscreen_available()
-   hud[6].text=t((["Scorri a destra|Swipe right","Scorri in alto|Swipe up","Scorri in basso|Swipe down"] if touch else ["D  /  →    Cambia corsia|D  /  →    Change lane","W  /  ↑    Salta|W  /  ↑    Jump","S  /  ↓    Abbassati|S  /  ↓    Tuck"])[r.step] if r.step<3 else ["Raccogli la moneta dorata per il negozio.|Collect the gold coin for the shop.","Borraccia blu   +36 kJ. A zero la corsa termina.|Blue bottle   +36 kJ. At zero your ride ends.","Gel rosso   +14 km/h. I bonus si attivano da soli.|Red gel   +14 km/h. Bonuses activate automatically."][r.step-3])
+   hud[6].text=t((["@swipe_right","@swipe_up","@swipe_down"] if touch else ["@d_change_lane","@w_jump","@s_tuck"])[r.step] if r.step<3 else ["@collect_the_gold_coin_for_the_shop","@blue_bottle_36_kj_at_zero_your_ride_ends","@red_gel_14_km_h_bonuses_activate_automatically"][r.step-3])
 func pause():
  if state!="ride": return
  clear("pause")
  rect(430,210,420,307)
- label("Pausa|Paused",475,239,350,55,38)
- button("Riprendi|Resume",475,315,330,70,resume,true)
- button("Termina|Finish",475,401,330,65,finish)
+ label("@paused",475,239,350,55,38)
+ button("@resume",475,315,330,70,resume,true)
+ button("@finish",475,401,330,65,finish)
 func resume():
  clear("ride")
  build_hud()
@@ -240,13 +242,13 @@ func finish():
  news=profile.finish(race)
  clear("over")
  rect(0,0,485,720)
- label("Fine corsa|Ride over",47,53,400,75,50)
- var causes=["Manche conclusa|Ride ended","Energia esaurita|Out of energy","Collisione|Collision"]
+ label("@ride_over",47,53,400,75,50)
+ var causes=["@ride_ended","@out_of_energy","@collision"]
  label(causes[0 if race.end=="" else (1 if race.end=="energy" else 2)],50,134,400,48,25,LIME)
  label("%d m     /     %d FB"%[race.meters,race.coins],48,218,430,60,35)
  label("Record    %d m\nMax        %.1f km/h"%[p.best,race.peak],50,293,420,85,25)
  label("\n".join(news),50,388,430,94,20,LIME)
- button("Riprova|Retry",48,499,381,74,start,true)
+ button("@retry",48,499,381,74,start,true)
  button("Menu",48,590,381,65,home)
 func _notification(what):
  if pause_on_blur and what==NOTIFICATION_APPLICATION_FOCUS_OUT: pause()
@@ -336,7 +338,7 @@ func display():
  e[category]=index
  preview(e)
  panel(494)
- title("GARAGE" if not shopping else t("NEGOZIO|SHOP"),34,22,36)
+ title("GARAGE" if not shopping else t("@shop_label"),34,22,36)
  badge(303,23)
  for i in 5:
   button("",34+i*87,97,77,59,catalog.bind(i),category==i)
@@ -348,21 +350,21 @@ func display():
  var b=R.stats(e)
  for i in 7:
   var y=277+i*34
-  label(["Peso (kg)|Weight (kg)","Aero","Efficienza|Efficiency","Accelerazione|Acceleration","Agilità|Agility","Salita|Climb","Discesa|Descent"][i],36,y,173,32,18,MUTED)
+  label(["@weight_kg","Aero","@efficiency","@acceleration","@agility","@climb","@descent"][i],36,y,173,32,18,MUTED)
   rect(196,y+13,103,6,"344050")
   var limit=[14.,18.,10.,8.,9.,10.,8.][i]
   rect(196,y+13,103*b[i]/limit,6,LIME)
   label("%.1f   →   %.1f"%[a[i],b[i]],322,y,140,32,17,LIME if a[i]!=b[i] else "ffffff")
  var cost=R.PRICES[category][index]
  var own=profile.owned(category,index)
- var s=t("Equipaggiato|Equipped") if p.equip[category]==index else (t("Equipaggia|Equip") if own else (t("Acquista|Buy")+"   %d FB"%cost if cost>0 else "%d km"%(-cost)))
+ var s=t("@equipped") if p.equip[category]==index else (t("@equip") if own else (t("@buy")+"   %d FB"%cost if cost>0 else "%d km"%(-cost)))
  if index==p.equip[category] or (not own and (cost<0 or cost>p.coins)):
   rect(34,541,425,59,"1c2738")
   icon("check" if own else "coin",49,555,30,LIME if own else "ffce57")
   label(s,97,541,353,59,21)
  else: button(s,34,541,425,59,purchase,true)
  button("‹   Menu",34,625,201,57,home)
- button("Ciclista|Rider",246,625,213,57,look)
+ button("@rider",246,625,213,57,look)
  for i in 2:
   var x=521+i*674
   button("",x,321,58,77,cycle.bind(i*2-1))
@@ -377,10 +379,10 @@ func look():
  clear("look")
  preview(p.equip)
  rect(0,0,514,720)
- label("Ciclista|Rider",43,30,440,72,42)
+ label("@rider",43,30,440,72,42)
  for i in 7:
-  var name=t(["Pelle|Skin","Viso|Face","Colore capelli|Hair colour","Lunghezza|Length","Acconciatura|Hairstyle","Altezza|Height","Fisico|Build"][i])
-  var value=str(p.look[i]+1) if i<6 else t(["Magro|Lean","Atletico|Athletic","Robusto|Strong"][p.look[i]])
+  var name=t(["@skin","@face","@hair_colour","@length","@hairstyle","@height","@build"][i])
+  var value=str(p.look[i]+1) if i<6 else t(["@lean","@athletic","@strong"][p.look[i]])
   button(name+"     /     "+value,47,114+69*i,420,59,modify.bind(i))
  back()
  button("Garage",230,628,237,57,garage)
@@ -392,15 +394,15 @@ func modify(i):
 func stats():
  clear("stats")
  rect(0,0,544,720)
- label("Statistiche|Statistics",45,46,450,75,42)
+ label("@statistics",45,46,450,75,42)
  for i in 7:
-  label(["Distanza|Distance","Record","Partite|Rides","Tempo|Time","Bonus","Velocità max|Top speed","Saldo|Balance"][i],49,153+i*60,260,50,23,MUTED)
+  label(["@distance","Record","@rides","@time","Bonus","@top_speed","@balance"][i],49,153+i*60,260,50,23,MUTED)
   label(["%d m"%p.total,"%d m"%p.best,str(p.runs),"%d min"%(p.time/60),str(p.powers),"%.1f km/h"%p.peak,"%d FB"%p.coins][i],299,153+i*60,240,50,24)
  back()
 func goals():
  clear("goals")
  rect(0,0,536,720)
- label("Obiettivi|Goals",44,38,440,66,42)
+ label("@goals",44,38,440,66,42)
  label("%d m    /    +100 FB"%p.total,49,108)
  for i in 9:
   var km=R.MILE[i]
@@ -412,11 +414,11 @@ func settings():
  rect(0,0,520,720)
  for i in 6:
   var v=p.settings[i]
-  var s=["Lingua|Language","Qualità|Quality","Volume","Musica|Music","Effetti|Effects","Vibrazioni|Camera shake"][i]
-  var value=[["IT","EN"][p.settings[0]],t(["Bassa|Low","Media|Medium","Alta|High"][p.settings[1]]),str(v),str(v),str(v),["Off","On"][p.settings[5]]][i]
+  var s=["@language","@quality","Volume","@music","@effects","@camera_shake"][i]
+  var value=[["IT","EN"][p.settings[0]],t(["@low","@medium","@high"][p.settings[1]]),str(v),str(v),str(v),["Off","On"][p.settings[5]]][i]
   button(t(s)+"    /    "+value,45,43+i*73,421,60,change.bind(i))
  button("Tutorial",45,485,421,57,teach)
- button("Azzera progressi|Reset progress",45,554,421,57,confirm_reset)
+ button("@reset_progress",45,554,421,57,confirm_reset)
  back()
 func change(i):
  p.settings[i]=(p.settings[i]+1)%[2,3,11,11,11,2][i]
@@ -429,7 +431,7 @@ func teach():
 func confirm_reset():
  clear("reset")
  rect(0,0,520,720)
- button("Conferma azzeramento|Confirm reset",48,289,410,80,reset)
+ button("@confirm_reset",48,289,410,80,reset)
  back()
 func reset():
  profile=Profile.new()

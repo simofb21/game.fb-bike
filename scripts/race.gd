@@ -7,6 +7,7 @@ var time=0.
 var speed=25.
 var peak=25.
 var energy=100.
+var drink=0.
 var coins=0
 var bonuses=0
 var lane=0
@@ -73,6 +74,7 @@ func collect(b):
  bonuses+=1
  events.append(b)
  if b==0:
+  drink=1.45
   energy=minf(100,energy+R.WATER)
   return
  if power==4 and b!=4: return
@@ -93,6 +95,7 @@ func tick(dt):
  target*=.88 if energy<15 else 1.
  if low>0 and slope<0 and speed<target: acceleration*=1.+R.TUCK_DESCENT
  speed=move_toward(speed,target,dt*acceleration)
+ drink=maxf(0,drink-dt)
  bump=maxf(0,bump-dt)
  peak=maxf(peak,speed)
  meters+=speed*dt/3.6

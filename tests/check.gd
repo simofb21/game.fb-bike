@@ -116,11 +116,52 @@ func _initialize():
   a.tick(.01)
   b.tick(.01)
  check(b.meters>a.meters and a.energy!=b.energy,"gear")
+ endurance()
  call_deferred("scene_test")
+func endurance():
+ var sim=Race.new()
+ sim.rng.seed=1234
+ var peak_items=0
+ var target_lane=0
+ var hazards=0
+ var depleted=0
+ var total=0.
+ var elapsed=0.
+ # Follow grounded coin trails, using ordinary lane input and no free refills.
+ for tick in 36000:
+  if tick%6==0:
+   for item in sim.items:
+    if item.k==15 and not item.air and item.d>=sim.meters:
+     target_lane=item.l
+     break
+   if sim.lane!=target_lane: sim.action(signi(target_lane-sim.lane))
+  sim.tick(1./60)
+  sim.events.clear()
+  peak_items=maxi(peak_items,sim.items.size())
+  if sim.end!="":
+   if sim.end=="energy": depleted+=1
+   else: hazards+=1
+   total+=sim.meters
+   elapsed+=sim.time
+   sim=Race.new()
+   sim.rng.seed=1234+depleted+hazards
+   target_lane=0
+ print("600s simulation: ",total+sim.meters," m, ",hazards," crashes, ",depleted," exhaustions, peak ",peak_items)
+ check(absf(elapsed+sim.time-600)<.0001,"simulation time")
+ check(peak_items<100,"bounded encounters")
+ check(hazards==0,"follow the coin route")
 func scene_test():
  var main=load("res://scenes/main.tscn").instantiate()
  root.add_child(main)
  await process_frame
+ for key in main.words:
+  var entry=main.words[key]
+  check(entry.size()==2 and entry[0]!="" and entry[1]!="","translations "+key)
+ for path in ["res://scripts/main.gd","res://data/rules.gd"]:
+  var regex=RegEx.new()
+  regex.compile("@[a-z0-9_]+")
+  for result in regex.search_all(FileAccess.get_file_as_string(path)):
+   check(main.words.has(result.get_string()),result.get_string())
  for c in 5:
   main.catalog(c)
   for j in R.NAMES[c].size():
@@ -142,7 +183,10 @@ func scene_test():
  check(main.state=="over","over")
  main.start()
  check(main.race.coins==0 and main.race.meters==0,"restart")
+ main.p.settings[0]=0
+ check(main.t("@water_bottle")=="Borraccia","italiano")
  main.language()
+ check(main.t("@water_bottle")=="Water Bottle","english")
  main.settings()
  main.stats()
  main.goals()
