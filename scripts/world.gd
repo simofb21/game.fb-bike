@@ -8,6 +8,7 @@ var rng=RandomNumberGenerator.new()
 var asphalt
 var quality=1
 var landscape
+var leaves
 var team
 
 func setup():
@@ -23,6 +24,7 @@ func setup():
  ROUGHNESS=.92;
  }"""
  rng.seed=528
+ leaves=canopy()
  for i in 14:
   var seg=group(self)
   segments.append(seg)
@@ -37,7 +39,7 @@ func setup():
    for j in 14:
     var bush_x=rng.randf_range(6.7,9.1)*s
     if rng.randf()<.52:
-     ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2)
+     ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2).mesh=leaves
    var field=["adab52","c0a444","81934c","97a64a","b59747","899746"][rng.randi()%6]
    box(seg,field,s*38,-.55,0,65,.4,22)
    for j in 8:
@@ -47,10 +49,10 @@ func setup():
     var h=rng.randf_range(3.,8.)
     pipe(tree,"624734",Vector3.ZERO,Vector3.UP*h*.62,.32)
     if j%2:
-     ball(tree,"304c29",0,h*.62,0,1.46,h,1.45)
+     ball(tree,"304c29",0,h*.62,0,1.46,h,1.45).mesh=leaves
     else:
      for k in 4:
-      ball(tree,["516b2b","617c36","465f28","698436"][k],sin(k*2)*1.1,h*.67+rng.randf(),cos(k*2),3.7,3.8,3.4)
+      ball(tree,["516b2b","617c36","465f28","698436"][k],sin(k*2)*1.1,h*.67+rng.randf(),cos(k*2),3.7,3.8,3.4).mesh=leaves
    if (i+s)%5==0:
     var farm=group(seg,Vector3(26*s,0,0))
     box(farm,"e8ce9a",0,2,0,8,5,11)
@@ -301,3 +303,25 @@ func landscape_material():
  landscape.vertex_color_use_as_albedo=true
  landscape.vertex_color_is_srgb=true
  return landscape
+
+func canopy():
+ var base=SphereMesh.new()
+ base.radial_segments=14
+ base.rings=10
+ var arrays=base.get_mesh_arrays()
+ var vertices=arrays[Mesh.ARRAY_VERTEX]
+ var normals=arrays[Mesh.ARRAY_NORMAL]
+ var colours=PackedColorArray()
+ for i in vertices.size():
+  var v=vertices[i]
+  var n=sin(v.x*37+v.z*22)*sin(v.y*32+v.x*19)
+  vertices[i]=v*(1.+.18*n)
+  normals[i]=(v+Vector3(n*.16,n*.09,-n*.15)).normalized()
+  colours.append(Color.WHITE*(.83+.17*n+.25*v.y))
+  colours[i].a=1.
+ arrays[Mesh.ARRAY_VERTEX]=vertices
+ arrays[Mesh.ARRAY_NORMAL]=normals
+ arrays[Mesh.ARRAY_COLOR]=colours
+ var crown=ArrayMesh.new()
+ crown.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ return crown

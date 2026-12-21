@@ -53,7 +53,7 @@ func ball(p,c,x,y,z,w,h,d):
 func rod(n,a,b,w,f=1.):
  n.position=(a+b)*.5
  n.quaternion=Quaternion(Vector3.UP,(b-a).normalized())
- n.scale=Vector3(w,a.distance_to(b)*(1. if n.mesh is SphereMesh else .5),w*f)
+ n.scale=Vector3(w,a.distance_to(b)*(.5 if n.mesh is CylinderMesh else 1.),w*f)
 func pipe(p,c,a,b,w,f=1.):
  var n=shape(p,2,c,a,Vector3.ONE)
  rod(n,a,b,w,f)

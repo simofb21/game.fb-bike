@@ -7,3 +7,5 @@ M9 — 20080 controlli superati con Godot 4.7. Corretto test corsie per separare
 Grafica — Commit d13dea6 e 5fcb8ee su origin/main. Nuova home, garage con icone e barre, fondali originali AI garage e Toscana. Scartata la prima composizione a livelli che oscurava la strada. Quad al piano lontano verificato a 0, 52 e 165 m nel client nativo. Aggiunto controllo delle pendenze allo script di cattura. Cleanup esplicito nella cattura.
 
 Traffico — a1a72fb sincronizzato. Aggiunti passaggi iniziali garantiti di auto, scooter e camion, dosso non fatale e buca a geometria irregolare. Test dell'accelerazione chinata con moltiplicatori misurati 1,0000 su piano e salita e 1,0001 in discesa. Attivato noreply locale per i commit successivi. Lo script di acquisizione usa una sessione isolata con focus facoltativo per non fotografare il menu pausa.
+
+Ciclista — a645dfb su main. Sezioni anatomiche dedicate per arti e busto, profilo del casco con cinturini, bordi della divisa, marchio FB, pignoni, borraccia sul telaio, piega del manubrio e chiome irregolari. Test headless 20095 controlli senza errori. Nuova acquisizione e verifica Web in corso.
