@@ -4,6 +4,12 @@
 
 ![Una corsa in terza persona sulle strade di fb-bike-game](promo/ride.png)
 
+## Il cruscotto
+
+La lancetta indica la velocità massima raggiunta. Il contachilometri somma le distanze di tutte le corse. Accanto trovi il record su una singola corsa, le partite disputate e le monete raccolte in carriera e nell’ultima uscita. Il saldo in alto comprende anche i premi e diminuisce con gli acquisti. La barra indica il progresso verso il prossimo traguardo.
+
+![Cruscotto di fb-bike-game](promo/home.png)
+
 ## Una corsa senza traguardo
 
 Parti a **40 km/h** con **100 kJ**. La disposizione degli ostacoli cambia a ogni partita, il traffico si intensifica e la velocità cresce con la distanza. In salita consumi più energia. In discesa risparmi energie, ma hai meno tempo per reagire.

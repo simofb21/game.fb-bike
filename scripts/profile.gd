@@ -1,7 +1,7 @@
 extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
-const DEFAULT={"version":1,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":2,"collected":0,"last_coins":0,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -11,13 +11,13 @@ func read_save():
  if typeof(raw)!=TYPE_DICTIONARY:
   error=true
   return
- if str(raw.get("version",1)).to_float()>1:
+ if str(raw.get("version",1)).to_float()>DEFAULT.version:
   locked=true
   error=true
   return
  for k in DEFAULT:
   var v=raw.get(k)
-  if k!="version" and typeof(DEFAULT[k])==TYPE_INT and typeof(v)==TYPE_FLOAT and v>=0 and v<1e15: p[k]=int(v) if k in ["runs","coins","powers"] else v
+  if k!="version" and typeof(DEFAULT[k])==TYPE_INT and typeof(v)==TYPE_FLOAT and v>=0 and v<1e15: p[k]=int(v) if k in ["runs","coins","powers","collected","last_coins"] else v
   elif typeof(v)==TYPE_BOOL and k=="first": p.first=v
   elif typeof(v)==TYPE_ARRAY and typeof(DEFAULT[k])==TYPE_ARRAY:
    if k in ["owned","awards"]:
@@ -29,6 +29,15 @@ func read_save():
      if typeof(v[i])==TYPE_FLOAT and v[i]>=0 and v[i]<limits[k][i]: p[k][i]=int(v[i])
  for i in 5:
   if not owned(i,p.equip[i]): p.equip[i]=0
+ if raw.get("version",1)==1:
+  # Recover pickups from the old ledger, excluding achievement rewards.
+  var earned=p.coins
+  for c in R.PRICES.size():
+   for i in R.PRICES[c].size():
+    if R.PRICES[c][i]>0 and owned(c,i): earned+=R.PRICES[c][i]
+  for km in R.MILE:
+   if str(km)+" km" in p.awards: earned-=100
+  p.collected=maxi(0,earned)
 func save():
  if locked: return
  var f=FileAccess.open(PATH+".tmp",FileAccess.WRITE)
@@ -54,6 +63,8 @@ func finish(r):
  p.total+=r.meters
  p.time+=r.time
  p.coins+=r.coins
+ p.collected+=r.coins
+ p.last_coins=r.coins
  p.best=maxf(p.best,r.meters)
  p.peak=maxf(p.peak,r.peak)
  p.powers+=r.bonuses

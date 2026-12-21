@@ -151,35 +151,60 @@ func home():
  clear("home")
  race=Race.new()
  world.draw(race,0)
- angle=1.27
+ angle=1.98
  preview(p.equip)
- panel(436)
+ var dial=preload("instruments.gd").new()
+ dial.peak=p.peak
+ var goal=R.MILE.back()
+ var prev=0
+ for distance in R.MILE:
+  goal=distance
+  if p.total<distance*1000 or distance==R.MILE.back(): break
+  prev=distance
+ dial.progress=clampf((p.total/1000.-prev)/(goal-prev),0.,1.)
+ place(dial,0,0,660,720)
+ rect(0,0,1280,87,"070e17ec")
+ rect(0,86,1280,1,"35444f")
  for i in 3:
-  var stripe=rect(50+16*i,53,10,26,[LIME,LIME,"ffffff"][i])
-  stripe.rotation=.39
- label("G R A N   F O N D O",109,46,300,40,17,LIME)
- title("FB-BIKE",38,83,82)
- label("G   A   M   E",47,183,300,27,19)
- button("",44,242,348,79,start,true)
- icon("play",68,263,36,INK)
- title("@ride",123,259,32).add_theme_color_override("font_color",Color(INK))
- icon("right",339,268,26,INK)
- for i in 6:
-  var x=44+i%2*180
-  var y=337+int(i/2)*83
-  button("",x,y,168,74,[garage,shop,look,stats,goals,settings][i])
-  icon(["bike","cart","user","chart","cup","tune"][i],x+13,y+23,28)
-  label(["Garage","@shop","@rider","@statistics","@goals","@settings"][i],x+49,y,119,74,17)
- rect(44,601,348,1,"354151")
- button("IT   /   EN",44,626,118,53,language)
- icon("cup",196,638,26)
- label("%d m"%p.best,236,626,165,53,22)
- badge(1073,37)
- rect(471,649,384,64,"080d15d9")
- rect(471,649,4,68,LIME)
- label("FB-BIKE   /   "+R.NAMES[0][p.equip[0]].to_upper(),493,651,350,34,19)
- label(R.NAMES[4][p.equip[4]],493,680,340,29,16,MUTED)
- if profile.error: label("@save_error",477,55)
+  var stripe=rect(50+14*i,24,9,38,LIME if i<2 else "ffffff")
+  stripe.rotation=.34
+ title("FB-BIKE",98,13,42,218)
+ label("G A M E",302,24,110,40,17,LIME)
+ icon("coin",831,27,34,"ffce57")
+ label("%d FB"%p.coins,876,17,175,53,24,"ffdf89")
+ button("IT   /   EN",1050,17,116,53,language)
+ button("",1180,17,60,53,settings)
+ icon("tune",1195,28,30,"ffffff")
+ var max_label=label(t("@top_speed").to_upper(),103,243,242,31,16,MUTED)
+ max_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ var speed_label=title("%02d"%roundi(p.peak),116,261,72,211)
+ speed_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ label("km/h",164,351,120,31,20,LIME).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ label("%06d m"%int(p.total),93,402,260,35,23).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ var readouts=[["@collected",str(p.collected),"coin"],["Record","%d m"%p.best,"cup"],["@rides",str(p.runs),"chart"],["@last_coins","%d FB"%p.last_coins,"bike"]]
+ for i in readouts.size():
+  var row=readouts[i]
+  var y=136+i*78
+  icon(row[2],433,y+3,23,LIME)
+  label(row[0],465,y,166,28,17,MUTED)
+  label(row[1],433,y+27,190,39,26)
+ label("@next_goal" if p.total<goal*1000 else "@goals",50,481,260,35,19,MUTED)
+ label("%.2f / %d km"%[p.total/1000.,goal],259,479,278,39,21).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+ rect(50,527,487,1,"33404b")
+ rect(0,596,1280,124,"080e16f7")
+ rect(0,596,1280,1,"42505a")
+ for i in 5:
+  var x=33+165*i
+  var tab=button("",x,610,157,94,[garage,shop,look,stats,goals][i])
+  tab.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+  icon(["bike","cart","user","chart","cup"][i],x+60,620,37)
+  label(["Garage","@shop","@rider","@statistics","@goals"][i],x,660,157,36,19).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  if i>0: rect(x-5,628,1,58,"33404b")
+ button("",890,617,349,82,start,true)
+ icon("play",935,639,36,INK)
+ title("@ride",1009,635,34,168).add_theme_color_override("font_color",Color(INK))
+ icon("right",1179,643,29,INK)
+ if profile.error: label("@save_error",650,98)
 func language():
  p.settings[0]=1-p.settings[0]
  profile.save()
@@ -289,11 +314,11 @@ func _process(dt):
   return
  if state!="ride":
   var a=angle+.09*sin(clock*.45) if state=="home" else angle
-  cam.fov=36
+  cam.fov=41 if state=="home" else 36
   cam.position=Vector3(3.43*sin(a),1.26,3.43*cos(a))
   cam.look_at(Vector3(0,.84,0))
-  cam.h_offset=-.69 if state=="home" else -.74
-  cam.v_offset=0
+  cam.h_offset=-.96 if state=="home" else -.74
+  cam.v_offset=-.07 if state=="home" else 0
   return
  studio.surface.set_shader_parameter("offset_y",.335-Race.grade(race.meters)*.84+race.height*.014)
  cam.h_offset=0

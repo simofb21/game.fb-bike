@@ -22,6 +22,6 @@ World riutilizza quattordici segmenti da venti metri, ricostruendo la trasformaz
 
 Art e Rider costruiscono i componenti 3D e sincronizzano ruote, pedali, ginocchia e braccia. Studio gestisce ambiente, illuminazione e ombra del garage. Sound sintetizza PCM in memoria dopo il caricamento e inizia la riproduzione dopo un gesto dell'utente. Il catalogo è in data/rules.gd. Ogni voce di data/text.json ha versione italiana e inglese.
 
-Profile usa user://profile.json, versione 1, con scrittura temporanea e rinomina. Lo schema futuro blocca la sovrascrittura automatica. Il reset richiede conferma. I progressi del browser non vengono sincronizzati con quelli dell'eseguibile nativo.
+Profile usa user://profile.json, versione 2, con scrittura temporanea e rinomina. Lo schema futuro blocca la sovrascrittura automatica. Il reset richiede conferma. I progressi del browser non vengono sincronizzati con quelli dell'eseguibile nativo.
 
 Per un rilascio riproducibile usare un albero di export vuoto. Il pacchetto contiene i file del template più engine-notices.txt generato in locale. Non pubblicare il repository come build.

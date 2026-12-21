@@ -16,6 +16,7 @@ func launch():
  game.p.settings[1]=2
  game.quality()
  game.home()
+ for i in 55: await process_frame
  await process_frame
  await capture("home")
  game.garage()

@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
  await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
  await wait(5500);
  await shot('home')
- await page.mouse.click(154,212);await shot('ride')
+ await page.mouse.click(801,493);await shot('ride')
  const cdp=await page.context().newCDPSession(page);
  for(const [type,x] of [['touchStart',320],['touchMove',475],['touchEnd',475]])
   await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:260}]});
