@@ -1,6 +1,6 @@
 # Rapporto QA · fb-bike-game
 
-Build locale per valutazione. Non certificata da Combo. Risultati raccolti su Ubuntu con Godot 4.7 stable Compatibility.
+Build locale per valutazione. Risultati raccolti su Ubuntu con Godot 4.7 stable Compatibility.
 
 ## Verifiche eseguite
 
@@ -24,10 +24,9 @@ Il contatore browser misura callback della pagina, non frame reali della GPU. Il
 
 ## Pacchetto finale locale
 
-`./tools/package-combo.sh` ha verificato CRC, presenza dei file obbligatori, dimensioni, profondità e metodi ZIP. 10 file nella radice, 13.084.086 byte compressi, 42.850.936 estratti, file massimo 39.509.339 byte. Deflate, senza link né cifratura. Il sandbox ha bloccato i socket dell'editor durante l'export. Godot ha comunque prodotto l'esportazione release con esito positivo.
+`./tools/package-web.sh` ha verificato CRC, presenza dei file obbligatori e metodi ZIP. 10 file nella radice, 13.084.086 byte compressi, 42.850.936 estratti, file massimo 39.509.339 byte. Deflate, senza link né cifratura. Il sandbox ha bloccato i socket dell'editor durante l'export. Godot ha comunque prodotto l'esportazione release con esito positivo.
 
 ## Verifiche ancora aperte
 
 - Browser con accelerazione hardware, smartphone fisico Android/iOS, audio percepito e autoplay, sessione continua con profilo memoria e dati persistenti dopo riapertura del browser.
 - Bilanciamento con giocatori umani, leggibilità su schermi piccoli, test linguistici manuali e revisione delle animazioni. I modelli procedurali restano stilizzati. I veicoli usano movimenti relativi alla distanza e le buche simulano la profondità con bordi e superfici stratificate.
-- Collaudo nel contenitore reale Combo, inclusi salvataggi in iframe e policy di sicurezza. Nessun upload eseguito.

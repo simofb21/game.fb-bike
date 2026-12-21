@@ -6,7 +6,7 @@ Per un clone pulito su Ubuntu x86_64 scarica [Godot 4.7 stabile](https://github.
 
 - `./tools/test.sh` esegue la suite Godot in un profilo isolato.
 - `./tools/build-web.sh` esporta in builds/web.
-- `./tools/package-combo.sh` esporta, comprime e valida builds/fb-bike-game.zip.
+- `./tools/package-web.sh` esporta, comprime e valida builds/fb-bike-game.zip.
 - `./tools/capture.sh` rigenera i PNG promozionali e misura la corsa su desktop.
 - Per i test Web installa Playwright in .localdev con `npm install --prefix .localdev playwright` e `.localdev/node_modules/.bin/playwright install chromium`. Poi esegui `node tests/browser.cjs`. Il server temporaneo usa una sottocartella. Le schermate in /tmp richiedono ispezione visiva.
 

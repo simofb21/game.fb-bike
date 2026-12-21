@@ -1,4 +1,4 @@
-M1 — Repository iniziale con solo README conservato. Guida Combo consultata via curl. Godot 4.7 assente dal PATH, preparazione locale.
+M1 — Repository iniziale con solo README conservato. Godot 4.7 assente dal PATH, preparazione locale.
 M1 — Export release con template Web locale riuscito, 9 file, 10181131 byte ZIP. Sandbox blocca socket editor. M2–4 — Race e Rider in sviluppo.
 M2–8 — Menu, corsa, profilo, cataloghi, garage e tutorial avviati. Server sulla porta 8080. Primo passaggio Playwright 960×540 in /web/ ha evidenziato scala sfere e glifo pausa errati, corretti. Aggiunto MultiMesh per scenario.
 
@@ -12,8 +12,10 @@ Ciclista — a645dfb su main. Sezioni anatomiche dedicate per arti e busto, prof
 
 QA e localizzazione — bd67d7b pubblicato. 86 voci IT/EN in data/text.json. 20277 controlli headless superati. Test di 600 s a passo fisso, 8276,95 m, tre esaurimenti, zero collisioni seguendo le monete, picco 49 elementi attivi. Build con entrambi i moduli audio in 13057171 byte prima dell'aggiunta degli avvisi di licenza.
 
-Consegna locale — ea12577 su main. Report in docs/QA.md, guida tecnica in docs/DEVELOPMENT.md e scheda in docs/COMBO.md. ZIP verificato con avvisi di licenza, 13084086 byte. Riprendere dai test hardware, dispositivi reali, memoria e bilanciamento elencati nel report. Nessun upload su Combo.
+Consegna locale — ea12577 su main. Report in docs/QA.md e guida tecnica in docs/DEVELOPMENT.md. ZIP verificato con avvisi di licenza, 13084086 byte. Riprendere dai test hardware, dispositivi reali, memoria e bilanciamento elencati nel report.
 
 Partenza lanciata — 40 km/h, camera avvicinata e recupero dei frame lenti fino a 250 ms. Test a due secondi 22,15 m. Percorso simulato di 600 s con 9946,16 m e nessuna collisione seguendo le monete. 20278 controlli.
 
 Cruscotto — quadrante animato, velocità massima e contachilometri, saldo, monete totali e ultima corsa, partite, record, avanzamento traguardi. Salvataggi v2, migrazione dalla v1 per saldo + spese − premi verificata. 20289 controlli e cattura nativa 1600×900. La v1 non memorizzava le monete dell’ultima corsa.
+
+Documentazione — mantenute solo le istruzioni generiche per sviluppo ed export Web. Archivio locale generato da tools/package-web.sh.

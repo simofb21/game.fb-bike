@@ -69,4 +69,4 @@ Questa nuova versione riprende il gioco creato per fb-bike.it durante il terzo a
 
 [Configurazione, esportazione e test](docs/DEVELOPMENT.md) · [Game design](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
-[Rapporto test](docs/QA.md) · [Pubblicazione su Combo](docs/COMBO.md) · [Licenze delle risorse](LICENSES.md) · [Utilizzo dell'AI](AI_CONTENT.md)
+[Rapporto test](docs/QA.md) · [Licenze delle risorse](LICENSES.md) · [Utilizzo dell'AI](AI_CONTENT.md)
