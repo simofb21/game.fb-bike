@@ -6,7 +6,7 @@
 
 ## Una corsa senza traguardo
 
-Parti a **25 km/h** con **100 kJ**. La disposizione degli ostacoli cambia a ogni partita, il traffico si intensifica e la velocità cresce con la distanza. In salita consumi più energia. In discesa risparmi energie, ma hai meno tempo per reagire.
+Parti a **40 km/h** con **100 kJ**. La disposizione degli ostacoli cambia a ogni partita, il traffico si intensifica e la velocità cresce con la distanza. In salita consumi più energia. In discesa risparmi energie, ma hai meno tempo per reagire.
 
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.

@@ -16,7 +16,7 @@ Il README iniziale descriveva il gioco originale per fb-bike.it e la riscrittura
 
 ## Architettura
 
-La scena GranFondo avvia scripts/main.gd, che coordina UI, camera, input e cambio di stato. Race è la simulazione indipendente da rendering e audio. Divide il tempo in passi non superiori a 1/90 s durante il gioco e limita il recupero a 100 ms per frame. Quando il rendering scende sotto 10 FPS il tempo di gioco rallenta.
+La scena GranFondo avvia scripts/main.gd, che coordina UI, camera, input e cambio di stato. Race è la simulazione indipendente da rendering e audio. Divide il tempo in passi non superiori a 1/90 s durante il gioco e limita il recupero a 250 ms per frame. Quando il rendering scende sotto 4 FPS il tempo di gioco rallenta.
 
 World riutilizza quattordici segmenti da venti metri, ricostruendo la trasformazione di quattro sezioni per segmento dal profilo altimetrico analitico. Il ciclista resta vicino all'origine e le coordinate relative mantengono vicini anche gli oggetti visibili. Le ondate condividono la distanza di arrivo tra le corsie. La velocità relativa degli ostacoli mobili varia nella zona di avvicinamento. Ogni gruppo lascia una corsia indicata dalle monete. Le chiome e gli altri elementi statici sono raggruppati in MultiMesh. Lo sfondo è disegnato dietro la geometria con un quad e un materiale dedicato.
 

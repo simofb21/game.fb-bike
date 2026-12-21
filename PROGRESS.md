@@ -13,3 +13,5 @@ Ciclista — a645dfb su main. Sezioni anatomiche dedicate per arti e busto, prof
 QA e localizzazione — bd67d7b pubblicato. 86 voci IT/EN in data/text.json. 20277 controlli headless superati. Test di 600 s a passo fisso, 8276,95 m, tre esaurimenti, zero collisioni seguendo le monete, picco 49 elementi attivi. Build con entrambi i moduli audio in 13057171 byte prima dell'aggiunta degli avvisi di licenza.
 
 Consegna locale — ea12577 su main. Report in docs/QA.md, guida tecnica in docs/DEVELOPMENT.md e scheda in docs/COMBO.md. ZIP verificato con avvisi di licenza, 13084086 byte. Riprendere dai test hardware, dispositivi reali, memoria e bilanciamento elencati nel report. Nessun upload su Combo.
+
+Partenza lanciata — 40 km/h, camera avvicinata e recupero dei frame lenti fino a 250 ms. Test a due secondi 22,15 m. Percorso simulato di 600 s con 9946,16 m e nessuna collisione seguendo le monete. 20278 controlli.

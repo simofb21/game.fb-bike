@@ -192,8 +192,8 @@ func start():
  preview(p.equip)
  tuck=0
  fallen=0
- cam.position=Vector3(0,2.77,5.25)
- cam.fov=61
+ cam.position=Vector3(0,2.46,4.55)
+ cam.fov=67
  build_hud()
 func build_hud():
  rect(24,22,360,87)
@@ -298,7 +298,7 @@ func _process(dt):
  studio.surface.set_shader_parameter("offset_y",.335-Race.grade(race.meters)*.84+race.height*.014)
  cam.h_offset=0
  var r=race
- dt=minf(dt,.1)
+ dt=minf(dt,.25)
  var parts=ceili(dt*90)
  for i in parts: r.tick(dt/parts)
  world.draw(r,dt)
@@ -306,8 +306,8 @@ func _process(dt):
  rider.rotation.x=Race.grade(r.meters)
  tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
  rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4)
- cam.position=cam.position.lerp(Vector3(r.x*.64,2.77+r.height*.76,5.25),minf(1,dt*7))
- cam.fov=lerpf(cam.fov,59+r.speed*.105+(3 if r.power else 0),dt*2)
+ cam.position=cam.position.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
+ cam.fov=lerpf(cam.fov,63+r.speed*.105+(3 if r.power else 0),dt*2)
  cam.look_at(Vector3(cam.position.x*.72,1.01+r.height*.64+Race.grade(r.meters)*9,-5))
  cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
  update_hud()

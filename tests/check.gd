@@ -17,6 +17,10 @@ func _initialize():
  var r=idle()
  r.tick(.01)
  check(absf(r.meters-r.speed/360)<.00001 and r.energy<100,"integral")
+ var launch=idle()
+ for i in 120: launch.tick(1./60)
+ print("launch 2s: ",launch.meters," m")
+ check(launch.meters>21.5 and launch.meters<23,"rolling start")
  for a in [1,-1,-1]:
   r.action(a)
   for i in 40: r.tick(.01)
@@ -38,7 +42,7 @@ func _initialize():
   tucked.action(3)
   standard.tick(.05)
   tucked.tick(.05)
-  var ratio=(tucked.speed-25)/(standard.speed-25)
+  var ratio=(tucked.speed-R.SPEED)/(standard.speed-R.SPEED)
   check(absf(ratio-(1.0001 if d==165 else 1.))<1e-8,"downhill tuck")
   print("grade ",Race.grade(d)," acceleration ratio ",ratio)
  for action in [0,2]:
@@ -47,7 +51,7 @@ func _initialize():
   for i in 35: r.tick(.01)
   r.add(21,0,r.meters)
   r.tick(.01)
-  check(r.end=="" and (r.speed<20)==(action==0),"bump")
+  check(r.end=="" and (r.speed<R.SPEED*.8)==(action==0),"bump")
   var slowed=r.speed
   for i in 60: r.tick(.01)
   if action==0: check(r.speed>slowed,"recovery")
