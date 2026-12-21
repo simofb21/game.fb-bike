@@ -1,0 +1,1 @@
+Usare Godot 4.7 Compatibility. Commit Conventional Commits e push sul branch corrente dopo test superati per ogni milestone significativa. Niente force push, merge automatici o upload Combo. Eseguire tools/test.sh e tools/package-combo.sh dopo modifiche. Aggiornare PROGRESS.md con evidenze e limiti. Nessuna risorsa remota nel gioco.

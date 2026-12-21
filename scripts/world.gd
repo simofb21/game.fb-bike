@@ -1,0 +1,226 @@
+extends "res://scripts/art.gd"
+const Race=preload("res://scripts/race.gd")
+const Rider=preload("res://scripts/rider.gd")
+var segments=[]
+var pool={}
+var active={}
+var rng=RandomNumberGenerator.new()
+var asphalt
+var quality=1
+var team
+var hills=[]
+func setup():
+ asphalt=ShaderMaterial.new()
+ asphalt.shader=Shader.new()
+ asphalt.shader.code="""shader_type spatial;
+ varying vec3 pos;
+ void vertex(){pos=VERTEX;}
+ void fragment(){
+ float grit=fract(sin(dot(floor(pos.xz*85.),vec2(12.9898,78.233)))*43758.54);
+ float track=abs(fract(pos.x/3.)-.5);
+ ALBEDO=vec3(.112,.118,.128)+(grit-.5)*.043*(1.-smoothstep(2.,42.,-VERTEX.z))-.017*smoothstep(.22,.26,track);
+ ROUGHNESS=.92;
+ }"""
+ rng.seed=528
+ for i in 14:
+  var seg=group(self)
+  segments.append(seg)
+  for j in 4:
+   var slab=group(seg)
+   box(slab,"595959",0,-.093,0,10,.18,5.04).material_override=asphalt
+   for s in [-1,1]:
+    box(slab,WHITE,s*4.53,.002,0,.115,.008,5.03)
+    box(slab,"e2dfce",s*1.5,.003,0,.11,.008,2.4)
+    box(slab,"b8a689",s*5.25,-.11,0,1.1,.16,5.1)
+  for s in [-1,1]:
+   var field=["adab52","c0a444","81934c","97a64a","b59747","899746"][rng.randi()%6]
+   box(seg,field,s*38,-.55,0,65,.4,22)
+   for j in 8:
+    box(seg,"9b893e",s*(11+j*1.3),-.341,0,.31,.05,20)
+   for j in 6:
+    var tree=group(seg,Vector3(s*rng.randf_range(6.7,30),-.41,rng.randf_range(-10,10)))
+    var h=rng.randf_range(3.,8.)
+    pipe(tree,"624734",Vector3.ZERO,Vector3.UP*h*.62,.32)
+    if j%2:
+     ball(tree,"304c29",0,h*.62,0,1.46,h,1.45)
+    else:
+     for k in 4:
+      ball(tree,["516b2b","617c36","465f28","698436"][k],sin(k*2)*1.1,h*.67+rng.randf(),cos(k*2),3.7,3.8,3.4)
+   if (i+s)%5==0:
+    var farm=group(seg,Vector3(26*s,0,0))
+    box(farm,"e8ce9a",0,2,0,8,5,11)
+    for k in [-1,1]:
+     box(farm,"9e4832",2.15*k,5,0,4.7,.32,11.8).rotation.z=-k*.29
+     for z in [-4,0,4]:
+      for y in [1,3.3]: box(farm,"394638",4*k,y,z,.1,1.34,1.43)
+    box(farm,"cfb393",2,5.5,3,.75,2,.75)
+   for z in [-8,0,8]:
+    box(seg,WHITE,5.23*s,.32,z,.13,.93,.15)
+    box(seg,"b23429",5.23*s,.68,z,.14,.15,.16)
+   if i%3==0: box(seg,SILVER,5.23*s,.48,0,.13,.24,19.8)
+  pipe(seg,SILVER,Vector3(5.6,0,-6),Vector3(5.6,2.3,-6),.077)
+  for k in 2:
+   pipe(seg,"b9342a" if not k else WHITE,Vector3(5.6,2.3,-6+k*.04),Vector3(5.6,2.3,-5.95+k*.04),.83-k*.17)
+  box(seg,DARK,5.6,2.3,-5.87,.09,.43,.04)
+  batch(seg)
+ for i in 32:
+  var x=rng.randf_range(-290,290)
+  var h=rng.randf_range(35,110)
+  var hill=ball(self,"607d77" if i%2 else "84935a",x,-h*.22,-190-i%2*65,100,h,111)
+  hill.rotation.z=rng.randf_range(-.4,.4)
+  hills.append(hill)
+ team=vehicle(2,LIME)
+ for s in [-1,1]:
+  box(team,DARK,s*.46,1.59,0,.06,.12,2.5)
+  for j in [-1,1]: wheel(team,j*.54,1,false).position=Vector3(s*.46,1.98,j*.54)
+ team.visible=false
+func point(d,origin,x=0.):
+ return Vector3(Race.center(d)-Race.center(origin)+x,Race.elevation(d)-Race.elevation(origin),origin-d)
+func road(m):
+ var first=floori(m/20)-1
+ for i in 14:
+  var d=(first+i)*20.
+  var seg=segments[posmod(first+i,14)]
+  seg.visible=i<10+quality*2
+  seg.position=point(d,m)
+  seg.rotation.x=Race.grade(d)
+  for j in 4:
+   var slab=seg.get_child(j)
+   var z=d+j*5-7.5
+   var delta=point(z+2.5,d)-point(z-2.5,d)
+   slab.transform=Transform3D(Basis(Vector3.RIGHT,-seg.rotation.x),Vector3.ZERO)*Transform3D(Basis(Vector3.RIGHT,Vector3.UP,-delta/5),point(z,d))
+func vehicle(k,c):
+ var g=group(self)
+ var big=k in [4,14]
+ var h=2.95 if big else (2.24 if k==3 else 1.49)
+ var length=6. if big else 4.
+ var w=2.2 if big else 1.86
+ if k==14:
+  box(g,c,0,2.39,0,w,1.78,length)
+  for s in [-1,1]:
+   box(g,DARK,s*1.02,.86,0,.18,1.58,length)
+   box(g,LIME,0,1.56,2.99,2.2,.12,.08)
+   box(g,WHITE,s*.17,1.92,3.03,.47,.105,.05).rotation.z=s*.67
+ else:
+  box(g,c,0,.62,0,w,.78,length)
+  box(g,"253446",0,1.19,.1,w*.92,.57,length*.65)
+  box(g,c,0,1.5,.1,w*.94,.11,length*.66)
+  for s in [-1,1]:
+   box(g,c,s*.44*w,1.23,.23,.09,.64,.12)
+   box(g,c,s*w*.54,1.12,-.97,.23,.13,.23)
+  if k in [3,4]: box(g,c,0,h*.5+.23,.81,w,h-.28,length-1.6)
+  for s in [-1,1]:
+   box(g,"fff3bd",s*.31*w,.81,-length*.5,.48,.19,.06)
+   box(g,"df251a",s*.31*w,.81,length*.5,.48,.19,.06)
+  box(g,DARK,0,.54,-length*.5,.82,.33,.06)
+  box(g,WHITE,0,.42,-length*.5-.04,.46,.12,.035)
+ for s in [-1,1]:
+  for j in [-1,1]:
+   var v=Vector3(s*w*.47,.344,j*length*.33)
+   pipe(g,DARK,v-Vector3.RIGHT*.14,v+Vector3.RIGHT*.14,.69)
+   pipe(g,SILVER,v-Vector3.RIGHT*.15,v+Vector3.RIGHT*.15,.38)
+ return g
+func model(k):
+ if k<2:
+  var n=Rider.new()
+  add_child(n)
+  n.setup([1,0,0,0,7+k],[1,1,1,0,0,1,1],false)
+  return n
+ if k in [2,3,4,14]: return vehicle(k,["b93929","f2e7d4","58739a"][rng.randi()%3])
+ var g=group(self)
+ match k:
+  5,6:
+   for s in [-1,1]: wheel(g,s*.64,2,false)
+   ball(g,"e33921",0,.66,0,.57,.74,1.45)
+   ball(g,DARK,0,1.15,.1,.56,.82,.49)
+   ball(g,WHITE,0,1.66,0,.38,.43,.43)
+   ball(g,"fffabc",0,.85,-.71,.32,.27,.25)
+   for s in [-1,1]: pipe(g,DARK,Vector3(.23*s,1.36,0),Vector3(.31*s,.94,-.5),.135)
+  7:
+   ball(g,"17191e",0,.005,0,1.57,.026,1.09)
+  8:
+   box(g,DARK,0,.045,0,.53,.09,.53)
+   shape(g,3,"ff5814",Vector3(0,.35,0),Vector3(.44,.33,.44))
+   box(g,WHITE,0,.37,0,.247,.086,.247)
+  9,10,13:
+   var y=1.69 if k==13 else .86
+   for s in [-1,1]: box(g,SILVER,s*1.05,y*.5,0,.12,y,.17)
+   box(g,"ff641a",0,y,0,2.39,.38,.18)
+   for j in 6: box(g,WHITE,j*.37-.94,y,.1,.17,.39,.02).rotation.z=-.42
+   if k==10: box(g,"edb632",0,.35,0,2.4,.69,.66)
+  11:
+   for j in 5: ball(g,"796757",j*.3-.6,.13,sin(j)*.25,.48,.39,.43)
+  12: pipe(g,"975932",Vector3(-1,.21,0),Vector3(1,.21,0),.42)
+  15:
+   pipe(g,"ffab08",Vector3(0,0,-.055),Vector3(0,0,.055),.61)
+   for s in [-1,1]:
+    box(g,"fff695",0,0,s*.06,.084,.41,.018).rotation.z=-.32
+    box(g,"fff695",0,.09,s*.06,.28,.072,.018)
+  16,17:
+   var c="08cbfc" if k==16 else "ff4522"
+   pipe(g,c,Vector3(0,-.4,0),Vector3(0,.28,0),.39)
+   pipe(g,WHITE,Vector3(0,.24,0),Vector3(0,.36,0),.32)
+   pipe(g,DARK,Vector3(0,.35,0),Vector3(0,.45,0),.17)
+   for j in 2: box(g,WHITE,0,0,.19,.08,.28,.04).rotation.z=j*PI/2
+  18:
+   g.queue_free()
+   g=vehicle(2,LIME)
+   g.scale=Vector3.ONE*.37
+  19,20:
+   for s in [-1,1]:
+    for j in (4 if k==20 else 2): ball(g,WHITE if k==20 else LIME,s*.26,.16-j*.17,0,.19,.79,.13).rotation.z=-s*.91
+ return g
+func draw(r,dt):
+ road(r.meters)
+ for id in active.keys():
+  if not r.items.has(id):
+   active[id].visible=false
+   pool[id.k].append(active[id])
+   active.erase(id)
+ for o in r.items:
+  var z=r.depth(o)
+  if z>130: continue
+  var k=o.k
+  if not active.has(o):
+   if not pool.has(k): pool[k]=[]
+   active[o]=model(k) if pool[k].is_empty() else pool[k].pop_back()
+  var n=active[o]
+  n.visible=true
+  n.position=point(r.meters+z,r.meters,o.l*3)
+  n.rotation=Vector3(Race.grade(r.meters+z),PI if o.rate>1 else 0.,0)
+  if k<2: n.animate(dt,17,0.,0.,false,false)
+  if k>=15:
+   n.position.y+=(5.3 if o.air else .94)+.12*sin(4*r.time+o.d)
+   n.rotation.y=r.time*3 if k==15 else .48*sin(r.time*4)
+ team.visible=r.power==2
+ if team.visible:
+  var d=10+24*(1-smoothstep(0,1.3,minf(r.left,9-r.left)))
+  team.position=point(r.meters+d,r.meters,r.x)
+  team.rotation.x=Race.grade(r.meters+d)
+func batch(segment):
+ var groups={}
+ var originals=segment.get_children().slice(4)
+ for root in originals:
+  var parts=root.find_children("*","MeshInstance3D",true,false)
+  if root is MeshInstance3D: parts.append(root)
+  for part in parts:
+   if not groups.has(part.mesh): groups[part.mesh]=[]
+   groups[part.mesh].append(part)
+ var mat=StandardMaterial3D.new()
+ mat.vertex_color_use_as_albedo=true
+ mat.vertex_color_is_srgb=true
+ for mesh in groups:
+  var mm=MultiMesh.new()
+  mm.transform_format=MultiMesh.TRANSFORM_3D
+  mm.use_colors=true
+  mm.mesh=mesh
+  mm.instance_count=groups[mesh].size()
+  for i in mm.instance_count:
+   var part=groups[mesh][i]
+   mm.set_instance_transform(i,segment.global_transform.affine_inverse()*part.global_transform)
+   mm.set_instance_color(i,part.material_override.albedo_color.darkened(.24))
+  var node=MultiMeshInstance3D.new()
+  node.multimesh=mm
+  node.material_override=mat
+  segment.add_child(node)
+ for root in originals: root.free()

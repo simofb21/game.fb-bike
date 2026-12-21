@@ -1,0 +1,5 @@
+.localdev/
+.godot/
+builds/
+*.zip
+*.log

@@ -1,0 +1,39 @@
+const {chromium}=require('../.localdev/node_modules/playwright');
+const fs=require('node:fs'),http=require('node:http');
+const server=http.createServer((req,res)=>{
+ let f=req.url.slice(1);
+ if(f==='web/') f+='index.html';
+ if(!/^web\/index[.\w]+$/.test(f)||!fs.existsSync('builds/'+f)){res.writeHead(404);res.end();return}
+ res.setHeader('Content-Type',({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream');
+ fs.createReadStream('builds/'+f).pipe(res);
+});
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+ const errors=[];
+ try{
+ const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true});
+ page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,320))}});
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',req=>{if(/^https?:/.test(req.url())&&!req.url().startsWith('http://127.0.0.1:')) errors.push(req.url())});
+ const wait=ms=>page.waitForTimeout(ms)
+ const shot=async n=>{await wait(1050);await page.screenshot({path:'/tmp/'+n+'.png'});console.log(n)}
+ await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
+ await wait(5500);
+ await shot('home')
+ await page.mouse.click(154,212);await shot('ride')
+ const cdp=await page.context().newCDPSession(page);
+ for(const [type,x] of [['touchStart',320],['touchMove',475],['touchEnd',475]])
+  await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:260}]});
+ await shot('swipe')
+ await page.keyboard.press('w');await wait(1200)
+ await page.keyboard.press('s');await wait(1200)
+ await page.mouse.click(849,478);await wait(700)
+ console.log('RAF 960',await page.evaluate(()=>new Promise(resolve=>{let start=performance.now(),n=0;function frame(t){n++;if(t-start>=5000)resolve(n*1000/(t-start));else requestAnimationFrame(frame)}requestAnimationFrame(frame)})))
+ await shot('road')
+ await page.keyboard.press('Escape');await shot('pause')
+ await page.setViewportSize({width:1280,height:720});await shot('desktop')
+ await page.setViewportSize({width:1040,height:730});await shot('letterbox')
+ if(errors.length)throw Error(errors.join('\n').slice(0,800))
+ }finally{await browser.close()}
+})().finally(()=>server.close())

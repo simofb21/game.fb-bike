@@ -1,0 +1,5 @@
+M1 — Repository iniziale con solo README conservato. Guida Combo consultata via curl. Godot 4.7 assente dal PATH, preparazione locale.
+M1 — Export release con template Web locale riuscito, 9 file, 10181131 byte ZIP. Sandbox blocca socket editor. M2–4 — Race e Rider in sviluppo.
+M2–8 — Menu, corsa, profilo, cataloghi, garage e tutorial avviati. Server sulla porta 8080. Primo passaggio Playwright 960×540 in /web/ ha evidenziato scala sfere e glifo pausa errati, corretti. Aggiunto MultiMesh per scenario.
+
+M9 — 20080 controlli superati con Godot 4.7. Corretto test corsie per separare le ondate. Chromium SwiftShader 960×540 swipe osservato, 1280×720 e 1040×730 acquisiti. 1,44 callback RAF/s software prima della riduzione delle ombre. Ubuntu Intel UHD CML GT2 599 fotogrammi in 10012 ms a 1280×720. Avviso ObjectDB in uscita da indagare. Generati 3 PNG. Branch main, autorizzati commit e push dopo verifica.

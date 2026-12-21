@@ -1,0 +1,28 @@
+extends RefCounted
+const DURATION=[0.,7.,9.,5.,8.]
+const WEIGHTS=[52,20,12,10,6]
+const BOOST=[0,14,21,17,10]
+const COST=[1.,1.,.24,.56,.8]
+const WATER=36
+const SPEED=25.
+const MAX_SPEED=61.
+const MILE=[1,5,10,25,50,100,250,500,1000]
+const CATEGORY=["Biciclette|Bikes","Ruote|Wheels","Scarpe|Shoes","Caschi|Helmets","Divise|Kits"]
+const NAMES=[
+["Acciaio","Alluminio","Endurance","Aero","Climb","Y","Ostrica","V5","SL","Da Crono"],
+["Leggere|Light","Profilo basso|Low profile","Profilo alto|Deep section","Aero leggere|Light aero","Vertice|Elite"],
+["Bianche|White","Nere|Black","Bicolore|Two tone","Grigie|Grey","Lacci|Laces","Rotella|Dial"],
+["Classico|Classic","Aero","Salita|Climb","Ventilato|Vented","Crono|Time trial"],
+["Classic Black","Alpine White","Italian Racing","Midnight Blue","Forest Green","Carbon Red","Golden Edition","Ocean Blue","Sunset Orange","Mountain Pro","Winter Black","Winter Alpine","Aero White","Aero Black","Time Trial Red","Time Trial Silver","Gravel Olive","Endurance Blue","Heritage Edition","FB-BIKE Factory Racing"]]
+const PRICES=[[0,1500,2500,4500,5000,6000,7500,9000,12000,15000],[0,300,1200,2400,4000],[0,100,150,200,300,500],[0,150,220,340,450],[0,80,-1,100,120,160,-5,180,200,220,240,260,280,300,320,350,380,420,490,-10]]
+const COLORS=["202336","f8fafc","159968","162758","155138","cb253b","efbb50","008ecb","ff5622","917dda","10161c","a7dcef","ffffff","252525","f53332","97aabb","696d37","2249cd","9d374a","baff19"]
+# kg, aero, economy, acceleration, handling, climbing, descending
+const GEO=[[11,0,0,0,0,0,0],[9,1,1,2,2,1,0],[9,1,5,1,1,2,1],[9,7,2,2,0,0,5],[7,1,4,5,4,9,0],[8,4,2,3,7,3,1],[8,5,6,2,2,3,4],[8,6,3,7,4,4,4],[6,3,5,6,5,8,2],[9,10,3,1,-2,0,7]]
+static func stats(e):
+ var a=GEO[e[0]].duplicate()
+ var w=e[1]
+ a[0]=float(a[0])+[1.4,1.8,2.,1.5,1.3][w]
+ a[1]+=[0,1,4,3,4][w]+[0,2,0,0,3][e[3]]+int(e[4] in [12,13,14,15,19])
+ a[2]+=e[2]*.5+int(e[3] in [2,3])
+ a[4]+=int(w in [0,1,4])
+ return a
