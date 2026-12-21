@@ -1,14 +1,61 @@
-# game.fb-bike
-New version(made with the use of AI(Chatgpt Astra 6.3) of fb-bike game, the old game i realised when I was in third year of high school , for my (old) website , fb-bike.it 
+# fb-bike-game
 
-## fb-bike-game · Godot 4.7
+**Quanto lontano riesci a pedalare con una sola riserva di energia?** In questo endless runner ciclistico 3D attraversi la campagna su una strada a tre corsie. La bici avanza da sola. Tu scegli la traiettoria, eviti il traffico e decidi quando vale la pena spostarti per una borraccia o una fila di monete.
 
-Su questa macchina usa `./tools/run.sh` oppure `./tools/serve-web.sh` e apri http://127.0.0.1:8080/web/ dopo la build. A/D oppure frecce per le corsie, W o spazio per saltare, S per abbassarti, Esc per la pausa. Su touch scorri nelle quattro direzioni.
+![Una corsa in terza persona sulle strade di fb-bike-game](promo/ride.png)
 
-Per un clone pulito su Ubuntu x86_64 scarica [Godot 4.7 stabile](https://github.com/godotengine/godot-builds/releases/tag/4.7-stable) e i template della stessa release. Crea .localdev, copia nella cartella l'eseguibile rinominato godot e il file templates/web_nothreads_release.zip estratto dal TPZ. Servono Bash e Python 3. Gli script isolano dati e cache in .localdev. La sottocartella data conserva anche i progressi nativi. Nel browser i salvataggi dipendono da origine e memoria locale.
+## Una corsa senza traguardo
 
-- `./tools/test.sh` esegue la suite Godot in un profilo isolato.
-- `./tools/build-web.sh` esporta in builds/web.
-- `./tools/package-combo.sh` esporta, comprime e valida builds/fb-bike-game.zip.
-- `./tools/capture.sh` rigenera i PNG promozionali e misura la corsa su desktop.
-- Per i test Web installa Playwright in .localdev con `npm install --prefix .localdev playwright` e `.localdev/node_modules/.bin/playwright install chromium`. Poi esegui `node tests/browser.cjs`. Il server temporaneo usa una sottocartella. Le schermate in /tmp richiedono ispezione visiva.
+Parti a **25 km/h** con **100 kJ**. La disposizione degli ostacoli cambia a ogni partita, il traffico si intensifica e la velocità cresce con la distanza. In salita consumi più energia. In discesa risparmi energie, ma hai meno tempo per reagire.
+
+- **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
+- **Salta** per evitare buche, coni, detriti e tronchi.
+- **Abbassati** per passare sotto le barriere sospese e i rimorchi con il passaggio segnalato. I camion normali vanno evitati.
+- **Controlla i kJ** mentre raccogli le monete dorate. Una collisione o l'esaurimento dell'energia chiudono la corsa.
+
+Il risultato è la distanza percorsa. Nella schermata finale trovi il tuo record, la velocità massima e le monete guadagnate.
+
+## Cinque bonus da riconoscere al volo
+
+I bonus si attivano appena li raccogli. La borraccia ricarica l'energia senza interrompere gli altri effetti. Per gli effetti a tempo, l'HUD mostra quanti secondi restano.
+
+| Bonus | Cosa cambia |
+| --- | --- |
+| Borraccia | Recuperi 36 kJ, fino al massimo di 100. |
+| Boccettino | Per 7 secondi acceleri verso una velocità superiore di 14 km/h. Rimani vulnerabile al traffico. |
+| Ammiraglia | Segui la scia dell'auto di squadra per 9 secondi. Consumi meno e il percorso viene liberato. |
+| Discesa | Su tratti in pendenza puoi ottenere 5 secondi di accelerazione con consumo ridotto. |
+| Ali | Voli per 8 secondi sopra gli ostacoli e puoi cambiare corsia per raccogliere monete in aria. |
+
+## Costruisci la tua bici
+
+La prima bici è la **FB-BIKE Acciaio**. Nel garage puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
+
+Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
+
+Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 1.000 km. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
+
+## Comandi
+
+| Azione | Tastiera | Touch |
+| --- | --- | --- |
+| Sinistra e destra | A e D oppure ← e → | Scorri di lato |
+| Salto | W, ↑ o spazio | Scorri verso l'alto |
+| Posizione aerodinamica | S o ↓ | Scorri verso il basso |
+| Pausa | Esc | Tocca il pulsante di pausa |
+| Ruota la bici nel garage | Trascina con il mouse | Trascina sul modello |
+
+La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle impostazioni, dove trovi anche italiano e inglese, tre livelli di qualità grafica, vibrazioni della telecamera e controlli audio.
+
+## Come giocare
+
+- **Ubuntu** — Con Godot 4.7 apri `project.godot` e premi F5. Se hai configurato gli strumenti locali, usa `./tools/run.sh`.
+- **Browser** — Richiede WebGL 2. Dopo l'esportazione avvia `./tools/serve-web.sh` e apri [il gioco in locale](http://127.0.0.1:8080/web/). Su smartphone usa l'orientamento orizzontale.
+
+I progressi restano sul dispositivo, nel profilo locale dell'app o del browser. Cancellare i dati del sito può eliminare il salvataggio. Il gioco è per un solo giocatore, senza account, pubblicità o acquisti con denaro reale.
+
+## Il progetto
+
+Questa nuova versione riprende il gioco creato per fb-bike.it durante il terzo anno delle superiori. È sviluppata con Godot 4.7 e GDScript per desktop e Web, con l'assistenza di strumenti di intelligenza artificiale.
+
+[Configurazione, esportazione e test](docs/DEVELOPMENT.md) · [Game design](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)

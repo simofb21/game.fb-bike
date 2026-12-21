@@ -1,0 +1,15 @@
+## fb-bike-game · Godot 4.7
+
+Su questa macchina usa `./tools/run.sh` oppure `./tools/serve-web.sh` e apri http://127.0.0.1:8080/web/ dopo la build. A/D oppure frecce per le corsie, W o spazio per saltare, S per abbassarti, Esc per la pausa. Su touch scorri nelle quattro direzioni.
+
+Per un clone pulito su Ubuntu x86_64 scarica [Godot 4.7 stabile](https://github.com/godotengine/godot-builds/releases/tag/4.7-stable) e i template della stessa release. Crea .localdev, copia nella cartella l'eseguibile rinominato godot e il file templates/web_nothreads_release.zip estratto dal TPZ. Servono Bash e Python 3. Gli script isolano dati e cache in .localdev. La sottocartella data conserva anche i progressi nativi. Nel browser i salvataggi dipendono da origine e memoria locale.
+
+- `./tools/test.sh` esegue la suite Godot in un profilo isolato.
+- `./tools/build-web.sh` esporta in builds/web.
+- `./tools/package-combo.sh` esporta, comprime e valida builds/fb-bike-game.zip.
+- `./tools/capture.sh` rigenera i PNG promozionali e misura la corsa su desktop.
+- Per i test Web installa Playwright in .localdev con `npm install --prefix .localdev playwright` e `.localdev/node_modules/.bin/playwright install chromium`. Poi esegui `node tests/browser.cjs`. Il server temporaneo usa una sottocartella. Le schermate in /tmp richiedono ispezione visiva.
+
+## Provenienza
+
+Il README iniziale descriveva il gioco originale per fb-bike.it e la riscrittura assistita dall'AI. La nuova pagina principale presenta le meccaniche e le modalità di gioco. Il progetto usa la versione ufficiale Godot 4.7. Non sono inclusi gli eseguibili.
