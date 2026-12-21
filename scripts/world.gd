@@ -108,7 +108,30 @@ func vehicle(k,c):
   for s in [-1,1]:
    box(g,c,s*.44*w,1.23,.23,.09,.64,.12)
    box(g,c,s*w*.54,1.12,-.97,.23,.13,.23)
+  if k==2:
+   for s in [-1,1]:
+    box(g,"253446",0,1.18,s*1.40,1.66,.08,.91).rotation.x=s*.72
+    box(g,c,0,.955,s*1.64,1.84,.13,.69).rotation.x=s*.09
+    for j in [-1,1]:
+     box(g,c,j*.82,1.17,s*1.39,.075,.09,.91).rotation.x=s*.72
+     box(g,SILVER,j*.932,.89,s*.62,.03,.044,.23)
+  if k==4:
+   box(g,c,0,1.6,-2.16,w,2.4,1.69)
+   box(g,"1b3249",0,2.03,-3.02,1.96,.81,.048)
+   box(g,"262b32",0,1.18,-3.02,1.63,.65,.062)
+   for line in 5: box(g,SILVER,0,.95+line*.11,-3.06,1.47,.029,.045)
+   for j in [-1,1]:
+    box(g,DARK,j*1.22,2.2,-2.92,.17,.53,.19)
+    box(g,"1b3249",j*1.11,2.03,-2.27,.033,.81,1.17)
+    box(g,"ffaf23",j*.87,2.72,-3.04,.26,.087,.024)
+   h=3.35
   if k in [3,4]: box(g,c,0,h*.5+.23,.81,w,h-.28,length-1.6)
+  if k in [3,4]:
+   for j in [-1,1]:
+    box(g,"353b41",j*.44,1.56,length*.5+.03,.043,1.47,.047)
+    box(g,SILVER,j*.57,1.28,length*.5+.05,.21,.059,.047)
+    box(g,"ffae20",j*w*.506,.78,.85,.035,.086,length-1.74)
+   box(g,SILVER,0,h+.075,.81,w,.086,length-1.53)
   for s in [-1,1]:
    box(g,"fff3bd",s*.31*w,.81,-length*.5,.48,.19,.06)
    box(g,"df251a",s*.31*w,.81,length*.5,.48,.19,.06)
@@ -131,13 +154,62 @@ func model(k):
  match k:
   5,6:
    for s in [-1,1]: wheel(g,s*.64,2,false)
-   ball(g,"e33921",0,.66,0,.57,.74,1.45)
+   var enamel="d93127" if k==5 else "2c91a9"
+   ball(g,enamel,0,.64,0,.57,.66,1.41)
+   ball(g,enamel,0,.77,-.53,.61,.89,.41)
+   ball(g,"283949",0,1.05,-.56,.54,.42,.18)
+   box(g,DARK,0,1.06,-.44,.86,.06,.065)
+   for side in [-1,1]:
+    pipe(g,SILVER,Vector3(.34*side,1.06,-.42),Vector3(.46*side,1.29,-.45),.026)
+    ball(g,DARK,side*.46,1.3,-.45,.17,.12,.08)
+    pipe(g,DARK,Vector3(side*.24,.91,0),Vector3(side*.24,.37,-.16),.172)
+    ball(g,"fd9321",side*.24,.79,-.67,.106,.08,.09)
    ball(g,DARK,0,1.15,.1,.56,.82,.49)
    ball(g,WHITE,0,1.66,0,.38,.43,.43)
-   ball(g,"fffabc",0,.85,-.71,.32,.27,.25)
+   ball(g,"173049",0,1.67,-.143,.36,.19,.23)
+   ball(g,"fffabc",0,.85,-.735,.32,.27,.25)
    for s in [-1,1]: pipe(g,DARK,Vector3(.23*s,1.36,0),Vector3(.31*s,.94,-.5),.135)
   7:
-   ball(g,"17191e",0,.005,0,1.57,.026,1.09)
+   # Three concentric, chipped contours form the lip, inner wall and base.
+   var local=RandomNumberGenerator.new()
+   local.seed=621
+   var rings=[]
+   for j in 28:
+    var angle=j*TAU/28.
+    var radius=local.randf_range(.8,1.14)
+    rings.append(Vector3(cos(angle)*.99,0,sin(angle)*.69)*radius)
+   var st=SurfaceTool.new()
+   st.begin(Mesh.PRIMITIVE_TRIANGLES)
+   for j in 28:
+    var a=rings[j]
+    var b=rings[(j+1)%28]
+    for layer in 3:
+     var scale_a=[1.,.86,.68][layer]
+     var scale_b=[.86,.68,0.][layer]
+     var h1=[.023,.056,.018][layer]
+     var h2=[.056,.018,.018][layer]
+     var shade=Color(["696260","292422","100f11"][layer]).darkened(local.randf()*.29)
+     for v in [a*scale_a+Vector3.UP*h1,b*scale_a+Vector3.UP*h1,b*scale_b+Vector3.UP*h2,a*scale_a+Vector3.UP*h1,b*scale_b+Vector3.UP*h2,a*scale_b+Vector3.UP*h2]:
+      st.set_color(shade)
+      st.add_vertex(v)
+    if j%2==0:
+     var rim=a*1.03
+     ball(g,"484344",rim.x,.032,rim.z,.107,.079,.114)
+     if j%4==0: pipe(g,"161518",rim,rim*1.4+Vector3.UP*.021,.022)
+   var pothole=MeshInstance3D.new()
+   var mat=StandardMaterial3D.new()
+   mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+   mat.vertex_color_use_as_albedo=true
+   mat.vertex_color_is_srgb=true
+   st.generate_normals()
+   pothole.mesh=st.commit()
+   pothole.material_override=mat
+   g.add_child(pothole)
+  21:
+   for j in 9:
+    var x=(j-4)*.288
+    pipe(g,"f9bd08" if j%2 else DARK,Vector3(x-.145,-.232,0),Vector3(x+.145,-.232,0),.82)
+    box(g,WHITE,x,.138,.146,.1,.016,.06).rotation.x=.34
   8:
    box(g,DARK,0,.045,0,.53,.09,.53)
    shape(g,3,"ff5814",Vector3(0,.35,0),Vector3(.44,.33,.44))
@@ -189,7 +261,7 @@ func draw(r,dt):
   n.position=point(r.meters+z,r.meters,o.l*3)
   n.rotation=Vector3(Race.grade(r.meters+z),PI if o.rate>1 else 0.,0)
   if k<2: n.animate(dt,17,0.,0.,false,false)
-  if k>=15:
+  if k>=15 and k!=21:
    n.position.y+=(5.3 if o.air else .94)+.12*sin(4*r.time+o.d)
    n.rotation.y=r.time*3 if k==15 else .48*sin(r.time*4)
  team.visible=r.power==2

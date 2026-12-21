@@ -6,11 +6,12 @@ func capture(id):
  await RenderingServer.frame_post_draw
  var img=root.get_texture().get_image()
  print(id," ",img.get_size())
- img.save_png(("/tmp/" if id.begins_with("slope") else "res://promo/")+id+".png")
+ img.save_png(("/tmp/" if id.begins_with("slope") or id.begins_with("traffic") else "res://promo/")+id+".png")
 func launch():
  game=preload("res://scenes/main.tscn").instantiate()
  root.add_child(game)
  game.profile.locked=true
+ game.pause_on_blur=false
  game.p.equip=[0,0,0,0,0]
  game.p.settings[1]=2
  game.quality()
@@ -38,6 +39,12 @@ func launch():
   await process_frame
   if game.race.meters>=24: break
  await capture("ride")
+ for j in [1,2,3]:
+  game.race.meters=24.+36*j
+  game.race.lane=[1,0,-1,1][j]
+  game.race.x=game.race.lane*3.
+  await process_frame
+  await capture("traffic"+str(j))
  for d in [0.,52.,165.]:
   game.race.meters=d
   game.race.items.clear()

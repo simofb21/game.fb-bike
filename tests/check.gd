@@ -30,6 +30,31 @@ func _initialize():
    r.tick(.01)
    var safe=(action==2 and k in [7,8,11,12]) or (action==3 and k in [13,14])
    check((r.end=="")==safe,[k,action])
+ for d in [0.,52.,165.]:
+  var standard=idle()
+  var tucked=idle()
+  standard.meters=d
+  tucked.meters=d
+  tucked.action(3)
+  standard.tick(.05)
+  tucked.tick(.05)
+  var ratio=(tucked.speed-25)/(standard.speed-25)
+  check(absf(ratio-(1.0001 if d==165 else 1.))<1e-8,"downhill tuck")
+  print("grade ",Race.grade(d)," acceleration ratio ",ratio)
+ for action in [0,2]:
+  r=idle()
+  r.action(action)
+  for i in 35: r.tick(.01)
+  r.add(21,0,r.meters)
+  r.tick(.01)
+  check(r.end=="" and (r.speed<20)==(action==0),"bump")
+  var slowed=r.speed
+  for i in 60: r.tick(.01)
+  if action==0: check(r.speed>slowed,"recovery")
+ r=Race.new()
+ r.generate()
+ for k in [2,6,4,7,21]:
+  check(r.items.any(func(o): return o.k==k),"opening traffic")
  for b in 5:
   r=idle()
   r.energy=80
@@ -56,7 +81,7 @@ func _initialize():
   r.generate()
   var lanes={}
   for o in r.items:
-   if o.k>=15: continue
+   if o.k>=15 and o.k!=21: continue
    if not lanes.has(o.d):
     check((o.d-last-7)/(87./3.6)>6./9.,"reaction")
     last=o.d
@@ -101,7 +126,7 @@ func scene_test():
   for j in R.NAMES[c].size():
    main.cycle(1)
    await process_frame
- for k in 21:
+ for k in 22:
   var n=main.world.model(k)
   n.queue_free()
  main.teach()

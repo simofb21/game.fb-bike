@@ -25,6 +25,7 @@ var tuck=0.
 var news=[]
 var fallen=0.
 var clock=0.
+var pause_on_blur=true
 const LIME="c0ff32"
 const INK="101824"
 const MUTED="b0c1cd"
@@ -206,7 +207,7 @@ func build_hud():
   button("Salta guida|Skip guide",1061,613,186,60,skip)
 func skip():
  race.tutorial=false
- race.next=race.meters+48
+ race.next=race.meters+33
  p.first=false
  profile.save()
  clear("ride")
@@ -219,7 +220,7 @@ func update_hud():
  hud[2].color=Color("ff513a" if r.energy<22 else LIME)
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
  hud[4].text="Record   %d m"%maxf(r.meters,p.best)
- hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("Energia bassa|Low energy") if r.energy<22 else "")
+ hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("Energia bassa|Low energy") if r.energy<22 else (t("Dosso|Speed bump")+"   −28%" if r.bump>0 else ""))
  if hud.size()>6:
   if not r.tutorial: skip()
   else:
@@ -248,7 +249,7 @@ func finish():
  button("Riprova|Retry",48,499,381,74,start,true)
  button("Menu",48,590,381,65,home)
 func _notification(what):
- if what==NOTIFICATION_APPLICATION_FOCUS_OUT: pause()
+ if pause_on_blur and what==NOTIFICATION_APPLICATION_FOCUS_OUT: pause()
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
   if e.keycode==KEY_ESCAPE:
@@ -306,7 +307,7 @@ func _process(dt):
  cam.position=cam.position.lerp(Vector3(r.x*.64,2.77+r.height*.76,5.25),minf(1,dt*7))
  cam.fov=lerpf(cam.fov,59+r.speed*.105+(3 if r.power else 0),dt*2)
  cam.look_at(Vector3(cam.position.x*.72,1.01+r.height*.64+Race.grade(r.meters)*9,-5))
- cam.v_offset=p.settings[5]*.008*sin(clock*34)
+ cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
  update_hud()
  if r.end!="":
   clear("fall")

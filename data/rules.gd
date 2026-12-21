@@ -26,3 +26,4 @@ static func stats(e):
  a[2]+=e[2]*.5+int(e[3] in [2,3])
  a[4]+=int(w in [0,1,4])
  return a
+const TUCK_DESCENT=.0001

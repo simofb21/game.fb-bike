@@ -69,7 +69,8 @@ func update(dt,r,playing):
   for o in r.items:
    if o.k in [2,3,4,5,6]: near=maxf(near,1-absf(r.depth(o))/30)
   for event in r.events:
-   if event<0: effect("cash",.24)
+   if event==-2: effect("impact",.38,.63)
+   elif event<0: effect("cash",.24)
    else: effect("bonus",.4,.85+event*.16)
   r.events.clear()
  var fast=r.speed/60.

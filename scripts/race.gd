@@ -17,8 +17,10 @@ var height=0.
 var power=0
 var left=0.
 var grace=0.
+var bump=0.
+var training_car=-1.
 var end=""
-var next=48.
+var next=33.
 var waves=0
 var items=[]
 var events=[]
@@ -44,9 +46,18 @@ func generate():
   var safe=rng.randi_range(-1,1)
   var side=wrapi(safe+1,-1,2)
   var kind=rng.randi_range(0,14)
+  if waves<6:
+   kind=[2,6,4,7,5,3][waves]
+   side=[0,-1,1,0,1,-1][waves]
+   safe=wrapi(side+1,-1,2)
+  elif waves%3==0: kind=rng.randi_range(2,6)
   var rate=1.5 if kind in [0,2,3,4,5,6] else (.76 if kind==1 else 1.)
   add(kind,side,next,rate)
-  if rng.randf()<.2+.65*difficulty: add(rng.randi_range(7,14),wrapi(side+1,-1,2),next)
+  var other=-safe-side
+  if waves==0 or waves%4==2:
+   add(21,other,next)
+  elif rng.randf()<.32+.54*difficulty:
+   add(rng.randi_range(7,14),other,next)
   for i in 5: add(15,safe,next-8+i*3)
   if waves%2==0:
    var roll=rng.randi_range(1,100)
@@ -57,7 +68,7 @@ func generate():
    if b==3 and grade(next+8)>-.04: b=0
    add(16+b,safe,next+8)
   waves+=1
-  next+=lerpf(50.,34.,difficulty)+rng.randf()*7
+  next+=36. if waves<6 else lerpf(46.,34.,difficulty)+rng.randf()*7
 func collect(b):
  bonuses+=1
  events.append(b)
@@ -78,7 +89,11 @@ func tick(dt):
  var slope=grade(meters)
  var target=minf(R.MAX_SPEED,R.SPEED+meters*.023+time*.025)
  target+=stats[1]*.006*target-slope*(95.-stats[5]*5 if slope>0 else 115.+stats[6]*6)+R.BOOST[power]
- speed=move_toward(speed,target*(.88 if energy<15 else 1.),dt*(6+stats[3]*.6))
+ var acceleration=6+stats[3]*.6
+ target*=.88 if energy<15 else 1.
+ if low>0 and slope<0 and speed<target: acceleration*=1.+R.TUCK_DESCENT
+ speed=move_toward(speed,target,dt*acceleration)
+ bump=maxf(0,bump-dt)
  peak=maxf(peak,speed)
  meters+=speed*dt/3.6
  energy=maxf(0,energy-dt*(.53+speed*.019+minf(time/650,.32))*maxf(.38,1+slope*6)*(.85+stats[0]*.013-stats[2]*.019)*R.COST[power])
@@ -93,18 +108,28 @@ func tick(dt):
   if left<=0:
    if power in [2,4]: grace=1.
    power=0
- if tutorial and step>=3 and step<=5 and items.is_empty():
+ if tutorial and meters>training_car:
+  add([2,4,6][int(meters/32)%3],-1,meters+28,1.5)
+  training_car=meters+32
+ if tutorial and step>=3 and step<=5 and not items.any(func(item):return item.k>=15):
   add(12+step,lane,meters+10)
  if not tutorial: generate()
  for i in range(items.size()-1,-1,-1):
   var o=items[i]
   var z=depth(o)
   var k=o.k
-  if z< -10 or (k<15 and (power==2 and z<14 or (power==4 or grace>0) and z<6)):
+  if z< -10 or ((k<15 or k==21) and (power==2 and z<14 or (power==4 or grace>0) and z<6)):
    items.remove_at(i)
    continue
   if absf(x-o.l*3)>(1.23 if k in [2,3,4,9,10,13,14] else .78): continue
   if absf(z)>(3.4 if k in [4,14] else (2.3 if k in [2,3] else (1.25 if k<7 else .7))): continue
+  if k==21:
+   if height<.23:
+    bump=.86
+    speed*=.72
+    events.append(-2)
+   items.remove_at(i)
+   continue
   if k>=15:
    if o.air!=(height>2.): continue
    if k==15:
@@ -116,7 +141,7 @@ func tick(dt):
     step+=1
     if step==6:
      tutorial=false
-     next=meters+48
+     next=meters+33
    continue
   if k in [7,8,11,12] and height>.48: continue
   if k in [13,14] and low>0: continue
