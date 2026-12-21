@@ -4,7 +4,7 @@ var arms=[]
 var wheels=[]
 var wings=[]
 var body
-var phase=0.
+var phase=.54
 var tt=false
 var size_factor=1.
 var build=1.
@@ -12,7 +12,7 @@ var skin
 func setup(e,a,detail=true):
  var b=e[0]
  tt=b==9
- var kit=R.COLORS[e[4]]
+ var kit="213449" if e[4]==0 else R.COLORS[e[4]]
  var accent=[LIME,"2148bf","ef3634",WHITE][e[4]%4]
  var frame=R.COLORS[[8,1,7,5,4,9,6,14,15,19][b]]
  var width=[.028,.04,.05,.077,.034,.079,.062,.058,.032,.084][b]
@@ -55,58 +55,18 @@ func setup(e,a,detail=true):
  var bar=Vector3(0,.905,-.49)
  pipe(self,DARK,head,bar,.04)
  box(self,DARK,0,.905,-.49,.42,.032,.03)
- skin=["ffcfac","d99a70","ae6844","78422a","482a21"][a[0]]
+ skin=["da9671","b87450","955639","673921","412419"][a[0]]
  size_factor=.94+a[5]*.06
  build=[.9,1.,1.16][a[6]]
  body=group(self)
- ball(body,DARK,0,0,0,.34*build,.26,.29)
- var jersey=contour(body,"jersey",kit,[[0,.1,1,0],[.035,.85,.77,0],[.17,.87,.82,0],[.37,.79,.87,.012],[.64,.94,.76,.018],[.78,1.03,.72,.01],[.89,.94,.66,.01],[1,.33,1,0]])
- jersey.scale=Vector3(.4*build,.53,.42)
- jersey.position.y=.292
- pipe(body,accent,Vector3(0,.543,0),Vector3(0,.567,0),.179)
- pipe(body,DARK,Vector3(0,.078,-.142),Vector3(0,.524,-.14),.008)
- for s in [-1,1]:
-  pipe(body,accent,Vector3(s*.138,.14,.086),Vector3(s*.17,.46,.085),.018)
- var mark=Label3D.new()
- mark.text="FB"
- mark.font_size=50
- mark.outline_size=3
- mark.pixel_size=.00175
- mark.modulate=Color(WHITE if e[4] not in [1,11,12] else DARK)
- mark.position=Vector3(0,.339,.173)
- body.add_child(mark)
- for j in 3:
-  box(body,accent if j==1 else kit,(j-1)*.093,.19,.132,.088,.148,.035)
- box(body,accent,0,.385,.142,.27,.024,.016)
- var skull=group(body,Vector3(0,.69,-.066))
- skull.name="Head"
- ball(body,skin,0,.57,0,.14,.19,.14)
- for s in [-1,1]:
-  ball(skull,skin,s*.09,0,0,.031,.067,.039)
-  pipe(skull,DARK,Vector3(s*.096,.067,-.033),Vector3(s*.072,-.089,-.025),.012)
-  pipe(skull,DARK,Vector3(s*.088,.059,.054),Vector3(s*.072,-.089,-.025),.012)
-  pipe(skull,"17253a",Vector3(s*.098,.024,-.074),Vector3(s*.098,.029,.015),.013)
- ball(skull,skin,0,-.061,-.044,.143,.132,.137)
- ball(skull,"9a513f",0,-.071,-.11,.063,.008,.01)
- ball(skull,skin,0,0,0,.173+.013*a[1],.25,.214)
- ball(skull,skin,0,-.013,-.106,.037,.052,.043)
- ball(skull,"173951",0,.02,-.072,.206,.067,.115)
- var hair=["261812","663723","dfb362","b54c25","aba5a2"][a[2]]
- ball(skull,hair,0,.02,.055,.2,.19,.15)
- for i in a[3]+1:
-  ball(skull,hair,0,-i*.05,.105+i*.025,.055+.04*a[4],.087,.08)
- var helm=e[3]
- ball(skull,[WHITE,DARK,"ea5030",LIME,SILVER][helm],0,.102,.018,.234,.163,[.28,.33,.264,.296,.45][helm])
- for j in [3,1,5,6,2][helm]:
-  var offset=(j-([3,1,5,6,2][helm]-1)*.5)*.029
-  ball(skull,"374350",offset,.174-offset*offset*3,.02,.019,.023,.174)
+ dress(e,a,kit,accent)
  for s in [-1,1]:
   var hand=Vector3(s*(.11 if tt else .2),.9,-.68 if tt else -.53)
   pipe(self,DARK,Vector3(s*.2,.905,-.49),hand,.037)
   pipe(self,DARK,hand,hand+Vector3(0,-.13,.05),.031)
   ball(self,DARK,hand.x,.9,hand.z,.079,.081,.11)
   var winter=e[4] in [10,11]
-  arms.append([s,hand,limb(2,kit),limb(3,kit if winter else skin),ball(self,kit if winter else skin,0,0,0,.085,.089,.092),pipe(self,accent,Vector3.ZERO,Vector3.UP,.1)])
+  arms.append([s,hand,make_limb(false,kit,accent,winter)])
   var drop=hand+Vector3(0,-.13,.05)
   for j in 6:
    var p1=float(j)*PI/6
@@ -118,7 +78,7 @@ func setup(e,a,detail=true):
   for j in (5 if e[2]==4 else 2):
    box(shoe,DARK if e[2]!=1 else WHITE,0,.041,-.015-j*.014,.085,.011,.009)
   if e[2]==5: ball(shoe,SILVER,s*.05,.02,0,.032,.032,.032)
-  legs.append([s,shoe,limb(0,DARK),limb(1,DARK if winter else skin),pipe(self,SILVER,crank,Vector3.ZERO,.023),ball(self,WHITE,0,0,0,1,1,1),ball(self,DARK if winter else skin,0,0,0,.109,.126,.118),pipe(self,accent,Vector3.ZERO,Vector3.UP,.1)])
+  legs.append([s,shoe,make_limb(true,"101421",accent,winter),pipe(self,SILVER,crank,Vector3.ZERO,.023)])
   var wing=group(body,Vector3(.15*s,.38,.1))
   wings.append(wing)
   for j in 9:
@@ -128,10 +88,10 @@ func animate(dt,speed,tuck,lean,tired,fly):
  phase+=dt*(4.6+speed*.074)*(.73 if tired else 1.)
  for w in wheels: w.rotation.x-=dt*speed/1.224
  rotation.z=lerpf(rotation.z,lean,minf(1,dt*11))
- body.position=Vector3(.013*sin(phase),1.01+.012*cos(2*phase),.11 if tt else .19)
+ body.position=Vector3(.013*sin(phase),1.01+.006*cos(2*phase),.11 if tt else .19)
  body.scale.y=size_factor
- body.rotation.x=-(1.0 if tt else .76)-tuck*(.39 if tt else .63)-(.07 if tired else 0.)
- body.get_node("Head").rotation.x=-body.rotation.x*.83
+ body.rotation.x=-(1.0 if tt else .885)-tuck*(.39 if tt else .50)-(.07 if tired else 0.)
+ body.get_node("Head").rotation.x=-body.rotation.x*.77
  for i in 2:
   var leg=legs[i]
   var s=leg[0]
@@ -142,19 +102,13 @@ func animate(dt,speed,tuck,lean,tired,fly):
   var hip=body.position+Vector3(.091*s,0,0)
   var line=foot-hip
   var knee=(foot+hip)*.5+Vector3(0,-line.z,line.y).normalized()*sqrt(maxf(.003,.438*.438-line.length_squared()*.25))
-  rod(leg[2],hip.lerp(knee,-.12),knee.lerp(hip,.02),.154*build,1.1)
-  leg[6].position=knee
-  rod(leg[7],hip.lerp(knee,.849),hip.lerp(knee,.903),.12*build,1.15)
-  rod(leg[3],knee.lerp(foot,-.09),foot,.094*build,1.19)
-  rod(leg[5],foot,foot.lerp(knee,.36),.084)
-  rod(leg[4],Vector3(s*.104,.31,.06),foot-Vector3(0,.04,0),.027)
+  pose(leg[2],hip,knee,foot)
+  leg[1].rotation.x=-.14+.14*s*cos(phase)
+  rod(leg[3],Vector3(s*.104,.31,.06),foot-Vector3(0,.04,0),.027)
   var arm=arms[i]
-  var shoulder=body.transform*Vector3(.174*s*build,.443,0)
-  var elbow=(shoulder+arm[1])*.5+Vector3(s*.055,-.05,.076+tuck*.11)
-  rod(arm[2],shoulder.lerp(elbow,-.16),elbow.lerp(shoulder,-.14),.113*build)
-  rod(arm[3],elbow.lerp(arm[1],-.14),arm[1],.084*build)
-  arm[4].position=elbow
-  rod(arm[5],shoulder.lerp(elbow,.79),shoulder.lerp(elbow,.87),.096*build)
+  var shoulder=body.transform*Vector3(.158*s*build,.412,.009)
+  var elbow=(shoulder+arm[1])*.5+Vector3(s*.048,-.066,.118+tuck*.11)
+  pose(arm[2],shoulder,elbow,arm[1])
 
 # Rings run from hip or shoulder to the distal joint in local +Y.
 static var contours={}
@@ -179,10 +133,122 @@ func contour(parent,id,colour,profile):
  var n=ball(parent,colour,0,0,0,1,1,1)
  n.mesh=contours[id]
  return n
-func limb(kind,colour):
- var profiles=[
- [[0,.01,1,0],[.05,.84,1,0],[.2,1.08,1.05,0],[.45,1.04,1.1,0],[.72,.87,1.12,0],[.93,.7,1,0],[1,.01,1,0]],
- [[0,.01,1,0],[.07,.86,1,0],[.22,.93,1.08,0],[.36,1.08,1.14,0],[.53,.96,1.13,0],[.8,.64,1,0],[.96,.68,1,0],[1,.01,1,0]],
- [[0,.01,1,0],[.13,.97,1,0],[.31,1.07,1.06,0],[.61,.91,1,0],[.91,.73,1,0],[1,.01,1,0]],
- [[0,.1,1,0],[.09,.92,1,0],[.27,1.06,1.04,0],[.5,.89,1,0],[.88,.62,1,0],[1,.52,1,0]]]
- return contour(self,kind,colour,profiles[kind])
+func make_limb(is_leg,colour,accent,winter):
+ # Continuous loft from hip to ankle or shoulder to wrist. A narrow
+ # transition around t=.5 rotates the cross sections with both bones.
+ var profile=[
+  [0,.28,1,0],[.025,.84,1,0],[.075,1.,1.04,0],[.13,1.05,1.11,0],
+  [.21,1.,1.1,0],[.29,.91,1.16,0],[.375,.77,1.18,0],[.39,.72,1.16,0],
+  [.445,.62,1.14,0],[.47,.626,1.12,0],[.486,.64,1.13,0],[.50,.651,1.15,0],[.514,.641,1.139,0],[.53,.61,1.12,0],
+  [.568,.55,1.09,0],[.62,.602,1.23,.035],[.67,.62,1.29,.05],
+  [.72,.56,1.31,.043],[.78,.44,1.3,.019],[.84,.37,1.23,.006],
+  [.912,.329,1.26,0],[.96,.367,1.18,0],[1,.34,1.11,0]] if is_leg else [
+  [0,.39,1,0],[.04,.98,1,0],[.10,1.12,1,0],[.16,1.07,1.01,0],
+  [.22,.97,1.04,0],[.3,.956,1.06,0],[.38,.83,1.11,0],
+  [.39,.80,1.07,0],[.46,.67,1,0],[.50,.72,1.08,0],[.54,.71,1.,0],
+  [.622,.80,1.12,0],[.68,.754,1.06,0],[.76,.66,1,0],[.85,.54,.99,0],
+  [.91,.49,1,0],[.94,.548,1.,0],[1,.53,1.15,0]]
+ var n=contour(self,"leg" if is_leg else "arm",colour,profile)
+ n.custom_aabb=AABB(Vector3(-.6,0,-1),Vector3(1.2,2,2))
+ var shader=ShaderMaterial.new()
+ shader.shader=preload("kit/racer.gdshader")
+ shader.set_shader_parameter("leg",is_leg)
+ shader.set_shader_parameter("long_kit",winter)
+ shader.set_shader_parameter("skin",Color(skin))
+ shader.set_shader_parameter("fabric",Color(colour))
+ shader.set_shader_parameter("trim",Color(accent))
+ shader.set_shader_parameter("width",build)
+ n.material_override=shader
+ return shader
+func pose(mat,a,b,c):
+ mat.set_shader_parameter("root_joint",a)
+ mat.set_shader_parameter("bend",b)
+ mat.set_shader_parameter("tip",c)
+func tailored(parent,id,colour,profile,at,dimensions):
+ var n=contour(parent,id,colour,profile)
+ n.position=at
+ n.scale=dimensions
+ return n
+func dress(e,a,kit,accent):
+ var bib="101421"
+ var torso=tailored(body,"race-fit",kit,[
+  [0,.57,.72,0],[.052,.83,.76,0],[.13,.862,.76,0],[.21,.812,.73,.01],
+  [.25,.806,.749,.012],[.275,.813,.731,.013],[.31,.796,.73,.019],
+  [.38,.783,.748,.022],[.47,.823,.732,.03],[.56,.885,.72,.036],
+  [.65,.944,.69,.041],[.73,.973,.69,.046],[.78,1.,.658,.05],
+  [.83,.967,.629,.055],[.877,.846,.62,.053],[.93,.568,.751,.027],
+  [1,.392,1.,.005]],Vector3(0,.239,0),Vector3(.406*build,.61,.397))
+ var weave=ShaderMaterial.new()
+ weave.shader=preload("kit/jersey.gdshader")
+ weave.set_shader_parameter("cloth",Color(kit))
+ weave.set_shader_parameter("trim",Color(accent))
+ torso.material_override=weave
+ ball(body,bib,0,.005,.006,.326*build,.233,.283)
+ var patch=Label3D.new()
+ patch.text="FB"
+ patch.font_size=42
+ patch.pixel_size=.0022
+ patch.modulate=Color("f1f6fc" if e[4] not in [1,11,12] else bib)
+ patch.outline_size=0
+ patch.position=Vector3(0,.36,.161)
+ body.add_child(patch)
+ var neck=Vector3(0,.585,.005)
+ pipe(body,skin,Vector3(0,.514,.006),neck+Vector3(0,.049,-.028),.132)
+ pipe(body,kit,Vector3(0,.513,0),Vector3(0,.551,0),.171)
+ var skull=group(body,Vector3(0,.666,-.052))
+ skull.name="Head"
+ tailored(skull,"face",skin,[
+  [0,.15,1,-.38],[.038,.43,1.09,-.328],[.103,.624,1.17,-.228],
+  [.19,.794,1.16,-.122],[.31,.895,1.14,-.051],[.425,.976,1.12,0],
+  [.51,.952,1.16,.037],[.62,.984,1.17,.029],[.737,.981,1.17,.023],
+  [.845,.84,1.21,.013],[.945,.58,1.17,0],[1,.04,1,0]],
+  Vector3(0,-.002,0),Vector3(.166+.009*a[1],.231,.194))
+ ball(skull,skin,0,-.032,-.109,.035,.041,.045).rotation.x=.34
+ ball(skull,"823e2b",0,-.065,-.113,.052,.006,.009)
+ var hair=["251b18","603921","ae7542","9b4726","807e81"][a[2]]
+ ball(skull,hair,0,.023,.064,.186,.166,.134)
+ for i in a[3]+1:
+  ball(skull,hair,0,-.027-i*.039,.109+i*.026,.057+.029*a[4],.083,.076)
+ for s in [-1,1]:
+  ball(skull,skin,s*.086,-.013,.018,.026,.057,.032)
+  ball(skull,"80412e",s*.098,-.012,.02,.004,.03,.013)
+  pipe(skull,bib,Vector3(s*.088,.045,-.049),Vector3(s*.067,-.079,-.036),.009)
+  pipe(skull,bib,Vector3(s*.087,.032,.066),Vector3(s*.067,-.079,-.036),.009)
+  pipe(skull,bib,Vector3(s*.067,-.079,-.036),Vector3(s*.036,-.1,-.061),.01)
+  pipe(skull,DARK,Vector3(s*.092,.015,-.062),Vector3(s*.09,.016,.026),.012)
+ # Wraparound, mirrored shield with an upper frame.
+ var visor=tailored(skull,"visor","0c3953",[
+  [0,.7,.54,-.055],[.12,.88,.68,-.022],[.58,1.,.727,0],
+  [.92,1.,.746,0],[1,.94,.73,.004]],Vector3(0,.004,-.074),Vector3(.195,.056,.158))
+ var glass=StandardMaterial3D.new()
+ glass.albedo_color=Color("136e86")
+ glass.metallic=.61
+ glass.roughness=.15
+ glass.rim_enabled=true
+ glass.rim=.6
+ visor.material_override=glass
+ ball(skull,DARK,0,.033,-.074,.209,.017,.127)
+ helmet(skull,e[3],accent)
+func helmet(skull,model,trim):
+ var shell=group(skull,Vector3(0,.065,.01))
+ shell.rotation.x=-.114
+ shell.scale.z=[1.,1.13,.948,1.02,1.47][model]
+ var paint=["263143","bcc8d2","b63723","568614","7f94ac"][model]
+ var band=tailored(shell,"helmet liner","080d18",[
+  [0,.55,.72,.18],[.21,.85,.85,.103],[.32,.96,.966,.044],
+  [.5,1.,1.,0],[.64,.961,.99,.006],[.77,.864,.921,0],
+  [.88,.702,.92,0],[.97,.41,1.,0],[1,.03,1.,0]],
+  Vector3(0,.012,.006),Vector3(.216,.135,.282))
+ band.rotation.x=.15
+ var count=[7,5,9,11,5][model]
+ for j in count:
+  var f=(j-(count-1)*.5)/(count*.5)
+  var height=sqrt(1.-f*f)
+  var blade=tailored(shell,"fin",paint if absf(f)<.75 else trim,[
+   [0,.14,.49,0],[.08,.72,.675,0],[.18,.944,.883,0],
+   [.384,1.,1.187,.012],[.67,.93,.97,.014],[.84,.74,.711,0],[1,.08,.23,-.032]],
+   Vector3(f*.114,.007+.041*height,.009),Vector3(.207/count,.27*(.73+.27*height),.056*height+.016))
+  blade.rotation.x=PI*.5+.09
+ for s in [-1,1]:
+  ball(shell,paint,s*.091,.006,0,.046,.054,.21).rotation.x=.15
+  ball(shell,trim,s*.114,.006,.023,.004,.009,.083).rotation.x=.15

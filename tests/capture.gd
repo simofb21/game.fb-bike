@@ -13,10 +13,13 @@ func launch():
  game.profile.locked=true
  game.pause_on_blur=false
  game.p.equip=[0,0,0,0,0]
+ if "--bench" in OS.get_cmdline_user_args():
+  await benchmark()
+  return
  game.p.settings[1]=2
  game.quality()
  game.home()
- for i in 55: await process_frame
+ await create_timer(1.).timeout
  await process_frame
  await capture("home")
  game.garage()
@@ -52,19 +55,22 @@ func launch():
   game.race.next=d+65
   await process_frame
   await capture("slope"+str(int(d)))
+ await benchmark()
+func benchmark():
+ game.p.first=false
  game.p.settings[1]=1
  game.quality()
  root.size=Vector2i(1280,720)
  game.start()
  game.race.rng.seed=1234
- for j in 15: await process_frame
+ await create_timer(.8).timeout
  var start=Time.get_ticks_msec()
  var count=0
  while Time.get_ticks_msec()-start<10000:
   await process_frame
   if game.state!="ride": game.start()
   count+=1
- print("Native ",RenderingServer.get_video_adapter_name()," frames ",count," ms ",Time.get_ticks_msec()-start," size ",root.size)
+ print("Native ",RenderingServer.get_video_adapter_name()," frames ",count," ms ",Time.get_ticks_msec()-start," size ",root.size," focused ",root.has_focus())
  game.queue_free()
  await process_frame
  await process_frame

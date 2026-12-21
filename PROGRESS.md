@@ -19,3 +19,5 @@ Partenza lanciata — 40 km/h, camera avvicinata e recupero dei frame lenti fino
 Cruscotto — quadrante animato, velocità massima e contachilometri, saldo, monete totali e ultima corsa, partite, record, avanzamento traguardi. Salvataggi v2, migrazione dalla v1 per saldo + spese − premi verificata. 20289 controlli e cattura nativa 1600×900. La v1 non memorizzava le monete dell’ultima corsa.
 
 Documentazione — mantenute solo le istruzioni generiche per sviluppo ed export Web. Archivio locale generato da tools/package-web.sh.
+
+Ciclista — dopo 1aae587 e f61ac59, nuove superfici continue di braccia e gambe, divisa, visiera, casco e posa. Corretto lo stallo su Linux senza focus con limite 60 FPS. Test 598 frame in 10,007 s, 20294 controlli superati. Aggiornati immagini e rapporto QA. Rimangono da provare WebGL con GPU e dispositivi fisici.

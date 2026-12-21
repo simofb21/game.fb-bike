@@ -34,6 +34,10 @@ const POWERS=["@water_bottle","@power_gel","@team_car","@downhill_boost","@wings
 func t(s):
  return words[s][p.settings[0]] if words.has(s) else s
 func _ready():
+ # Avoid compositor stalls on Linux. Browsers own their frame scheduling.
+ if OS.get_name()=="Linux" and DisplayServer.get_name()!="headless":
+  DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+  Engine.max_fps=60
  profile.read_save()
  p=profile.p
  add_child(sound)

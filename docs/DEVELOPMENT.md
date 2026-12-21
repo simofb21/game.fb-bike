@@ -25,3 +25,11 @@ Art e Rider costruiscono i componenti 3D e sincronizzano ruote, pedali, ginocchi
 Profile usa user://profile.json, versione 2, con scrittura temporanea e rinomina. Lo schema futuro blocca la sovrascrittura automatica. Il reset richiede conferma. I progressi del browser non vengono sincronizzati con quelli dell'eseguibile nativo.
 
 Per un rilascio riproducibile usare un albero di export vuoto. Il pacchetto contiene i file del template più engine-notices.txt generato in locale. Non pubblicare il repository come build.
+
+## Cruscotto e modello del ciclista
+
+Il totale delle monete raccolte esclude i premi chilometrici. Per i salvataggi v1 viene ricostruito dal saldo più il costo degli acquisti meno i premi già assegnati. La v1 non memorizzava le monete dell'ultima corsa. Il contatore parte da zero e si aggiorna alla prima partita conclusa.
+
+Il materiale racer.gdshader segue anca, ginocchio e piede oppure spalla, gomito e polso. Il profilo si curva vicino alle articolazioni. jersey.gdshader disegna i pannelli della divisa.
+
+Su Linux il client usa un limite di 60 FPS senza sincronizzazione verticale. Il browser gestisce il proprio ciclo di rendering. Per misurare dieci secondi di corsa senza rigenerare le immagini usare `./tools/capture.sh --bench`. Solo lo script di misura evita la pausa automatica quando la finestra perde il focus.

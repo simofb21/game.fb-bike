@@ -202,6 +202,16 @@ func scene_test():
  check(main.t("@water_bottle")=="Borraccia","italiano")
  main.language()
  check(main.t("@water_bottle")=="Water Bottle","english")
+ main.p.peak=76.3
+ main.p.total=7525.
+ main.p.collected=840
+ main.p.last_coins=36
+ main.p.coins=260
+ main.home()
+ var dash=main.ui.get_child(0)
+ check(is_equal_approx(dash.progress,.505) and dash.peak==76.3,"speed and goal readouts")
+ for value in ["260 FB","840","36 FB","007525 m"]:
+  check(main.ui.get_children().any(func(n): return n is Label and n.text==value),"dashboard "+value)
  main.settings()
  main.stats()
  main.goals()

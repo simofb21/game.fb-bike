@@ -2,4 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 export XDG_DATA_HOME="$PWD/.localdev/capture" XDG_CONFIG_HOME="$PWD/.localdev/config" XDG_CACHE_HOME="$PWD/.localdev/cache"
+if [[ "${1:-}" == "--bench" ]]; then
+  exec .localdev/godot --resolution 1280x720 --script tests/capture.gd -- --bench
+fi
 exec .localdev/godot --resolution 1600x900 --script tests/capture.gd
