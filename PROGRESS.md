@@ -23,3 +23,5 @@ Documentazione — mantenute solo le istruzioni generiche per sviluppo ed export
 Ciclista — dopo 1aae587 e f61ac59, nuove superfici continue di braccia e gambe, divisa, visiera, casco e posa. Corretto lo stallo su Linux senza focus con limite 60 FPS. Test 598 frame in 10,007 s, 20294 controlli superati. Aggiornati immagini e rapporto QA. Rimangono da provare WebGL con GPU e dispositivi fisici.
 
 Negozio e Officina — elenco paginato con prezzi, saldo mancante, anteprime focalizzate e confronto. Officina limitata agli articoli posseduti. Sei tagli per venti divise, bonus separati da colore. 20401 controlli superati, compresa navigazione sui 46 articoli e acquisto con montaggio. Esportazione Web verificata.
+
+Finiture — 2d071fc pubblicato per il catalogo. Profili v3, RGBA colore e inchiostro, griglia 8×8 e tre motivi predefiniti. Costi di 25 e 50 FB, conferma con verifica saldo e controllo proprietà. Godot 20502 asserzioni, zero errori. Catture 3D e percorso Playwright touch verificati. La griglia sulla schiena usa un'area dedicata. Test fisici Android e iOS da eseguire.

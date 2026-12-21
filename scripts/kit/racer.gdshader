@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "design.gdshaderinc"
 render_mode cull_disabled;
 uniform vec3 root_joint;
 uniform vec3 bend;
@@ -40,7 +41,7 @@ void vertex(){
 void fragment(){
  float t=distance_along;
  float hem=leg?.384:sleeve;
- vec3 cloth=fabric;
+ vec3 cloth=leg?fabric:finish_coat(fabric,vec2(UV.x,t*2.));
  if(t>hem-.023 && t<hem-.011)cloth=mix(fabric,trim,.84);
  if(t>hem-.007 && t<hem)cloth=vec3(.05,.07,.092);
  if(!leg && t>.17 && t<.187)cloth=trim;

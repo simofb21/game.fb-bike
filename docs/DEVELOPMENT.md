@@ -22,7 +22,7 @@ World riutilizza quattordici segmenti da venti metri, ricostruendo la trasformaz
 
 Art e Rider costruiscono i componenti 3D e sincronizzano ruote, pedali, ginocchia e braccia. Studio gestisce ambiente, illuminazione e ombra del garage. Sound sintetizza PCM in memoria dopo il caricamento e inizia la riproduzione dopo un gesto dell'utente. Il catalogo è in data/rules.gd. Ogni voce di data/text.json ha versione italiana e inglese.
 
-Profile usa user://profile.json, versione 2, con scrittura temporanea e rinomina. Lo schema futuro blocca la sovrascrittura automatica. Il reset richiede conferma. I progressi del browser non vengono sincronizzati con quelli dell'eseguibile nativo.
+Profile usa user://profile.json, versione 3, con scrittura temporanea e rinomina. Lo schema futuro blocca la sovrascrittura automatica. Il reset richiede conferma. I progressi del browser non vengono sincronizzati con quelli dell'eseguibile nativo.
 
 Per un rilascio riproducibile usare un albero di export vuoto. Il pacchetto contiene i file del template più engine-notices.txt generato in locale. Non pubblicare il repository come build.
 
@@ -33,3 +33,11 @@ Il totale delle monete raccolte esclude i premi chilometrici. Per i salvataggi v
 Il materiale racer.gdshader segue anca, ginocchio e piede oppure spalla, gomito e polso. Il profilo si curva vicino alle articolazioni. jersey.gdshader disegna i pannelli della divisa.
 
 Su Linux il client usa un limite di 60 FPS senza sincronizzazione verticale. Il browser gestisce il proprio ciclo di rendering. Per misurare dieci secondi di corsa senza rigenerare le immagini usare `./tools/capture.sh --bench`. Solo lo script di misura evita la pausa automatica quando la finestra perde il focus.
+
+## Finiture e catalogo
+
+Il file data/rules.gd contiene prezzi, tariffe per colore e grafica, tagli delle divise e coefficienti. Il profilo v3 associa una finitura a ciascuna coppia categoria e articolo. Le versioni precedenti partono con i colori di fabbrica. La finitura comprende due valori esadecimali RGBA, indice del motivo e 64 bit memorizzati come stringa per il disegno. I materiali del ciclista sono separati da quelli del traffico. L'anteprima aggiorna i parametri degli shader senza ricostruire il modello a ogni movimento del cursore.
+
+Il preventivo confronta la bozza con la configurazione salvata. La conferma ricontrolla proprietà, saldo e validità del disegno. Se la scrittura fallisce vengono ripristinati dati e saldo in memoria. Gli acquisti e le personalizzazioni non alterano il totale delle monete raccolte.
+
+Con Playwright installato, `node tests/browser.cjs --workshop` riproduce un percorso touch dal negozio alla griglia di disegno e all'annullamento. Le immagini di verifica in /tmp richiedono controllo visivo.

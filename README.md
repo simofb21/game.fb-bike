@@ -40,7 +40,28 @@ Nel **Negozio** scegli una categoria e seleziona un articolo per vedere il prezz
 
 ![Prezzi e confronto nel Negozio](promo/shop.png)
 
-![Confronto delle biciclette in officina 3D](promo/garage.png)
+### Officina
+
+Qui trovi solo gli articoli che possiedi. Puoi montarli liberamente, ruotare il modello e passare dal dettaglio alla vista intera.
+
+![Bicicletta e attrezzatura in Officina](promo/garage.png)
+
+Con **Personalizza** scegli il colore di telaio, cerchi, scarpe, casco e divisa. Regola rosso, verde, blu e copertura da 0 a 255. Il valore A indica quanta vernice si sovrappone al colore di fabbrica. Puoi anche scegliere un inchiostro diverso per le grafiche. Prova fasce, scacchi o zigzag, oppure disegna un motivo su una griglia 8×8. Tocca una casella per accenderla o cancellarla. Trascina per dipingere più caselle.
+
+| Intervento sul singolo articolo | Prezzo |
+| --- | ---: |
+| Anteprima, annullamento o montaggio | Gratis |
+| Cambio colore | 25 FB |
+| Aggiunta, modifica o rimozione della grafica | 50 FB |
+| Colore e grafica insieme | 75 FB |
+
+Il prezzo è visibile prima della conferma. **Originale** prepara il ripristino in anteprima. Anche il ripristino costa in base a cosa cambia. Ogni articolo conserva la sua personalizzazione quando lo smonti.
+
+![Anteprima di un motivo a scacchi sulla divisa](promo/paint.png)
+
+### Scegli in base alle prestazioni
+
+Le divise hanno sei tagli, dalla maglia estiva al body da cronometro. Il modello determina vestibilità, aerodinamica ed efficienza. Puoi cambiarne colore e grafica senza alterare questi valori.
 
 La prima bici è la **FB-BIKE Acciaio**. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
 

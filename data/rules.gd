@@ -34,3 +34,17 @@ const KITS=[
  [0,0,0],[0,0,.5],[2,1,.5],[0,.5,.5],[1,0,1.],[2,1,1.],[2,1.5,1.],
  [0,.5,1.],[0,1.,1.],[1,1.,1.5],[3,0.,1.5],[3,.5,1.5],[2,1.5,1.],
  [2,1.5,1.5],[4,2.,1.],[4,2.5,1.],[5,0.,2.],[1,1.,2.],[5,.5,2.],[2,2.,2.]]
+
+const PAINT_COST=25
+const DESIGN_COST=50
+const MOTIFS=["@plain","@bands","@checks","@lightning","@custom"]
+const EMPTY_GRID="0000000000000000000000000000000000000000000000000000000000000000"
+static func original(c,i):
+ var base
+ match c:
+  0: base=COLORS[[8,1,7,5,4,9,6,14,15,19][i]]
+  1: base=["a6b0bd","505565","202531","333847","524734"][i]
+  2: base=["f5f4ed","161b25","f5f4ed","a6b0bd","f5f4ed","f5f4ed"][i]
+  3: base=["263143","bcc8d2","b63723","568614","7f94ac"][i]
+  4: base="213449" if i==0 else COLORS[i]
+ return [base+"ff","baff19ff",0,EMPTY_GRID]

@@ -85,7 +85,7 @@ func preview(e):
  if rider: rider.queue_free()
  rider=Rider.new()
  add_child(rider)
- rider.setup(e,p.look)
+ rider.setup(e,p.look,true,p.designs)
 func clear(s):
  state=s
  studio.show_scene(self,s not in ["ride","over","pause","fall"])
@@ -284,7 +284,8 @@ func _notification(what):
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
   if e.keycode==KEY_ESCAPE:
-   if state=="pause": resume()
+   if state=="paint": display()
+   elif state=="pause": resume()
    elif state=="ride": pause()
    elif state!="home": home()
   elif state=="ride":
@@ -302,7 +303,7 @@ func _input(e):
   if state=="ride" and d.length()>45:
    race.action(signi(int(d.x)) if absf(d.x)>absf(d.y) else (2 if d.y<0 else 3))
    gesture=null
-  elif state in ["workshop","look"] and gesture.x>530:
+  elif state in ["workshop","look","paint"] and gesture.x>530:
    angle+=d.x*.009
    gesture=e.position
 func _process(dt):
@@ -316,7 +317,7 @@ func _process(dt):
   rider.position.y=.2*fallen
   if fallen>.75: finish()
   return
- if state=="workshop":
+ if state in ["workshop","paint"]:
   store_camera()
   return
  if state!="ride":
@@ -393,7 +394,8 @@ func price_tag(i):
  return "%d FB"%price if price>0 else "%d km"%-price
 func toggle_detail():
  closeup=not closeup
- display()
+ if state=="paint": edit_finish()
+ else: display()
 func store_camera():
  var span=3.12
  var target=Vector3(0,.82,0)
@@ -435,15 +437,7 @@ func display():
    button("@previous" if i==0 else "@next_page",28+i*233,545,221,51,select_item.bind(available[target_page*PAGE]))
  button("‹   Menu",28,628,190,61,home)
  button("@workshop" if shopping else "@shop",230,628,252,61,toggle_store)
- rect(510,0,770,78,"080e16e8")
- title(("FB-BIKE " if category==0 else "")+item_name(index),538,15,27,445)
- if category==4:
-  label(R.CUT_NAMES[R.KITS[index][0]],931,16,169,42,16,LIME)
- button("@full_view" if closeup else "@zoom",1095,14,161,49,toggle_detail)
- for i in 2:
-  var x=531+i*665
-  button("",x,228,60,67,turn.bind(i*2-1))
-  icon("left" if i==0 else "right",x+15,246,30)
+ preview_controls()
  rect(510,466,770,254,"080e16f5")
  label("@comparison",538,475,711,31,16,MUTED)
  var a=R.stats(p.equip)
@@ -454,13 +448,13 @@ func display():
   label(["@weight_kg","Aero","@efficiency","@acceleration","@agility","@climb","@descent"][i],x,y,180,25,17)
   var better=b[i]<a[i] if i==0 else b[i]>a[i]
   var col=MUTED if is_equal_approx(float(a[i]),float(b[i])) else (LIME if better else "ff916b")
-  label("%.1f   →   %.1f"%[a[i],b[i]],x+182,y,155,25,17,col)
+  label("%.1f   ›   %.1f"%[a[i],b[i]],x+182,y,155,25,17,col)
  var price=R.PRICES[category][index]
  if profile.error: label("@save_error",535,637,690,49,21,"ff8963")
  elif profile.owned(category,index):
   if p.equip[category]!=index: button("@equip",535,631,347,60,purchase,true)
   else: label("@equipped",539,631,340,60,22,LIME)
-  button("@rider",900,631,348,60,look)
+  button("@customize",900,631,348,60,open_paint,true)
  elif price<0: label(t("@unlock_at")+"   %d km"%-price,535,630,686,60,21,LIME)
  elif price>p.coins:
   label(t("@shortfall")+"   %d FB"%(price-p.coins),535,631,380,60,21,"ffce57")
@@ -536,3 +530,148 @@ func reset():
  profile.save()
  quality()
  home()
+
+func preview_controls():
+ rect(510,0,770,78,"080e16e8")
+ title(("FB-BIKE " if category==0 else "")+item_name(index),538,15,27,445)
+ if category==4:
+  label(R.CUT_NAMES[R.KITS[index][0]],931,16,169,42,16,LIME)
+ button("@full_view" if closeup else "@zoom",1095,14,161,49,toggle_detail)
+ for i in 2:
+  var x=531+i*665
+  button("",x,228,60,67,turn.bind(i*2-1))
+  icon("left" if i==0 else "right",x+15,246,30)
+var draft=[]
+var paint_tab=0
+var channels=[]
+var price_line
+var pay_button
+var swatch
+var hex_value
+var tiles=[]
+var draw_bit="1"
+var last_tile=-1
+func open_paint():
+ if not profile.owned(category,index): return
+ draft=profile.design_for(category,index)
+ paint_tab=0
+ closeup=true
+ edit_finish()
+func edit_layer(tab):
+ paint_tab=tab
+ if tab==2: draft[2]=4
+ edit_finish()
+func change_motif(id):
+ draft[2]=id
+ paint_tab=2 if id==4 else int(id!=0)
+ edit_finish()
+func color_preset(rgb):
+ draft[paint_tab]=rgb+"ff"
+ edit_finish()
+func restore_paint():
+ draft=R.original(category,index)
+ paint_tab=0
+ edit_finish()
+func clear_grid():
+ draft[3]=R.EMPTY_GRID
+ refresh_finish()
+func edit_finish():
+ clear("paint")
+ panel(510)
+ title(t("@workshop").to_upper(),30,18,35)
+ badge(318,18)
+ channels=[]
+ tiles=[]
+ last_tile=-1
+ for i in 3:
+  var tab=button(["@colour","@ink","@draw"][i],27+154*i,87,146,52,edit_layer.bind(i),paint_tab==i)
+  tab.add_theme_font_size_override("font_size",18)
+ if paint_tab!=2:
+  var value=Color(draft[paint_tab])
+  for i in 4:
+   var y=166+60*i
+   label(["R","G","B","A"][i],33,y,38,44,21,["ff8a80","baff19","80c5ff","ffffff"][i])
+   var slider=HSlider.new()
+   slider.max_value=255
+   slider.step=1
+   slider.value=roundi(value[i]*255)
+   slider.focus_mode=Control.FOCUS_NONE
+   place(slider,112,y,241,46)
+   slider.mouse_filter=Control.MOUSE_FILTER_STOP
+   channels.append([slider,label(str(int(slider.value)),421,y,64,44,21)])
+   slider.value_changed.connect(adjust.bind(i))
+   button("−",64,y,41,44,nudge.bind(i,-1))
+   button("+",361,y,41,44,nudge.bind(i,1))
+  label("@opacity",31,397,430,31,16,MUTED)
+  for j in 8:
+   var rgb=["e93932","ff791e","ffcf20","bbff27","1bd9bd","326cff","f4f5f8","121622"][j]
+   button("",29+j*58,440,48,46,color_preset.bind(rgb))
+   rect(34+j*58,445,38,36,rgb)
+  swatch=rect(30,504,85,49)
+  hex_value=label("",131,505,338,46,22)
+  if paint_tab==1 and draft[2]==0: label("@pick_motif",32,555,462,44,17,LIME)
+ else:
+  var grid=Control.new()
+  place(grid,73,157,360,360)
+  grid.mouse_filter=Control.MOUSE_FILTER_STOP
+  grid.gui_input.connect(paint_grid)
+  for j in 64:
+   tiles.append(rect(74+(j%8)*45,158+int(j/8)*45,43,43))
+  button("@erase_grid",73,536,360,51,clear_grid)
+ button("@cancel",28,628,212,59,display)
+ button("@factory",252,628,230,59,restore_paint)
+ preview_controls()
+ rect(510,466,770,254,"080e16f5")
+ label(t("@colour")+"   %d FB      /      "%R.PAINT_COST+t("@graphics")+"   %d FB"%R.DESIGN_COST,536,477,713,35,18,MUTED)
+ for j in R.MOTIFS.size():
+  var b=button(R.MOTIFS[j],536+144*j,520,136,51,change_motif.bind(j),draft[2]==j)
+  b.add_theme_font_size_override("font_size",17)
+ price_line=label("",536,579,718,43,20)
+ pay_button=button("",536,630,714,62,confirm_finish,true)
+ pay_button.add_theme_stylebox_override("disabled",pay_button.get_theme_stylebox("normal"))
+ pay_button.add_theme_color_override("font_disabled_color",Color(INK))
+ refresh_finish()
+func paint_grid(event):
+ if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT: return
+ if not (event is InputEventMouseButton or event is InputEventMouseMotion): return
+ var pt=event.position
+ if not Rect2(0,0,360,360).has_point(pt): return
+ var tile=int(pt.y/45)*8+int(pt.x/45)
+ if event is InputEventMouseButton:
+  if not event.pressed:
+   last_tile=-1
+   return
+  draw_bit="0" if draft[3][tile]=="1" else "1"
+ elif last_tile==-1 or not (event.button_mask & MOUSE_BUTTON_MASK_LEFT): return
+ if tile==last_tile: return
+ last_tile=tile
+ draft[3][tile]=draw_bit
+ refresh_finish()
+func nudge(i,step):
+ channels[i][0].value+=step
+func adjust(value,i):
+ var current=Color(draft[paint_tab])
+ current[i]=value/255.
+ draft[paint_tab]=current.to_html(true)
+ channels[i][1].text=str(int(value))
+ refresh_finish()
+func refresh_finish():
+ rider.apply_finish(category,draft)
+ if paint_tab==2:
+  for j in 64: tiles[j].color=Color(draft[1]) if draft[3][j]=="1" else Color("273444")
+ else:
+  swatch.color=Color(draft[paint_tab])
+  hex_value.text="#"+draft[paint_tab].to_upper()
+ var cost=profile.paint_quote(category,index,draft)
+ var blank=draft[2]==4 and draft[3]==R.EMPTY_GRID
+ var remaining=p.coins-cost
+ price_line.text=t("@after")+"   %d FB"%remaining if remaining>=0 else t("@shortfall")+"   %d FB"%-remaining
+ pay_button.text=t("@apply")+"    /    %d FB"%cost
+ if cost==0: pay_button.text=t("@no_changes")
+ if blank: pay_button.text=t("@draw_first")
+ if profile.error: price_line.text=t("@save_error")
+ pay_button.disabled=cost<=0 or blank or remaining<0 or profile.locked
+ pay_button.modulate=Color("9298a8") if pay_button.disabled else Color.WHITE
+func confirm_finish():
+ if profile.paint(category,index,draft): display()
+ else: refresh_finish()

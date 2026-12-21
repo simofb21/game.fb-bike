@@ -1,7 +1,7 @@
 extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
-const DEFAULT={"version":2,"collected":0,"last_coins":0,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"designs":{},"collected":0,"last_coins":0,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -29,6 +29,15 @@ func read_save():
      if typeof(v[i])==TYPE_FLOAT and v[i]>=0 and v[i]<limits[k][i]: p[k][i]=int(v[i])
  for i in 5:
   if not owned(i,p.equip[i]): p.equip[i]=0
+ var designs=raw.get("designs")
+ if typeof(designs)==TYPE_DICTIONARY:
+  for c in 5:
+   for i in R.NAMES[c].size():
+    var key="%d-%d"%[c,i]
+    var design=designs.get(key)
+    if owned(c,i) and valid_design(design):
+     design[2]=int(design[2])
+     p.designs[key]=design
  if raw.get("version",1)==1:
   # Recover pickups from the old ledger, excluding achievement rewards.
   var earned=p.coins
@@ -49,14 +58,45 @@ func save():
 func owned(c,i):
  return i==0 or ("%d-%d"%[c,i]) in p.owned or (R.PRICES[c][i]<0 and p.total>=-1000*R.PRICES[c][i])
 func choose(c,i):
+ if locked: return false
+ var previous=p.duplicate(true)
  var cost=R.PRICES[c][i]
  if not owned(c,i):
   if cost<0 or cost>p.coins: return false
   p.coins-=cost
   p.owned.append("%d-%d"%[c,i])
  p.equip[c]=i
+ return commit_change(previous)
+func commit_change(previous):
  save()
- return true
+ if not error: return true
+ p.merge(previous,true)
+ return false
+func valid_design(d):
+ if typeof(d)!=TYPE_ARRAY or d.size()!=4: return false
+ for j in 2:
+  if typeof(d[j])!=TYPE_STRING or d[j].length()!=8 or not d[j].is_valid_html_color(): return false
+ if typeof(d[2]) not in [TYPE_INT,TYPE_FLOAT] or d[2]!=floor(d[2]) or d[2]<0 or d[2]>=R.MOTIFS.size(): return false
+ return typeof(d[3])==TYPE_STRING and d[3].length()==64 and d[3].replace("0","").replace("1","")==""
+func design_for(c,i):
+ return p.designs.get("%d-%d"%[c,i],R.original(c,i)).duplicate()
+func paint_quote(c,i,d):
+ if not owned(c,i) or not valid_design(d): return -1
+ var before=design_for(c,i)
+ var base_changed=d[0]!=before[0]
+ var graphic_changed=d[2]!=before[2] or (d[2]!=0 and d[1]!=before[1]) or (d[2]==4 and d[3]!=before[3])
+ return int(base_changed)*R.PAINT_COST+int(graphic_changed)*R.DESIGN_COST
+func paint(c,i,d):
+ if locked: return false
+ var cost=paint_quote(c,i,d)
+ if cost<=0 or cost>p.coins or (d[2]==4 and d[3]==R.EMPTY_GRID): return false
+ var previous=p.duplicate(true)
+ var applied=d.duplicate()
+ if applied[2]==0: applied[1]=R.original(c,i)[1]
+ if applied[2]!=4: applied[3]=R.EMPTY_GRID
+ p.designs["%d-%d"%[c,i]]=applied
+ p.coins-=cost
+ return commit_change(previous)
 func finish(r):
  var news=[]
  p.runs+=1

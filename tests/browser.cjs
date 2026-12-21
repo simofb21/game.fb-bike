@@ -21,6 +21,23 @@ const server=http.createServer((req,res)=>{
  await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
  await wait(5500);
  await shot('home')
+ if(process.argv.includes('--workshop')){
+  const tap=async(x,y,name)=>{
+   await page.touchscreen.tap(Math.round(x*.75),Math.round(y*.75));
+   await shot(name);
+  }
+  await tap(275,655,'store');
+  await tap(442,112,'kits');
+  await tap(339,660,'owned');
+  await tap(1038,661,'finish');
+  await tap(263,461,'colour');
+  await tap(902,545,'checker');
+  await tap(402,115,'drawing');
+  await tap(143,226,'pixel');
+  await tap(112,656,'cancelled');
+  if(errors.length)throw Error(errors.join('\n').slice(0,800));
+  return;
+ }
  await page.mouse.click(801,493);await shot('ride')
  const cdp=await page.context().newCDPSession(page);
  for(const [type,x] of [['touchStart',320],['touchMove',475],['touchEnd',475]])

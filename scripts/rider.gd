@@ -10,7 +10,7 @@ var size_factor=1.
 var build=1.
 var skin
 var cut=0
-func setup(e,a,detail=true):
+func setup(e,a,detail=true,designs={}):
  var b=e[0]
  cut=R.KITS[e[4]][0]
  tt=b==9
@@ -25,16 +25,17 @@ func setup(e,a,detail=true):
  for side in [-1,1]:
   var hub=Vector3(0,.34,.54*side)
   wheels.append(wheel(self,hub.z,e[1],detail))
+  paintable(wheels.back().get_child(1),1)
   for j in [-1,1]:
    var axle=hub+Vector3(j*.057,0,0)
    if side>0:
-    pipe(self,frame,axle,crank,.022)
-    pipe(self,frame,axle,top,.019)
-   else: pipe(self,frame,axle,head,.032,1+width*8)
+    paintable(pipe(self,frame,axle,crank,.022),0)
+    paintable(pipe(self,frame,axle,top,.019),0)
+   else: paintable(pipe(self,frame,axle,head,.032,1+width*8),0)
  pipe(self,DARK,saddle,crank,.035)
- pipe(self,frame,top,crank,width)
- pipe(self,frame,head,crank,width,1.35)
- pipe(self,frame,top,head if b!=5 else head.lerp(crank,.42),width)
+ paintable(pipe(self,frame,top,crank,width),0)
+ paintable(pipe(self,frame,head,crank,width,1.35),0)
+ paintable(pipe(self,frame,top,head if b!=5 else head.lerp(crank,.42),width),0)
  ball(self,DARK,0,.92,saddle.z,.155,.066,.26)
  pipe(self,SILVER,Vector3(.085,.31,.06),Vector3(.106,.31,.06),.19)
  for i in [-1,1]:
@@ -69,13 +70,14 @@ func setup(e,a,detail=true):
   ball(self,DARK,hand.x,.9,hand.z,.079,.081,.11)
   var winter=cut==3
   arms.append([s,hand,make_limb(false,kit,accent,winter)])
+  finishes[4].append(arms.back()[2])
   var drop=hand+Vector3(0,-.13,.05)
   for j in 6:
    var p1=float(j)*PI/6
    var p2=float(j+1)*PI/6
    pipe(self,DARK,drop+Vector3(0,.057*sin(p1),.057*cos(p1)),drop+Vector3(0,.057*sin(p2),.057*cos(p2)),.029)
   var shoe=group(self)
-  ball(shoe,[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]],0,0,-.02,.108,.107,.253)
+  paintable(ball(shoe,[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]],0,0,-.02,.108,.107,.253),2)
   box(shoe,DARK,0,-.035,-.02,.096,.028,.208)
   for j in (5 if e[2]==4 else 2):
    box(shoe,DARK if e[2]!=1 else WHITE,0,.041,-.015-j*.014,.085,.011,.009)
@@ -85,6 +87,9 @@ func setup(e,a,detail=true):
   wings.append(wing)
   for j in 9:
    ball(wing,WHITE,s*(.63-j*.044),.2-j*.053,.09,.16,1.42-j*.09,.073).rotation.z=-s*(1.12+j*.077)
+ for c in 5:
+  var key="%d-%d"%[c,e[c]]
+  if designs.has(key): apply_finish(c,designs[key])
  animate(0,0,0,0,false,false)
 func animate(dt,speed,tuck,lean,tired,fly):
  phase+=dt*(4.6+speed*.074)*(.73 if tired else 1.)
@@ -124,6 +129,7 @@ func contour(parent,id,colour,profile):
    for j in sides:
     var a=TAU*j/sides
     var radius=ring[1]*.5
+    surface.set_uv(Vector2(float(j)/sides,ring[0]))
     surface.add_vertex(Vector3(cos(a)*radius,ring[0]-.5,sin(a)*radius*ring[2]+ring[3]))
   for i in profile.size()-1:
    for j in sides:
@@ -190,8 +196,10 @@ func dress(e,a,kit,accent):
  weave.set_shader_parameter("cloth",Color(kit))
  weave.set_shader_parameter("trim",Color(accent))
  torso.material_override=weave
+ finishes[4].append(weave)
  ball(body,bib,0,.005,.006,.326*build,.233,.283)
  var patch=Label3D.new()
+ jersey_logo=patch
  patch.text="FB"
  patch.font_size=42
  patch.pixel_size=.0022
@@ -201,7 +209,7 @@ func dress(e,a,kit,accent):
  body.add_child(patch)
  var neck=Vector3(0,.585,.005)
  pipe(body,skin,Vector3(0,.514,.006),neck+Vector3(0,.049,-.028),.132)
- pipe(body,kit,Vector3(0,.513,0),Vector3(0,.551,0),.171)
+ paintable(pipe(body,kit,Vector3(0,.513,0),Vector3(0,.551,0),.171),4)
  var skull=group(body,Vector3(0,.666,-.052))
  skull.name="Head"
  tailored(skull,"face",skin,[
@@ -256,6 +264,34 @@ func helmet(skull,model,trim):
    [.384,1.,1.187,.012],[.67,.93,.97,.014],[.84,.74,.711,0],[1,.08,.23,-.032]],
    Vector3(f*.114,.007+.041*height,.009),Vector3(.207/count,.27*(.73+.27*height),.056*height+.016))
   blade.rotation.x=PI*.5+.09
+  paintable(blade,3)
  for s in [-1,1]:
-  ball(shell,paint,s*.091,.006,0,.046,.054,.21).rotation.x=.15
+  var edge=ball(shell,paint,s*.091,.006,0,.046,.054,.21)
+  edge.rotation.x=.15
+  paintable(edge,3)
   ball(shell,trim,s*.114,.006,.023,.004,.009,.083).rotation.x=.15
+
+# Per-rider materials keep previews independent of the purchased finish.
+var finishes=[[],[],[],[],[]]
+var jersey_logo
+func paintable(n,c):
+ var mat=ShaderMaterial.new()
+ mat.shader=preload("kit/paint.gdshader")
+ mat.set_shader_parameter("original",n.material_override.albedo_color)
+ mat.set_shader_parameter("part",c)
+ if c==1: mat.set_shader_parameter("rim_width",n.mesh.outer_radius-n.mesh.inner_radius)
+ n.material_override=mat
+ finishes[c].append(mat)
+func apply_finish(c,design):
+ if c==4: jersey_logo.visible=design[2]!=4
+ var texture
+ if design[2]==4:
+  var img=Image.create_empty(8,8,false,Image.FORMAT_R8)
+  for j in 64:
+   img.set_pixel(j%8,int(j/8),Color.WHITE if design[3][j]=="1" else Color.BLACK)
+  texture=ImageTexture.create_from_image(img)
+ for mat in finishes[c]:
+  mat.set_shader_parameter("base_ink",Color(design[0]))
+  mat.set_shader_parameter("graphic_ink",Color(design[1]))
+  mat.set_shader_parameter("motif",int(design[2]))
+  if texture: mat.set_shader_parameter("stamp",texture)

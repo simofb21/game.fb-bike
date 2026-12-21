@@ -117,6 +117,7 @@ func _initialize():
  g=Profile.new()
  g.read_save()
  check(g.p.collected==1520 and g.p.coins==20,"purchase does not reduce career pickups")
+ test_designs()
  file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
  file.store_string('{"look":[null],"equip":7,"coins":-5}')
  file.close()
@@ -136,6 +137,39 @@ func _initialize():
  check(b.meters>a.meters and a.energy!=b.energy,"gear")
  endurance()
  call_deferred("scene_test")
+func test_designs():
+ var f=Profile.new()
+ f.p.coins=500
+ var stats=R.stats(f.p.equip)
+ var before=f.p.coins
+ for c in 5:
+  var d=f.design_for(c,0)
+  check(f.paint_quote(c,0,d)==0 and not f.paint(c,0,d),"identical paint")
+  d[0]="ff2787a3"
+  check(f.paint_quote(c,0,d)==R.PAINT_COST,"colour price")
+  check(f.paint(c,0,d),"apply paint")
+  check(not f.paint(c,0,d),"duplicate paint")
+  d[1]="00ffccac"
+  d[2]=4
+  check(not f.paint(c,0,d),"empty design")
+  d[3][c]="1"
+  check(f.paint_quote(c,0,d)==R.DESIGN_COST,"motif price")
+  check(f.paint(c,0,d),"buy drawing")
+  check(not f.paint(c,1,d),"ownership guard")
+ var g=Profile.new()
+ g.read_save()
+ check(g.p.coins==before-5*(R.PAINT_COST+R.DESIGN_COST),"paint ledger")
+ check(R.stats(g.p.equip)==stats,"no stats from colour")
+ for c in 5:
+  var d=g.design_for(c,0)
+  check(d[0]=="ff2787a3" and d[1]=="00ffccac" and d[2]==4 and d[3][c]=="1","saved custom pattern")
+  check(g.design_for(c,1)==R.original(c,1),"independent gear")
+ var original=R.original(0,0)
+ check(g.paint_quote(0,0,original)==75,"combined quote")
+ g.p.coins=74
+ check(not g.paint(0,0,original) and g.p.coins==74,"insufficient paint funds")
+ check(not g.valid_design(["invalid","ffffff00",2,""]) and not g.valid_design([]),"reject bad patterns")
+
 func endurance():
  var sim=Race.new()
  sim.rng.seed=1234
@@ -194,6 +228,27 @@ func scene_test():
    main.cycle(1)
    check(main.index==(j+2)%R.NAMES[c].size() if c!=0 else main.index==(j+3)%10,"browse "+str(c))
    await process_frame
+ main.workshop()
+ main.p.coins=100
+ main.open_paint()
+ main.color_preset("ef341a")
+ main.nudge(3,-1)
+ check(main.draft[0]=="ef341afe" and main.p.coins==100,"slider preview")
+ main.display()
+ check(main.p.designs.is_empty() and main.p.coins==100,"cancel paint")
+ main.open_paint()
+ main.color_preset("00ff99")
+ main.change_motif(4)
+ var click=InputEventMouseButton.new()
+ click.button_index=MOUSE_BUTTON_LEFT
+ click.position=Vector2(70,70)
+ click.pressed=true
+ main.paint_grid(click)
+ check(main.draft[3][9]=="1" and not main.pay_button.disabled,"drawing input")
+ main.confirm_finish()
+ check(main.p.coins==25 and main.state=="workshop","paint payment")
+ main.start()
+ check(main.rider.finishes[0][0].get_shader_parameter("motif")==4,"drawing on road")
  for k in 22:
   var n=main.world.model(k)
   n.queue_free()

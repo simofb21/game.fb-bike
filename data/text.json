@@ -360,8 +360,8 @@
     "Workshop"
   ],
   "@comparison": [
-    "Equipaggiamento attuale   →   Anteprima",
-    "Equipped   →   Preview"
+    "Equipaggiamento attuale   ›   Anteprima",
+    "Equipped   ›   Preview"
   ],
   "@summer": [
     "Estiva",
@@ -422,5 +422,81 @@
   "@buy_equip": [
     "Acquista e monta",
     "Buy and equip"
+  ],
+  "@plain": [
+    "Nessuna",
+    "None"
+  ],
+  "@bands": [
+    "Fasce",
+    "Stripes"
+  ],
+  "@checks": [
+    "Scacchi",
+    "Checks"
+  ],
+  "@lightning": [
+    "Zigzag",
+    "Zigzag"
+  ],
+  "@custom": [
+    "Disegno",
+    "My pattern"
+  ],
+  "@colour": [
+    "Colore",
+    "Colour"
+  ],
+  "@ink": [
+    "Inchiostro",
+    "Ink"
+  ],
+  "@draw": [
+    "Disegna",
+    "Draw"
+  ],
+  "@graphics": [
+    "Grafica",
+    "Graphics"
+  ],
+  "@opacity": [
+    "A = copertura del colore originale (0–255)",
+    "A = coverage over the original colour (0–255)"
+  ],
+  "@pick_motif": [
+    "Scegli una grafica per vedere l’inchiostro.",
+    "Choose a graphic to preview the ink."
+  ],
+  "@erase_grid": [
+    "Pulisci griglia",
+    "Clear grid"
+  ],
+  "@cancel": [
+    "Annulla",
+    "Cancel"
+  ],
+  "@factory": [
+    "Originale",
+    "Factory finish"
+  ],
+  "@after": [
+    "Saldo dopo la modifica",
+    "Balance after change"
+  ],
+  "@apply": [
+    "Conferma e applica",
+    "Confirm and apply"
+  ],
+  "@no_changes": [
+    "Nessuna modifica",
+    "No changes"
+  ],
+  "@draw_first": [
+    "Disegna sulla griglia",
+    "Draw on the grid"
+  ],
+  "@customize": [
+    "Personalizza",
+    "Customize"
   ]
 }

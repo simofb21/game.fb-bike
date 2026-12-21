@@ -6,7 +6,7 @@ func capture(id):
  await RenderingServer.frame_post_draw
  var img=root.get_texture().get_image()
  print(id," ",img.get_size())
- img.save_png(("/tmp/" if id.begins_with("slope") or id.begins_with("traffic") else "res://promo/")+id+".png")
+ img.save_png(("/tmp/" if id=="drawing" or id.begins_with("slope") or id.begins_with("traffic") else "res://promo/")+id+".png")
 func launch():
  game=preload("res://scenes/main.tscn").instantiate()
  root.add_child(game)
@@ -28,6 +28,17 @@ func launch():
  game.workshop()
  await process_frame
  await capture("garage")
+ game.catalog(4)
+ game.open_paint()
+ game.change_motif(2)
+ game.color_preset("1bd9bd")
+ await process_frame
+ await capture("paint")
+ game.change_motif(4)
+ game.draft[3]="0000000001111110010000000111100001000000010000000100000000000000"
+ game.refresh_finish()
+ await process_frame
+ await capture("drawing")
  game.p.equip=[0,0,0,0,2]
  game.preview(game.p.equip)
  game.clear("poster")
