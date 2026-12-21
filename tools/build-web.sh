@@ -6,3 +6,4 @@ mkdir -p builds/web
 touch builds/.gdignore
 .localdev/godot --headless --import
 .localdev/godot --headless --export-release Web builds/web/index.html
+.localdev/godot --headless -s tools/credits.gd

@@ -13,3 +13,15 @@ Per un clone pulito su Ubuntu x86_64 scarica [Godot 4.7 stabile](https://github.
 ## Provenienza
 
 Il README iniziale descriveva il gioco originale per fb-bike.it e la riscrittura assistita dall'AI. La nuova pagina principale presenta le meccaniche e le modalità di gioco. Il progetto usa la versione ufficiale Godot 4.7. Dopo il clone esegui il primo import con `./tools/run.sh --headless --import` prima dei test. Non sono inclusi gli eseguibili.
+
+## Architettura
+
+La scena GranFondo avvia scripts/main.gd, che coordina UI, camera, input e cambio di stato. Race è la simulazione indipendente da rendering e audio. Divide il tempo in passi non superiori a 1/90 s durante il gioco e limita il recupero a 100 ms per frame. Quando il rendering scende sotto 10 FPS il tempo di gioco rallenta.
+
+World riutilizza quattordici segmenti da venti metri, ricostruendo la trasformazione di quattro sezioni per segmento dal profilo altimetrico analitico. Il ciclista resta vicino all'origine e le coordinate relative mantengono vicini anche gli oggetti visibili. Le ondate condividono la distanza di arrivo tra le corsie. La velocità relativa degli ostacoli mobili varia nella zona di avvicinamento. Ogni gruppo lascia una corsia indicata dalle monete. Le chiome e gli altri elementi statici sono raggruppati in MultiMesh. Lo sfondo è disegnato dietro la geometria con un quad e un materiale dedicato.
+
+Art e Rider costruiscono i componenti 3D e sincronizzano ruote, pedali, ginocchia e braccia. Studio gestisce ambiente, illuminazione e ombra del garage. Sound sintetizza PCM in memoria dopo il caricamento e inizia la riproduzione dopo un gesto dell'utente. Il catalogo è in data/rules.gd. Ogni voce di data/text.json ha versione italiana e inglese.
+
+Profile usa user://profile.json, versione 1, con scrittura temporanea e rinomina. Lo schema futuro blocca la sovrascrittura automatica. Il reset richiede conferma. I progressi del browser non vengono sincronizzati con quelli dell'eseguibile nativo.
+
+Per un rilascio riproducibile usare un albero di export vuoto. Il pacchetto contiene i file del template più engine-notices.txt generato in locale. Non pubblicare il repository come build.

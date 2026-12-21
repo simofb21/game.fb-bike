@@ -3,3 +3,11 @@
 builds/
 *.zip
 *.log
+.env
+.env.*
+*.pem
+*.key
+*.p12
+profile.json
+profile.json.tmp
+*.tpz

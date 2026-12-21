@@ -62,3 +62,5 @@ I progressi restano sul dispositivo, nel profilo locale dell'app o del browser. 
 Questa nuova versione riprende il gioco creato per fb-bike.it durante il terzo anno delle superiori. È sviluppata con Godot 4.7 e GDScript per desktop e Web, con l'assistenza di strumenti di intelligenza artificiale.
 
 [Configurazione, esportazione e test](docs/DEVELOPMENT.md) · [Game design](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
+
+[Rapporto test](docs/QA.md) · [Pubblicazione su Combo](docs/COMBO.md) · [Licenze delle risorse](LICENSES.md) · [Utilizzo dell'AI](AI_CONTENT.md)

@@ -11,3 +11,5 @@ Traffico — a1a72fb sincronizzato. Aggiunti passaggi iniziali garantiti di auto
 Ciclista — a645dfb su main. Sezioni anatomiche dedicate per arti e busto, profilo del casco con cinturini, bordi della divisa, marchio FB, pignoni, borraccia sul telaio, piega del manubrio e chiome irregolari. Test headless 20095 controlli senza errori. Nuova acquisizione e verifica Web in corso.
 
 QA e localizzazione — bd67d7b pubblicato. 86 voci IT/EN in data/text.json. 20277 controlli headless superati. Test di 600 s a passo fisso, 8276,95 m, tre esaurimenti, zero collisioni seguendo le monete, picco 49 elementi attivi. Build con entrambi i moduli audio in 13057171 byte prima dell'aggiunta degli avvisi di licenza.
+
+Consegna locale — ea12577 su main. Report in docs/QA.md, guida tecnica in docs/DEVELOPMENT.md e scheda in docs/COMBO.md. ZIP verificato con avvisi di licenza, 13084086 byte. Riprendere dai test hardware, dispositivi reali, memoria e bilanciamento elencati nel report. Nessun upload su Combo.
