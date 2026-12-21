@@ -1,27 +1,34 @@
-M1 — Repository iniziale con solo README conservato. Godot 4.7 assente dal PATH, preparazione locale.
-M1 — Export release con template Web locale riuscito, 9 file, 10181131 byte ZIP. Sandbox blocca socket editor. M2–4 — Race e Rider in sviluppo.
-M2–8 — Menu, corsa, profilo, cataloghi, garage e tutorial avviati. Server sulla porta 8080. Primo passaggio Playwright 960×540 in /web/ ha evidenziato scala sfere e glifo pausa errati, corretti. Aggiunto MultiMesh per scenario.
+# fb-bike-game — punto di ripresa del 21 dicembre 2026
 
-M9 — 20080 controlli superati con Godot 4.7. Corretto test corsie per separare le ondate. Chromium SwiftShader 960×540 swipe osservato, 1280×720 e 1040×730 acquisiti. 1,44 callback RAF/s software prima della riduzione delle ombre. Ubuntu Intel UHD CML GT2 599 fotogrammi in 10012 ms a 1280×720. Avviso ObjectDB in uscita da indagare. Generati 3 PNG. Branch main, autorizzati commit e push dopo verifica.
+## Stato corrente
 
-Grafica — Commit d13dea6 e 5fcb8ee su origin/main. Nuova home, garage con icone e barre, fondali originali AI garage e Toscana. Scartata la prima composizione a livelli che oscurava la strada. Quad al piano lontano verificato a 0, 52 e 165 m nel client nativo. Aggiunto controllo delle pendenze allo script di cattura. Cleanup esplicito nella cattura.
+Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento. Ultimo codice verificato `c532a82` (finiture), preceduto da `2d071fc` (Negozio e Officina) e `fe3c61e` (ciclista e fluidità Linux). La versione è giocabile. Restano aperti il collaudo su hardware reale e il bilanciamento. Nessun caricamento esterno del gioco.
 
-Traffico — a1a72fb sincronizzato. Aggiunti passaggi iniziali garantiti di auto, scooter e camion, dosso non fatale e buca a geometria irregolare. Test dell'accelerazione chinata con moltiplicatori misurati 1,0000 su piano e salita e 1,0001 in discesa. Attivato noreply locale per i commit successivi. Lo script di acquisizione usa una sessione isolata con focus facoltativo per non fotografare il menu pausa.
+## Come riprendere
 
-Ciclista — a645dfb su main. Sezioni anatomiche dedicate per arti e busto, profilo del casco con cinturini, bordi della divisa, marchio FB, pignoni, borraccia sul telaio, piega del manubrio e chiome irregolari. Test headless 20095 controlli senza errori. Nuova acquisizione e verifica Web in corso.
+1. Leggere AGENTS.md e ROADMAP.md, poi controllare `git status -sb` e `git log -5 --oneline`. Non sovrascrivere eventuali modifiche successive. Il registro sotto indica il commit del gioco, non quello del documento.
+2. Su questa macchina Godot 4.7 e template sono in .localdev, esclusa da Git. Da clone pulito seguire [la guida tecnica](docs/DEVELOPMENT.md) e fare il primo import. Non cancellare .localdev/data, contiene i progressi nativi.
+3. Avviare `./tools/run.sh`. Verificare con `./tools/test.sh` (profilo isolato) e `./tools/package-web.sh`. Avviare `./tools/serve-web.sh` e aprire http://127.0.0.1:8080/web/. Il server non è richiesto dai test Playwright.
+4. Eseguire `node tests/browser.cjs` per la corsa e `node tests/browser.cjs --workshop` per il percorso touch. Controllare le immagini generate in /tmp. Per le prestazioni native usare `./tools/capture.sh --bench`. Senza opzione lo script rigenera anche le immagini in promo.
+5. Affrontare P0 in [ROADMAP.md](ROADMAP.md). A ogni traguardo aggiornare questi documenti, eseguire le verifiche, controllare il diff e l'identità noreply, poi Conventional Commit e push sul branch corrente. Mai force push, merge automatici o pubblicazione esterna. Non inserire dati personali, guide di piattaforme, cache, ZIP o profili in Git.
 
-QA e localizzazione — bd67d7b pubblicato. 86 voci IT/EN in data/text.json. 20277 controlli headless superati. Test di 600 s a passo fisso, 8276,95 m, tre esaurimenti, zero collisioni seguendo le monete, picco 49 elementi attivi. Build con entrambi i moduli audio in 13057171 byte prima dell'aggiunta degli avvisi di licenza.
+## Funzionalità implementate
 
-Consegna locale — ea12577 su main. Report in docs/QA.md e guida tecnica in docs/DEVELOPMENT.md. ZIP verificato con avvisi di licenza, 13084086 byte. Riprendere dai test hardware, dispositivi reali, memoria e bilanciamento elencati nel report.
+- Godot 4.7 Compatibility, GDScript, WebGL 2 single-thread. Scena scenes/main.tscn, coordinamento UI, input e camera in scripts/main.gd. Italiano e inglese in data/text.json. Cruscotto con velocità massima, record, contachilometri, saldo, monete totali e ultima corsa.
+- scripts/race.gd e world.gd gestiscono tre corsie, partenza a 40 km/h, salti, posizione aerodinamica, energia, pendenze, traffico iniziale garantito, buche e dossi. Il dosso toglie il 28% della velocità. In discesa da chinati l'accelerazione positiva aumenta dello 0,01%. Cinque bonus, tutorial, pausa e riavvio.
+- Ciclista e bici procedurali, shader in scripts/kit, 14 segmenti riciclati, fondali originali e audio sintetico. Conservare ambiente e bici approvati dall'utente.
+- Negozio con prezzi, anteprima 3D, confronto, acquisto e montaggio. Usare il nome **Officina**. 10 bici, 5 ruote, 6 scarpe, 5 caschi e 20 divise con sei tagli. Le prestazioni in data/rules.gd sono indipendenti dalle finiture.
+- scripts/profile.gd salva user://profile.json v3. La v1 ricostruisce le monete raccolte, la v2 introduce il cruscotto, la v3 salva la finitura per articolo. Il colore RGBA costa 25 FB, la grafica 50 FB, insieme 75 FB. Anteprima gratuita, conferma esplicita, tre motivi e griglia 8×8. Anche tornare all'originale costa se modifica la finitura. L'alpha controlla la copertura della vernice.
 
-Partenza lanciata — 40 km/h, camera avvicinata e recupero dei frame lenti fino a 250 ms. Test a due secondi 22,15 m. Percorso simulato di 600 s con 9946,16 m e nessuna collisione seguendo le monete. 20278 controlli.
+## Verifiche su c532a82
 
-Cruscotto — quadrante animato, velocità massima e contachilometri, saldo, monete totali e ultima corsa, partite, record, avanzamento traguardi. Salvataggi v2, migrazione dalla v1 per saldo + spese − premi verificata. 20289 controlli e cattura nativa 1600×900. La v1 non memorizzava le monete dell’ultima corsa.
+- Godot headless, 20.502 asserzioni e zero fallimenti. Sono inclusi controlli ripetuti su 10.003 ondate, acquisti e salvataggi, editor RGBA, addebiti, disegno in corsa e riavvio. Simulazione di 600 s a passo fisso, 9.946,16 m, zero collisioni seguendo le monete, tre esaurimenti, picco di 49 elementi.
+- Chromium SwiftShader da sottocartella. Percorso touch più recente a 960×540 con selezione divisa, cambio tinta, motivo, disegno e annullamento. Verifiche precedenti di corsa, pausa e ridimensionamento anche a 1280×720 e 1040×730. Pagamento verificato in Godot headless. Sul desktop Intel UHD la prova nativa con le finiture ha misurato 601 frame in 10,015 s a 1280×720.
+- builds/fb-bike-game.zip locale con dieci file, 13.106.802 byte compressi e 42.877.792 estratti. Dettagli e limiti in [docs/QA.md](docs/QA.md).
 
-Documentazione — mantenute solo le istruzioni generiche per sviluppo ed export Web. Archivio locale generato da tools/package-web.sh.
+## Problemi noti e lavoro in corso
 
-Ciclista — dopo 1aae587 e f61ac59, nuove superfici continue di braccia e gambe, divisa, visiera, casco e posa. Corretto lo stallo su Linux senza focus con limite 60 FPS. Test 598 frame in 10,007 s, 20294 controlli superati. Aggiornati immagini e rapporto QA. Rimangono da provare WebGL con GPU e dispositivi fisici.
-
-Negozio e Officina — elenco paginato con prezzi, saldo mancante, anteprime focalizzate e confronto. Officina limitata agli articoli posseduti. Sei tagli per venti divise, bonus separati da colore. 20401 controlli superati, compresa navigazione sui 46 articoli e acquisto con montaggio. Esportazione Web verificata.
-
-Finiture — 2d071fc pubblicato per il catalogo. Profili v3, RGBA colore e inchiostro, griglia 8×8 e tre motivi predefiniti. Costi di 25 e 50 FB, conferma con verifica saldo e controllo proprietà. Godot 20502 asserzioni, zero errori. Catture 3D e percorso Playwright touch verificati. La griglia sulla schiena usa un'area dedicata. Test fisici Android e iOS da eseguire.
+- Rendering software Chromium molto lento, circa 1,84 callback/s in una prova precedente. Sotto 4 FPS la simulazione rallenta perché il recupero è limitato a 250 ms. Non estrapolare questo risultato ai browser con GPU. Su Linux VSync disabilitato e limite 60 FPS dopo uno stallo senza focus.
+- Il sandbox può bloccare i socket dell'editor e dei test. L'export è riuscito comunque. Verificare sempre esito e ZIP. Il driver NVIDIA non si è inizializzato nelle prove native, eseguite su Intel.
+- La persistenza delle personalizzazioni alla riapertura del browser, gli errori di scrittura, il consumo di memoria 3D prolungato e i dispositivi fisici richiedono altre prove. La v1 non conserva le monete dell'ultima corsa. I modelli restano stilizzati.
+- Nessuna modifica di gameplay incompleta al checkpoint. Prossimo lavoro sulla sicurezza degli acquisti in caso di salvataggio non disponibile, poi test persistenti del browser. Lo stato aggiornato delle priorità è in ROADMAP.md.
