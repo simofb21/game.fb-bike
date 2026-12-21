@@ -22,8 +22,15 @@ static func stats(e):
  var a=GEO[e[0]].duplicate()
  var w=e[1]
  a[0]=float(a[0])+[1.4,1.8,2.,1.5,1.3][w]
- a[1]+=[0,1,4,3,4][w]+[0,2,0,0,3][e[3]]+int(e[4] in [12,13,14,15,19])
- a[2]+=e[2]*.5+int(e[3] in [2,3])
+ a[1]+=[0,1,4,3,4][w]+[0,2,0,0,3][e[3]]+KITS[e[4]][1]
+ a[2]+=e[2]*.5+int(e[3] in [2,3])+KITS[e[4]][2]
  a[4]+=int(w in [0,1,4])
  return a
 const TUCK_DESCENT=.0001
+
+# Cut, aerodynamic points, economy points. Colours never enter this table.
+const CUT_NAMES=["@summer","@endurance","@race","@winter","@chrono","@relaxed"]
+const KITS=[
+ [0,0,0],[0,0,.5],[2,1,.5],[0,.5,.5],[1,0,1.],[2,1,1.],[2,1.5,1.],
+ [0,.5,1.],[0,1.,1.],[1,1.,1.5],[3,0.,1.5],[3,.5,1.5],[2,1.5,1.],
+ [2,1.5,1.5],[4,2.,1.],[4,2.5,1.],[5,0.,2.],[1,1.,2.],[5,.5,2.],[2,2.,2.]]

@@ -9,8 +9,10 @@ var tt=false
 var size_factor=1.
 var build=1.
 var skin
+var cut=0
 func setup(e,a,detail=true):
  var b=e[0]
+ cut=R.KITS[e[4]][0]
  tt=b==9
  var kit="213449" if e[4]==0 else R.COLORS[e[4]]
  var accent=[LIME,"2148bf","ef3634",WHITE][e[4]%4]
@@ -65,7 +67,7 @@ func setup(e,a,detail=true):
   pipe(self,DARK,Vector3(s*.2,.905,-.49),hand,.037)
   pipe(self,DARK,hand,hand+Vector3(0,-.13,.05),.031)
   ball(self,DARK,hand.x,.9,hand.z,.079,.081,.11)
-  var winter=e[4] in [10,11]
+  var winter=cut==3
   arms.append([s,hand,make_limb(false,kit,accent,winter)])
   var drop=hand+Vector3(0,-.13,.05)
   for j in 6:
@@ -154,6 +156,8 @@ func make_limb(is_leg,colour,accent,winter):
  shader.shader=preload("kit/racer.gdshader")
  shader.set_shader_parameter("leg",is_leg)
  shader.set_shader_parameter("long_kit",winter)
+ shader.set_shader_parameter("sleeve",[.29,.34,.405,.48,.455,.32][cut])
+ shader.set_shader_parameter("fit",[1.,1.04,.98,1.08,.96,1.13][cut])
  shader.set_shader_parameter("skin",Color(skin))
  shader.set_shader_parameter("fabric",Color(colour))
  shader.set_shader_parameter("trim",Color(accent))
@@ -178,8 +182,11 @@ func dress(e,a,kit,accent):
   [.65,.944,.69,.041],[.73,.973,.69,.046],[.78,1.,.658,.05],
   [.83,.967,.629,.055],[.877,.846,.62,.053],[.93,.568,.751,.027],
   [1,.392,1.,.005]],Vector3(0,.239,0),Vector3(.406*build,.61,.397))
+ torso.scale.x*=[1.,1.035,.967,1.065,.95,1.12][cut]
+ torso.scale.z*=[1.,1.03,.96,1.08,.945,1.12][cut]
  var weave=ShaderMaterial.new()
  weave.shader=preload("kit/jersey.gdshader")
+ weave.set_shader_parameter("skinsuit",cut in [2,4])
  weave.set_shader_parameter("cloth",Color(kit))
  weave.set_shader_parameter("trim",Color(accent))
  torso.material_override=weave
@@ -190,7 +197,7 @@ func dress(e,a,kit,accent):
  patch.pixel_size=.0022
  patch.modulate=Color("f1f6fc" if e[4] not in [1,11,12] else bib)
  patch.outline_size=0
- patch.position=Vector3(0,.36,.161)
+ patch.position=Vector3(0,.36,.405*torso.scale.z)
  body.add_child(patch)
  var neck=Vector3(0,.585,.005)
  pipe(body,skin,Vector3(0,.514,.006),neck+Vector3(0,.049,-.028),.132)

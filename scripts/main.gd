@@ -199,10 +199,10 @@ func home():
  rect(0,596,1280,1,"42505a")
  for i in 5:
   var x=33+165*i
-  var tab=button("",x,610,157,94,[garage,shop,look,stats,goals][i])
+  var tab=button("",x,610,157,94,[workshop,shop,look,stats,goals][i])
   tab.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
   icon(["bike","cart","user","chart","cup"][i],x+60,620,37)
-  label(["Garage","@shop","@rider","@statistics","@goals"][i],x,660,157,36,19).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  label(["@workshop","@shop","@rider","@statistics","@goals"][i],x,660,157,36,19).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   if i>0: rect(x-5,628,1,58,"33404b")
  button("",890,617,349,82,start,true)
  icon("play",935,639,36,INK)
@@ -302,7 +302,7 @@ func _input(e):
   if state=="ride" and d.length()>45:
    race.action(signi(int(d.x)) if absf(d.x)>absf(d.y) else (2 if d.y<0 else 3))
    gesture=null
-  elif state in ["garage","look"] and gesture.x>530:
+  elif state in ["workshop","look"] and gesture.x>530:
    angle+=d.x*.009
    gesture=e.position
 func _process(dt):
@@ -315,6 +315,9 @@ func _process(dt):
   rider.rotation.z=1.43*smoothstep(0,.52,fallen)
   rider.position.y=.2*fallen
   if fallen>.75: finish()
+  return
+ if state=="workshop":
+  store_camera()
   return
  if state!="ride":
   var a=angle+.09*sin(clock*.45) if state=="home" else angle
@@ -344,61 +347,125 @@ func _process(dt):
   clear("fall")
   sound.effect("impact",.68)
   if r.end=="energy": finish()
-func garage():
+const PAGE=5
+var available=[]
+var closeup=true
+func workshop():
  shopping=false
  catalog(0)
 func shop():
  shopping=true
  catalog(0)
+func toggle_store():
+ shopping=not shopping
+ catalog(category)
 func catalog(c):
  category=c
+ available=[]
+ for i in R.NAMES[c].size():
+  if shopping or profile.owned(c,i): available.append(i)
  index=p.equip[c]
- angle=1.47
+ if shopping:
+  for i in available:
+   if not profile.owned(c,i) and R.PRICES[c][i]>0:
+    index=i
+    break
+ angle=[1.49,1.55,1.47,2.17,.72][c]
+ closeup=true
  display()
+func select_item(i):
+ if i in available:
+  index=i
+  display()
 func cycle(d):
- index=wrapi(index+d,0,R.NAMES[category].size())
- display()
+ select_item(available[wrapi(available.find(index)+d,0,available.size())])
 func purchase():
- profile.choose(category,index)
+ if profile.choose(category,index):
+  if shopping: shopping=false
+  available=available.filter(func(i):return profile.owned(category,i))
  display()
+func item_name(i):
+ return t(R.NAMES[category][i])
+func price_tag(i):
+ if p.equip[category]==i: return t("@equipped")
+ if profile.owned(category,i): return t("@owned")
+ var price=R.PRICES[category][i]
+ return "%d FB"%price if price>0 else "%d km"%-price
+func toggle_detail():
+ closeup=not closeup
+ display()
+func store_camera():
+ var span=3.12
+ var target=Vector3(0,.82,0)
+ if closeup:
+  span=[2.09,1.49,.89,.86,1.46][category]
+  target=[Vector3(0,.51,0),Vector3(0,.35,.54),rider.legs[1][1].position,rider.body.get_node("Head").global_position,rider.body.global_position+Vector3(0,.21,-.19)][category]
+ cam.fov=rad_to_deg(2*atan(span/6.86))
+ cam.position=target+Vector3(3.43*sin(angle),.21,3.43*cos(angle))
+ cam.look_at(target)
+ cam.h_offset=-span*.354
+ cam.v_offset=-span*.136
 func display():
- clear("garage")
+ clear("workshop")
  var e=p.equip.duplicate()
  e[category]=index
  preview(e)
- panel(494)
- title("GARAGE" if not shopping else t("@shop_label"),34,22,36)
- badge(303,23)
+ panel(510)
+ title(t("@shop" if shopping else "@workshop").to_upper(),30,18,35)
+ badge(318,18)
  for i in 5:
-  button("",34+i*87,97,77,59,catalog.bind(i),category==i)
-  icon(["bike","wheel","shoe","helmet","kit"][i],56+i*87,109,34,INK if category==i else "ffffff")
- label(t(R.CATEGORY[category]).to_upper()+"     /     %02d   –   %02d"%[index+1,R.NAMES[category].size()],35,174,410,28,16,LIME)
- title(("FB-BIKE " if category==0 else "")+t(R.NAMES[category][index]),32,207,27)
- rect(35,261,423,1,"364050")
+  button("",29+i*92,85,82,57,catalog.bind(i),category==i)
+  icon(["bike","wheel","shoe","helmet","kit"][i],54+i*92,97,32,INK if category==i else "ffffff")
+ var page=floori(available.find(index)/float(PAGE))
+ var count=ceili(available.size()/float(PAGE))
+ label(t(R.CATEGORY[category]).to_upper(),32,154,300,42,18,LIME)
+ label("%02d / %02d"%[page+1,count],364,154,113,42,17,MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+ for j in PAGE:
+  var pos=page*PAGE+j
+  if pos>=available.size(): break
+  var i=available[pos]
+  var y=206+j*65
+  var selected=i==index
+  button("",28,y,454,57,select_item.bind(i),selected)
+  label(item_name(i),45,y,285,57,19,INK if selected else "ffffff")
+  label(price_tag(i),324,y,140,57,17,INK if selected else ("ffce57" if not profile.owned(category,i) else MUTED)).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+ if count>1:
+  for i in 2:
+   var target_page=wrapi(page+2*i-1,0,count)
+   button("@previous" if i==0 else "@next_page",28+i*233,545,221,51,select_item.bind(available[target_page*PAGE]))
+ button("‹   Menu",28,628,190,61,home)
+ button("@workshop" if shopping else "@shop",230,628,252,61,toggle_store)
+ rect(510,0,770,78,"080e16e8")
+ title(("FB-BIKE " if category==0 else "")+item_name(index),538,15,27,445)
+ if category==4:
+  label(R.CUT_NAMES[R.KITS[index][0]],931,16,169,42,16,LIME)
+ button("@full_view" if closeup else "@zoom",1095,14,161,49,toggle_detail)
+ for i in 2:
+  var x=531+i*665
+  button("",x,228,60,67,turn.bind(i*2-1))
+  icon("left" if i==0 else "right",x+15,246,30)
+ rect(510,466,770,254,"080e16f5")
+ label("@comparison",538,475,711,31,16,MUTED)
  var a=R.stats(p.equip)
  var b=R.stats(e)
  for i in 7:
-  var y=277+i*34
-  label(["@weight_kg","Aero","@efficiency","@acceleration","@agility","@climb","@descent"][i],36,y,173,32,18,MUTED)
-  rect(196,y+13,103,6,"344050")
-  var limit=[14.,18.,10.,8.,9.,10.,8.][i]
-  rect(196,y+13,103*b[i]/limit,6,LIME)
-  label("%.1f   →   %.1f"%[a[i],b[i]],322,y,140,32,17,LIME if a[i]!=b[i] else "ffffff")
- var cost=R.PRICES[category][index]
- var own=profile.owned(category,index)
- var s=t("@equipped") if p.equip[category]==index else (t("@equip") if own else (t("@buy")+"   %d FB"%cost if cost>0 else "%d km"%(-cost)))
- if index==p.equip[category] or (not own and (cost<0 or cost>p.coins)):
-  rect(34,541,425,59,"1c2738")
-  icon("check" if own else "coin",49,555,30,LIME if own else "ffce57")
-  label(s,97,541,353,59,21)
- else: button(s,34,541,425,59,purchase,true)
- button("‹   Menu",34,625,201,57,home)
- button("@rider",246,625,213,57,look)
- for i in 2:
-  var x=521+i*674
-  button("",x,321,58,77,cycle.bind(i*2-1))
-  icon("left" if i==0 else "right",x+13,344,32)
- rotate_buttons()
+  var x=539+375*(i%2)
+  var y=512+27*int(i/2)
+  label(["@weight_kg","Aero","@efficiency","@acceleration","@agility","@climb","@descent"][i],x,y,180,25,17)
+  var better=b[i]<a[i] if i==0 else b[i]>a[i]
+  var col=MUTED if is_equal_approx(float(a[i]),float(b[i])) else (LIME if better else "ff916b")
+  label("%.1f   →   %.1f"%[a[i],b[i]],x+182,y,155,25,17,col)
+ var price=R.PRICES[category][index]
+ if profile.error: label("@save_error",535,637,690,49,21,"ff8963")
+ elif profile.owned(category,index):
+  if p.equip[category]!=index: button("@equip",535,631,347,60,purchase,true)
+  else: label("@equipped",539,631,340,60,22,LIME)
+  button("@rider",900,631,348,60,look)
+ elif price<0: label(t("@unlock_at")+"   %d km"%-price,535,630,686,60,21,LIME)
+ elif price>p.coins:
+  label(t("@shortfall")+"   %d FB"%(price-p.coins),535,631,380,60,21,"ffce57")
+  label(t("@price")+"   %d FB"%price,941,631,311,60,21)
+ else: button(t("@buy_equip")+"    /    %d FB"%price,535,631,713,60,purchase,true)
 func rotate_buttons():
  icon("rotate",874,640,31)
  button("‹",749,628,80,56,turn.bind(-1))
@@ -414,7 +481,7 @@ func look():
   var value=str(p.look[i]+1) if i<6 else t(["@lean","@athletic","@strong"][p.look[i]])
   button(name+"     /     "+value,47,114+69*i,420,59,modify.bind(i))
  back()
- button("Garage",230,628,237,57,garage)
+ button("@workshop",230,628,237,57,workshop)
  rotate_buttons()
 func modify(i):
  p.look[i]=(p.look[i]+1)%[5,3,4,4,3,3,3][i]

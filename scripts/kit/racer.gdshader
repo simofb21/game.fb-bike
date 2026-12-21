@@ -8,6 +8,8 @@ uniform vec3 trim : source_color;
 uniform vec3 skin : source_color;
 uniform float width;
 uniform bool leg;
+uniform float sleeve;
+uniform float fit;
 uniform bool long_kit;
 varying float distance_along;
 
@@ -29,6 +31,7 @@ void vertex(){
   center=mix(mix(incoming,bend,u),mix(bend,outgoing,u),u);
  }
  float radius=width*(leg?.161:.11);
+ if(!leg)radius*=mix(fit,1.,smoothstep(sleeve-.06,sleeve+.03,t));
  vec3 cross_section=side*VERTEX.x+front*VERTEX.z;
 
  VERTEX=center+radius*cross_section;
@@ -36,7 +39,7 @@ void vertex(){
 }
 void fragment(){
  float t=distance_along;
- float hem=leg?.384:.381;
+ float hem=leg?.384:sleeve;
  vec3 cloth=fabric;
  if(t>hem-.023 && t<hem-.011)cloth=mix(fabric,trim,.84);
  if(t>hem-.007 && t<hem)cloth=vec3(.05,.07,.092);

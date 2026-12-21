@@ -22,7 +22,10 @@ func launch():
  await create_timer(1.).timeout
  await process_frame
  await capture("home")
- game.garage()
+ game.shop()
+ await process_frame
+ await capture("shop")
+ game.workshop()
  await process_frame
  await capture("garage")
  game.p.equip=[0,0,0,0,2]

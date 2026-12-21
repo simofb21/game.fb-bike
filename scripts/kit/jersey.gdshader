@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform bool skinsuit;
 uniform vec3 cloth : source_color;
 uniform vec3 trim : source_color;
 varying vec3 local;
@@ -8,8 +9,8 @@ void fragment(){
  float panel=abs(local.x);
  float seam=t-.13*panel;
  vec3 dye=cloth;
- if(t<.22)dye=vec3(.062,.078,.129);
- else if(t<.236)dye=trim;
+ if(!skinsuit && t<.22)dye=vec3(.062,.078,.129);
+ else if(!skinsuit && t<.236)dye=trim;
  else if(panel>.35)dye*=.57;
  if(t>.235 && abs(panel-.343)<.004)dye=mix(cloth,trim,.55);
  if(local.z>.0){

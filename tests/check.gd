@@ -123,6 +123,9 @@ func _initialize():
  f=Profile.new()
  f.read_save()
  check(f.p.coins==0 and f.p.look.size()==7,"bad data")
+ for i in range(1,20):
+  var outfit=R.stats([0,0,0,0,i])
+  check(outfit[1]>0 or outfit[2]>0,"kit performance")
  for c in 5: check(R.NAMES[c].size()==R.PRICES[c].size(),"prices")
  var a=idle()
  var b=idle()
@@ -177,10 +180,19 @@ func scene_test():
   regex.compile("@[a-z0-9_]+")
   for result in regex.search_all(FileAccess.get_file_as_string(path)):
    check(main.words.has(result.get_string()),result.get_string())
+ main.shop()
+ check(main.index==1 and main.price_tag(1)=="1500 FB","shop opens on priced bike")
+ main.p.coins=1500
+ main.purchase()
+ check(not main.shopping and main.p.coins==0 and main.p.equip[0]==1,"buy and fit")
+ main.catalog(4)
+ check(main.available==[0],"workshop lists owned items")
+ main.shop()
  for c in 5:
   main.catalog(c)
   for j in R.NAMES[c].size():
    main.cycle(1)
+   check(main.index==(j+2)%R.NAMES[c].size() if c!=0 else main.index==(j+3)%10,"browse "+str(c))
    await process_frame
  for k in 22:
   var n=main.world.model(k)

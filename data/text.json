@@ -354,5 +354,73 @@
   "@next_goal": [
     "Prossimo obiettivo",
     "Next goal"
+  ],
+  "@workshop": [
+    "Officina",
+    "Workshop"
+  ],
+  "@comparison": [
+    "Equipaggiamento attuale   →   Anteprima",
+    "Equipped   →   Preview"
+  ],
+  "@summer": [
+    "Estiva",
+    "Summer"
+  ],
+  "@endurance": [
+    "Fondo",
+    "Endurance"
+  ],
+  "@race": [
+    "Gara",
+    "Race"
+  ],
+  "@winter": [
+    "Invernale",
+    "Winter"
+  ],
+  "@chrono": [
+    "Cronometro",
+    "Time trial"
+  ],
+  "@relaxed": [
+    "Comoda",
+    "Relaxed"
+  ],
+  "@owned": [
+    "Posseduto",
+    "Owned"
+  ],
+  "@previous": [
+    "‹  Precedente",
+    "‹  Previous"
+  ],
+  "@next_page": [
+    "Successiva  ›",
+    "Next  ›"
+  ],
+  "@full_view": [
+    "Vista intera",
+    "Full view"
+  ],
+  "@zoom": [
+    "Dettaglio",
+    "Detail"
+  ],
+  "@unlock_at": [
+    "Sblocco gratuito a",
+    "Free unlock at"
+  ],
+  "@shortfall": [
+    "Ti mancano",
+    "You need another"
+  ],
+  "@price": [
+    "Prezzo",
+    "Price"
+  ],
+  "@buy_equip": [
+    "Acquista e monta",
+    "Buy and equip"
   ]
 }
