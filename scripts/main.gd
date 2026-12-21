@@ -11,6 +11,8 @@ var world=World.new()
 var rider
 var cam=Camera3D.new()
 var sun=DirectionalLight3D.new()
+var studio=preload("studio.gd").new()
+var shopping=false
 var ui=CanvasLayer.new()
 var race=Race.new()
 var state="home"
@@ -54,7 +56,7 @@ func _ready():
  env.ambient_light_sky_contribution=0.
  env.ambient_light_energy=.36
  env.fog_enabled=true
- env.fog_density=.0028
+ env.fog_density=.0062
  env.fog_light_color=Color("a8cee3")
  cam.environment=env
  cam.far=440
@@ -63,6 +65,8 @@ func _ready():
  sun.light_energy=.77
  sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
  sun.directional_shadow_max_distance=39
+ add_child(studio)
+ studio.setup(self)
  quality()
  home()
 func quality():
@@ -78,6 +82,7 @@ func preview(e):
  rider.setup(e,p.look)
 func clear(s):
  state=s
+ studio.show_scene(self,s not in ["ride","over","pause","fall"])
  gesture=null
  for n in ui.get_children():
   ui.remove_child(n)
@@ -107,8 +112,10 @@ func button(s,x,y,w,h,fn,primary=false):
  n.add_theme_font_size_override("font_size",21)
  for mode in ["normal","hover","pressed"]:
   var style=StyleBoxFlat.new()
-  style.bg_color=Color((LIME if primary else "253346") if mode=="normal" else ("dbff88" if primary else "39516a"))
-  style.set_corner_radius_all(7)
+  style.bg_color=Color((LIME if primary else "182231f5") if mode=="normal" else ("dbff88" if primary else "39516a"))
+  style.set_corner_radius_all(9)
+  style.set_border_width_all(1)
+  style.border_color=Color(LIME if primary or mode!="normal" else "394658")
   n.add_theme_stylebox_override(mode,style)
   n.add_theme_color_override("font_"+("" if mode=="normal" else mode+"_")+"color",Color(INK if primary else "ffffff"))
  place(n,x,y,w,h)
@@ -118,22 +125,59 @@ func button(s,x,y,w,h,fn,primary=false):
  return n
 func back():
  button("‹   Menu",48,628,167,57,home)
+func icon(id,x,y,side=28,c=LIME):
+ var mark=preload("icon.gd").new()
+ mark.id=id
+ mark.ink=Color(c)
+ return place(mark,x,y,side,side)
+func title(s,x,y,size_px,w=460):
+ var n=label(s,x,y,w,size_px*1.35,size_px)
+ var font=FontVariation.new()
+ font.base_font=ThemeDB.fallback_font
+ font.variation_embolden=.78
+ font.variation_transform=Transform2D(Vector2(1,.15),Vector2.DOWN,Vector2.ZERO)
+ n.add_theme_font_override("font",font)
+ return n
+func badge(x,y):
+ rect(x,y,161,49,"0c1018de")
+ icon("coin",x+13,y+10,29,"ffce57")
+ label("%d FB"%p.coins,x+54,y,125,49,20)
+func panel(w):
+ rect(0,0,w,720,"080d15f2")
+ rect(w,0,1,720,"cedbea33")
 func home():
  clear("home")
  race=Race.new()
  world.draw(race,0)
- angle=1.18
+ angle=1.27
  preview(p.equip)
- rect(0,0,480,720)
- rect(48,58,66,8,LIME)
- label("FB-BIKE",44,75,430,89,80)
- label("G A M E    /    G R A N   F O N D O",51,164,420,40,19,LIME)
- button("GIOCA    ›|RIDE    ›",48,243,383,77,start,true)
+ panel(436)
+ for i in 3:
+  var stripe=rect(50+16*i,53,10,26,[LIME,LIME,"ffffff"][i])
+  stripe.rotation=.39
+ label("G R A N   F O N D O",109,46,300,40,17,LIME)
+ title("FB-BIKE",38,83,82)
+ label("G   A   M   E",47,183,300,27,19)
+ button("",44,242,348,79,start,true)
+ icon("play",68,263,36,INK)
+ title("GIOCA|RIDE",123,259,32).add_theme_color_override("font_color",Color(INK))
+ icon("right",339,268,26,INK)
  for i in 6:
-  button(["Garage","Negozio|Shop","Ciclista|Rider","Statistiche|Statistics","Obiettivi|Goals","Impostazioni|Settings"][i],48+i%2*197,337+int(i/2)*75,186,63,[garage,shop,look,stats,goals,settings][i])
- button("IT   /   EN",48,602,126,56,language)
- label("%d   FB    /    %d m"%[p.coins,p.best],195,605,275,50,21)
- if profile.error: label("Errore salvataggio|Save error",48,665)
+  var x=44+i%2*180
+  var y=337+int(i/2)*83
+  button("",x,y,168,74,[garage,shop,look,stats,goals,settings][i])
+  icon(["bike","cart","user","chart","cup","tune"][i],x+13,y+23,28)
+  label(["Garage","Negozio|Shop","Ciclista|Rider","Statistiche|Statistics","Obiettivi|Goals","Impostazioni|Settings"][i],x+49,y,119,74,17)
+ rect(44,601,348,1,"354151")
+ button("IT   /   EN",44,626,118,53,language)
+ icon("cup",196,638,26)
+ label("%d m"%p.best,236,626,165,53,22)
+ badge(1073,37)
+ rect(471,649,384,64,"080d15d9")
+ rect(471,649,4,68,LIME)
+ label("FB-BIKE   /   "+R.NAMES[0][p.equip[0]].to_upper(),493,651,350,34,19)
+ label(R.NAMES[4][p.equip[4]],493,680,340,29,16,MUTED)
+ if profile.error: label("Errore salvataggio|Save error",477,55)
 func language():
  p.settings[0]=1-p.settings[0]
  profile.save()
@@ -154,7 +198,8 @@ func build_hud():
  rect(896,22,270,87)
  hud=[label("",42,23,200,58,33),label("",229,31,155,44,21),rect(44,83,320,9,LIME),label("",912,25,244,42,26),label("",913,67,244,30,18,LIME),label("",411,24,470,55,24,INK)]
  hud[5].horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- button("II",1182,22,73,73,pause)
+ button("",1182,22,73,73,pause)
+ icon("pause",1201,41,35,"ffffff")
  if race.tutorial:
   rect(230,574,820,122)
   hud.append(label("",253,585,770,91,23))
@@ -241,12 +286,13 @@ func _process(dt):
   return
  if state!="ride":
   var a=angle+.09*sin(clock*.45) if state=="home" else angle
-  cam.fov=38
+  cam.fov=36
   cam.position=Vector3(3.43*sin(a),1.26,3.43*cos(a))
   cam.look_at(Vector3(0,.84,0))
-  cam.h_offset=-.82
+  cam.h_offset=-.69 if state=="home" else -.74
   cam.v_offset=0
   return
+ studio.surface.set_shader_parameter("offset_y",.335-Race.grade(race.meters)*.84+race.height*.014)
  cam.h_offset=0
  var r=race
  dt=minf(dt,.1)
@@ -266,12 +312,16 @@ func _process(dt):
   clear("fall")
   sound.effect("impact",.68)
   if r.end=="energy": finish()
-func garage(): catalog(0)
-func shop(): catalog(1)
+func garage():
+ shopping=false
+ catalog(0)
+func shop():
+ shopping=true
+ catalog(0)
 func catalog(c):
  category=c
  index=p.equip[c]
- angle=1.62
+ angle=1.47
  display()
 func cycle(d):
  index=wrapi(index+d,0,R.NAMES[category].size())
@@ -284,27 +334,41 @@ func display():
  var e=p.equip.duplicate()
  e[category]=index
  preview(e)
- rect(0,0,514,720)
- for i in 5: button(R.CATEGORY[i],31+i%3*151,28+int(i/3)*58,145,51,catalog.bind(i),category==i)
- label("%d FB"%p.coins,346,90,160,40,23,LIME)
- button("‹",32,178,57,65,cycle.bind(-1))
- button("›",426,178,57,65,cycle.bind(1))
- label(("FB-BIKE " if category==0 else "")+t(R.NAMES[category][index]),102,177,319,66,23)
+ panel(494)
+ title("GARAGE" if not shopping else t("NEGOZIO|SHOP"),34,22,36)
+ badge(303,23)
+ for i in 5:
+  button("",34+i*87,97,77,59,catalog.bind(i),category==i)
+  icon(["bike","wheel","shoe","helmet","kit"][i],56+i*87,109,34,INK if category==i else "ffffff")
+ label(t(R.CATEGORY[category]).to_upper()+"     /     %02d   –   %02d"%[index+1,R.NAMES[category].size()],35,174,410,28,16,LIME)
+ title(("FB-BIKE " if category==0 else "")+t(R.NAMES[category][index]),32,207,27)
+ rect(35,261,423,1,"364050")
  var a=R.stats(p.equip)
  var b=R.stats(e)
  for i in 7:
-  label(["Peso (kg)|Weight (kg)","Aero","Efficienza|Efficiency","Accelerazione|Acceleration","Agilità|Agility","Salita|Climb","Discesa|Descent"][i],39,266+i*34,228,33,20,MUTED)
-  label("%.1f    →    %.1f"%[a[i],b[i]],287,266+i*34,221,33,21,LIME if a[i]!=b[i] else "ffffff")
+  var y=277+i*34
+  label(["Peso (kg)|Weight (kg)","Aero","Efficienza|Efficiency","Accelerazione|Acceleration","Agilità|Agility","Salita|Climb","Discesa|Descent"][i],36,y,173,32,18,MUTED)
+  rect(196,y+13,103,6,"344050")
+  var limit=[14.,18.,10.,8.,9.,10.,8.][i]
+  rect(196,y+13,103*b[i]/limit,6,LIME)
+  label("%.1f   →   %.1f"%[a[i],b[i]],322,y,140,32,17,LIME if a[i]!=b[i] else "ffffff")
  var cost=R.PRICES[category][index]
  var own=profile.owned(category,index)
  var s=t("Equipaggiato|Equipped") if p.equip[category]==index else (t("Equipaggia|Equip") if own else (t("Acquista|Buy")+"   %d FB"%cost if cost>0 else "%d km"%(-cost)))
  if index==p.equip[category] or (not own and (cost<0 or cost>p.coins)):
-  label(s,48,535,431,60,24,LIME)
- else: button(s,40,535,430,60,purchase,true)
- back()
- button("Ciclista|Rider",230,628,243,57,look)
+  rect(34,541,425,59,"1c2738")
+  icon("check" if own else "coin",49,555,30,LIME if own else "ffce57")
+  label(s,97,541,353,59,21)
+ else: button(s,34,541,425,59,purchase,true)
+ button("‹   Menu",34,625,201,57,home)
+ button("Ciclista|Rider",246,625,213,57,look)
+ for i in 2:
+  var x=521+i*674
+  button("",x,321,58,77,cycle.bind(i*2-1))
+  icon("left" if i==0 else "right",x+13,344,32)
  rotate_buttons()
 func rotate_buttons():
+ icon("rotate",874,640,31)
  button("‹",749,628,80,56,turn.bind(-1))
  button("›",952,628,80,56,turn.bind(1))
 func turn(d): angle+=d*.44

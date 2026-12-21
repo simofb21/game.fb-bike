@@ -6,13 +6,20 @@ func capture(id):
  await RenderingServer.frame_post_draw
  var img=root.get_texture().get_image()
  print(id," ",img.get_size())
- img.save_png("res://promo/"+id+".png")
+ img.save_png(("/tmp/" if id.begins_with("slope") else "res://promo/")+id+".png")
 func launch():
  game=preload("res://scenes/main.tscn").instantiate()
  root.add_child(game)
  game.profile.locked=true
+ game.p.equip=[0,0,0,0,0]
  game.p.settings[1]=2
  game.quality()
+ game.home()
+ await process_frame
+ await capture("home")
+ game.garage()
+ await process_frame
+ await capture("garage")
  game.p.equip=[0,0,0,0,2]
  game.preview(game.p.equip)
  game.clear("poster")
@@ -27,10 +34,16 @@ func launch():
  game.p.first=false
  game.start()
  game.race.rng.seed=1234
- for i in 200:
+ for i in 300:
   await process_frame
   if game.race.meters>=24: break
  await capture("ride")
+ for d in [0.,52.,165.]:
+  game.race.meters=d
+  game.race.items.clear()
+  game.race.next=d+65
+  await process_frame
+  await capture("slope"+str(int(d)))
  game.p.settings[1]=1
  game.quality()
  root.size=Vector2i(1280,720)
@@ -44,4 +57,7 @@ func launch():
   if game.state!="ride": game.start()
   count+=1
  print("Native ",RenderingServer.get_video_adapter_name()," frames ",count," ms ",Time.get_ticks_msec()-start," size ",root.size)
+ game.queue_free()
+ await process_frame
+ await process_frame
  quit()

@@ -7,8 +7,9 @@ var active={}
 var rng=RandomNumberGenerator.new()
 var asphalt
 var quality=1
+var landscape
 var team
-var hills=[]
+
 func setup():
  asphalt=ShaderMaterial.new()
  asphalt.shader=Shader.new()
@@ -33,10 +34,14 @@ func setup():
     box(slab,"e2dfce",s*1.5,.003,0,.11,.008,2.4)
     box(slab,"b8a689",s*5.25,-.11,0,1.1,.16,5.1)
   for s in [-1,1]:
+   for j in 14:
+    var bush_x=rng.randf_range(6.7,9.1)*s
+    if rng.randf()<.52:
+     ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2)
    var field=["adab52","c0a444","81934c","97a64a","b59747","899746"][rng.randi()%6]
    box(seg,field,s*38,-.55,0,65,.4,22)
    for j in 8:
-    box(seg,"9b893e",s*(11+j*1.3),-.341,0,.31,.05,20)
+    box(seg,"9b893e",s*(11+j*1.3),-.293,0,.33,.13,20)
    for j in 6:
     var tree=group(seg,Vector3(s*rng.randf_range(6.7,30),-.41,rng.randf_range(-10,10)))
     var h=rng.randf_range(3.,8.)
@@ -61,14 +66,9 @@ func setup():
   pipe(seg,SILVER,Vector3(5.6,0,-6),Vector3(5.6,2.3,-6),.077)
   for k in 2:
    pipe(seg,"b9342a" if not k else WHITE,Vector3(5.6,2.3,-6+k*.04),Vector3(5.6,2.3,-5.95+k*.04),.83-k*.17)
-  box(seg,DARK,5.6,2.3,-5.87,.09,.43,.04)
+  box(seg,DARK,5.6,2.36,-5.87,.069,.29,.04)
+  box(seg,DARK,5.6,2.12,-5.87,.073,.075,.04)
   batch(seg)
- for i in 32:
-  var x=rng.randf_range(-290,290)
-  var h=rng.randf_range(35,110)
-  var hill=ball(self,"607d77" if i%2 else "84935a",x,-h*.22,-190-i%2*65,100,h,111)
-  hill.rotation.z=rng.randf_range(-.4,.4)
-  hills.append(hill)
  team=vehicle(2,LIME)
  for s in [-1,1]:
   box(team,DARK,s*.46,1.59,0,.06,.12,2.5)
@@ -206,9 +206,7 @@ func batch(segment):
   for part in parts:
    if not groups.has(part.mesh): groups[part.mesh]=[]
    groups[part.mesh].append(part)
- var mat=StandardMaterial3D.new()
- mat.vertex_color_use_as_albedo=true
- mat.vertex_color_is_srgb=true
+ var mat=landscape_material()
  for mesh in groups:
   var mm=MultiMesh.new()
   mm.transform_format=MultiMesh.TRANSFORM_3D
@@ -224,3 +222,10 @@ func batch(segment):
   node.material_override=mat
   segment.add_child(node)
  for root in originals: root.free()
+
+func landscape_material():
+ if landscape: return landscape
+ landscape=StandardMaterial3D.new()
+ landscape.vertex_color_use_as_albedo=true
+ landscape.vertex_color_is_srgb=true
+ return landscape

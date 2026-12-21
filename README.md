@@ -29,6 +29,8 @@ I bonus si attivano appena li raccogli. La borraccia ricarica l'energia senza in
 
 ## Costruisci la tua bici
 
+![Confronto delle biciclette nel garage 3D](promo/garage.png)
+
 La prima bici è la **FB-BIKE Acciaio**. Nel garage puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
 
 Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.

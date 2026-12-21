@@ -1,0 +1,56 @@
+extends Node
+var back=MeshInstance3D.new()
+var surface=ShaderMaterial.new()
+var lamp=OmniLight3D.new()
+var shade=MeshInstance3D.new()
+var workshop=preload("res://assets/garage.png")
+var country=preload("res://assets/tuscany.png")
+func setup(game):
+ game.cam.add_child(back)
+ back.mesh=QuadMesh.new()
+ back.mesh.size=Vector2(2,2)
+ back.position.z=-10
+ back.extra_cull_margin=500
+ back.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ surface.shader=Shader.new()
+ surface.shader.code="""shader_type spatial;
+ render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never;
+ uniform sampler2D plate: source_color,filter_linear,repeat_disable;
+ uniform float offset_y=0.;
+ uniform bool studio;
+ void vertex(){POSITION=vec4(VERTEX.xy,-.99999,1.);}
+ void fragment(){
+ vec2 uv=vec2(UV.x,1.-UV.y);
+ if(!studio)uv=vec2(uv.x*.93+.035,uv.y*1.25+offset_y);
+ vec3 base=texture(plate,uv).rgb;
+ ALBEDO=studio ? base : mix(base,vec3(.55,.69,.76),smoothstep(.59,.82,uv.y)*.86);
+ }"""
+ back.material_override=surface
+ game.add_child(lamp)
+ lamp.position=Vector3(-1,2.4,-1.7)
+ lamp.light_color=Color("ffcc91")
+ lamp.light_energy=1.5
+ lamp.omni_range=4
+ game.add_child(shade)
+ shade.mesh=PlaneMesh.new()
+ shade.scale=Vector3(.32,1,1.24)
+ var m=ShaderMaterial.new()
+ m.shader=Shader.new()
+ m.shader.code="""shader_type spatial;
+ render_mode unshaded,blend_mix;
+ void fragment(){
+ vec2 d=(UV-.5)*2.;
+ ALBEDO=vec3(.006,.006,.009);
+ ALPHA=.87*(1.-smoothstep(.0,1.,length(d)));
+ }"""
+ shade.material_override=m
+func show_scene(game,showroom):
+ game.world.visible=not showroom
+ lamp.visible=showroom
+ shade.visible=showroom
+ surface.set_shader_parameter("plate",workshop if showroom else country)
+ surface.set_shader_parameter("studio",showroom)
+ var env=game.cam.environment
+ env.fog_enabled=not showroom
+ env.ambient_light_energy=.48 if showroom else .36
+ game.sun.rotation_degrees=Vector3(-41,45,0) if showroom else Vector3(-46,-38,0)
