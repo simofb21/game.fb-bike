@@ -27,6 +27,15 @@ const server=http.createServer((req,res)=>{
    await shot(name);
   }
   await tap(275,655,'store');
+  await page.mouse.move(160,280);
+  await page.mouse.wheel(0,600);
+  await wait(500);
+  await tap(193,570,'last-bike');
+  await tap(122,653,'menu');
+  await tap(437,655,'rider');
+  await tap(218,570,'glasses');
+  await tap(122,653,'back');
+  await tap(275,655,'catalog');
   await tap(442,112,'kits');
   await tap(339,660,'owned');
   await tap(1038,661,'finish');

@@ -1,7 +1,8 @@
 extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
-const DEFAULT={"version":3,"designs":{},"collected":0,"last_coins":0,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1],"settings":[0,1,7,3,7,1],"first":true}
+const LOOK_LIMITS=[5,3,4,4,3,3,3,5]
+const DEFAULT={"version":3,"designs":{},"collected":0,"last_coins":0,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,0],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -23,8 +24,8 @@ func read_save():
    if k in ["owned","awards"]:
     for id in v:
      if typeof(id)==TYPE_STRING: p[k].append(id)
-   elif v.size()==DEFAULT[k].size():
-    var limits={"look":[5,3,4,4,3,3,3],"settings":[2,3,11,11,11,2],"equip":[10,5,6,5,20]}
+   elif v.size()==DEFAULT[k].size() or (k=="look" and v.size()==7):
+    var limits={"look":LOOK_LIMITS,"settings":[2,3,11,11,11,2],"equip":[10,5,6,5,20]}
     for i in v.size():
      if typeof(v[i])==TYPE_FLOAT and v[i]>=0 and v[i]<limits[k][i]: p[k][i]=int(v[i])
  for i in 5:

@@ -12,7 +12,7 @@ La lancetta indica la velocità massima raggiunta. Il contachilometri somma le d
 
 ## Una corsa senza traguardo
 
-Parti a **40 km/h** con **100 kJ**. La disposizione degli ostacoli cambia a ogni partita, il traffico si intensifica e la velocità cresce con la distanza. In salita consumi più energia. In discesa risparmi energie, ma hai meno tempo per reagire.
+Parti a **40 km/h** con **100 kJ**. Il tachimetro in gara mostra al massimo 40 km/h. La velocità effettiva può superare questo valore e viene registrata nei record. La disposizione degli ostacoli cambia a ogni partita, il traffico si intensifica e la velocità cresce con la distanza. In salita consumi più energia. In discesa risparmi energie, ma hai meno tempo per reagire.
 
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.
@@ -65,7 +65,7 @@ Le divise hanno sei tagli, dalla maglia estiva al body da cronometro. Il modello
 
 La prima bici è la **FB-BIKE Acciaio**. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
 
-Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
+Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Nel negozio scorri il catalogo con la barra verticale o la rotellina. In Ciclista scegli tra cinque colori di occhiali con anteprima ravvicinata. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
 
 Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 1.000 km. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
 

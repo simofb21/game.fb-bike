@@ -73,4 +73,19 @@ func wheel(p,z,index,detail):
  for i in (18 if detail else 6):
   var angle=i*TAU/(18 if detail else 6)
   pipe(g,"515460",Vector3(.03*(-1 if i%2 else 1),0,0),Vector3(0,.31*sin(angle),.31*cos(angle)),.004)
+ if detail:
+  var rotor=Vector3(-.043,0,0)
+  hoop(g,SILVER,rotor,.081,.013).scale.y=.28
+  for i in 6:
+   var a=i*TAU/6
+   pipe(g,"697482",rotor,rotor+Vector3(0,.073*sin(a),.073*cos(a)),.009)
+  pipe(g,SILVER,Vector3(0,.279,0),Vector3(0,.317,0),.006)
  return g
+
+func hoop(parent,colour,at,radius,thickness):
+ var ring=shape(parent,4,colour,at,Vector3.ONE)
+ ring.mesh=ring.mesh.duplicate()
+ ring.mesh.inner_radius=radius-thickness
+ ring.mesh.outer_radius=radius
+ ring.rotation.z=PI/2
+ return ring

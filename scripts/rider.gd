@@ -4,6 +4,7 @@ var arms=[]
 var wheels=[]
 var wings=[]
 var body
+var spider
 var phase=.54
 var tt=false
 var size_factor=1.
@@ -37,7 +38,25 @@ func setup(e,a,detail=true,designs={}):
  paintable(pipe(self,frame,head,crank,width,1.35),0)
  paintable(pipe(self,frame,top,head if b!=5 else head.lerp(crank,.42),width),0)
  ball(self,DARK,0,.92,saddle.z,.155,.066,.26)
- pipe(self,SILVER,Vector3(.085,.31,.06),Vector3(.106,.31,.06),.19)
+ spider=group(self,crank+Vector3(.091,0,0))
+ hoop(spider,"343943",Vector3.ZERO,.095,.019).scale.y=.38
+ hoop(spider,SILVER,Vector3.ZERO,.096,.005)
+ for j in 5:
+  var bolt=Vector3(0,.08*sin(j*TAU/5),.08*cos(j*TAU/5))
+  pipe(spider,DARK,Vector3.ZERO,bolt,.022)
+  ball(spider,SILVER,.01,bolt.y,bolt.z,.008,.012,.012)
+ if detail:
+  for z in [-.54,.54]:
+   box(self,DARK,-.057,.403,z+.032,.031,.064,.042).rotation.x=.47
+  for s in [-1,1]:
+   var cable=Vector3(.19*s,.9,-.53)
+   for j in 8:
+    var t=(j+1)/8.
+    var end=Vector3(.19*s,.9,-.53).lerp(head.lerp(crank,.15),t)+Vector3(0,-.076,-.084)*sin(t*PI)
+    pipe(self,"26282d",cable,end,.005)
+    cable=end
+  pipe(self,SILVER,top,top.lerp(saddle,.16),width+.008)
+  pipe(self,DARK,head,head.lerp(Vector3(0,.905,-.49),.31),width+.01)
  for i in [-1,1]:
   pipe(self,DARK,Vector3(.096,.31+i*.09,.06),Vector3(.096,.34+i*.04,.54),.012)
  for j in 5:
@@ -68,6 +87,10 @@ func setup(e,a,detail=true,designs={}):
   pipe(self,DARK,Vector3(s*.2,.905,-.49),hand,.037)
   pipe(self,DARK,hand,hand+Vector3(0,-.13,.05),.031)
   ball(self,DARK,hand.x,.9,hand.z,.079,.081,.11)
+  ball(self,kit,hand.x,.923,hand.z,.081,.052,.098)
+  for finger in 4:
+   ball(self,skin,hand.x+(finger-1.5)*.016,.883,hand.z-.043,.015,.037,.021)
+  pipe(self,SILVER,hand+Vector3(0,-.02,-.034),hand+Vector3(0,-.116,-.014),.012)
   var winter=cut==3
   arms.append([s,hand,make_limb(false,kit,accent,winter)])
   finishes[4].append(arms.back()[2])
@@ -77,11 +100,21 @@ func setup(e,a,detail=true,designs={}):
    var p2=float(j+1)*PI/6
    pipe(self,DARK,drop+Vector3(0,.057*sin(p1),.057*cos(p1)),drop+Vector3(0,.057*sin(p2),.057*cos(p2)),.029)
   var shoe=group(self)
-  paintable(ball(shoe,[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]],0,0,-.02,.108,.107,.253),2)
-  box(shoe,DARK,0,-.035,-.02,.096,.028,.208)
+  var upper=[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]]
+  paintable(tailored(shoe,"upper",upper,[
+   [0,.83,2.51,-.14],[.13,.97,2.46,-.15],[.36,1.,2.34,-.13],
+   [.54,.94,2.13,-.07],[.72,.84,1.71,.04],[.94,.76,1.24,.15],
+   [1,.62,1.17,.16]],Vector3(0,.008,-.021),Vector3(.108,.096,.106)),2)
+  ball(shoe,DARK,0,-.041,-.036,.109,.029,.27)
+  box(shoe,SILVER,0,-.056,-.043,.067,.012,.056)
+  ball(shoe,accent if e[2]==2 else DARK,0,.002,.068,.089,.073,.031)
   for j in (5 if e[2]==4 else 2):
-   box(shoe,DARK if e[2]!=1 else WHITE,0,.041,-.015-j*.014,.085,.011,.009)
-  if e[2]==5: ball(shoe,SILVER,s*.05,.02,0,.032,.032,.032)
+   var z=-.04-j*(.012 if e[2]==4 else .033)
+   box(shoe,DARK if e[2]!=1 else WHITE,0,.046+(z+.04)*.51,z,.084,.007,.006 if e[2]==4 else .018).rotation.x=-.47
+  if e[2]==5: ball(shoe,SILVER,s*.046,.026,-.027,.023,.032,.032)
+  if detail:
+   for j in 4:
+    ball(shoe,"485466",s*.053,-.01,-.064-j*.012,.004,.006,.006)
   legs.append([s,shoe,make_limb(true,"101421",accent,winter),pipe(self,SILVER,crank,Vector3.ZERO,.023)])
   var wing=group(body,Vector3(.15*s,.38,.1))
   wings.append(wing)
@@ -93,6 +126,7 @@ func setup(e,a,detail=true,designs={}):
  animate(0,0,0,0,false,false)
 func animate(dt,speed,tuck,lean,tired,fly):
  phase+=dt*(4.6+speed*.074)*(.73 if tired else 1.)
+ spider.rotation.x=-phase
  for w in wheels: w.rotation.x-=dt*speed/1.224
  rotation.z=lerpf(rotation.z,lean,minf(1,dt*11))
  body.position=Vector3(.013*sin(phase),1.01+.006*cos(2*phase),.11 if tt else .19)
@@ -224,25 +258,31 @@ func dress(e,a,kit,accent):
  ball(skull,hair,0,.023,.064,.186,.166,.134)
  for i in a[3]+1:
   ball(skull,hair,0,-.027-i*.039,.109+i*.026,.057+.029*a[4],.083,.076)
+ var lens=a[7] if a.size()>7 else 0
+ var frame=[DARK,"ffbc48",WHITE,"9298a1","9fff9c"][lens]
  for s in [-1,1]:
+  ball(skull,skin,s*.012,-.043,-.114,.019,.014,.021)
+  ball(skull,"643932",s*.011,-.048,-.122,.008,.004,.006)
   ball(skull,skin,s*.086,-.013,.018,.026,.057,.032)
   ball(skull,"80412e",s*.098,-.012,.02,.004,.03,.013)
   pipe(skull,bib,Vector3(s*.088,.045,-.049),Vector3(s*.067,-.079,-.036),.009)
   pipe(skull,bib,Vector3(s*.087,.032,.066),Vector3(s*.067,-.079,-.036),.009)
   pipe(skull,bib,Vector3(s*.067,-.079,-.036),Vector3(s*.036,-.1,-.061),.01)
-  pipe(skull,DARK,Vector3(s*.092,.015,-.062),Vector3(s*.09,.016,.026),.012)
+  pipe(skull,frame,Vector3(s*.092,.015,-.062),Vector3(s*.09,.016,.026),.012)
  # Wraparound, mirrored shield with an upper frame.
  var visor=tailored(skull,"visor","0c3953",[
   [0,.7,.54,-.055],[.12,.88,.68,-.022],[.58,1.,.727,0],
   [.92,1.,.746,0],[1,.94,.73,.004]],Vector3(0,.004,-.074),Vector3(.195,.056,.158))
  var glass=StandardMaterial3D.new()
- glass.albedo_color=Color("136e86")
+ glass.albedo_color=Color(["148cc4","ff8312","e41244","424759","04c48b"][lens])
+ glass.emission_enabled=true
+ glass.emission=glass.albedo_color*.18
  glass.metallic=.61
  glass.roughness=.15
  glass.rim_enabled=true
  glass.rim=.6
  visor.material_override=glass
- ball(skull,DARK,0,.033,-.074,.209,.017,.127)
+ ball(skull,frame,0,.033,-.074,.209,.017,.127)
  helmet(skull,e[3],accent)
 func helmet(skull,model,trim):
  var shell=group(skull,Vector3(0,.065,.01))
@@ -269,6 +309,8 @@ func helmet(skull,model,trim):
   var edge=ball(shell,paint,s*.091,.006,0,.046,.054,.21)
   edge.rotation.x=.15
   paintable(edge,3)
+  ball(shell,"090e17",s*.109,.021,-.021,.009,.014,.113).rotation.x=.15
+  ball(shell,WHITE,s*.058,.002,.119,.052,.011,.009).rotation.y=s*.48
   ball(shell,trim,s*.114,.006,.023,.004,.009,.083).rotation.x=.15
 
 # Per-rider materials keep previews independent of the purchased finish.

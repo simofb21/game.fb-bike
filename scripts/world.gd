@@ -172,7 +172,7 @@ func model(k):
    ball(g,"fffabc",0,.85,-.735,.32,.27,.25)
    for s in [-1,1]: pipe(g,DARK,Vector3(.23*s,1.36,0),Vector3(.31*s,.94,-.5),.135)
   7:
-   # Three concentric, chipped contours form the lip, inner wall and base.
+   # Broken asphalt, exposed gravel, shaded wall and recessed centre.
    var local=RandomNumberGenerator.new()
    local.seed=621
    var rings=[]
@@ -185,19 +185,25 @@ func model(k):
    for j in 28:
     var a=rings[j]
     var b=rings[(j+1)%28]
-    for layer in 3:
-     var scale_a=[1.,.86,.68][layer]
-     var scale_b=[.86,.68,0.][layer]
-     var h1=[.023,.056,.018][layer]
-     var h2=[.056,.018,.018][layer]
-     var shade=Color(["696260","292422","100f11"][layer]).darkened(local.randf()*.29)
+    for layer in 5:
+     var scale_a=[1.09,1.,.89,.78,.62][layer]
+     var scale_b=[1.,.89,.78,.62,0.][layer]
+     var h1=[.016,.039,.079,.047,.021][layer]
+     var h2=[.039,.079,.047,.021,.021][layer]
+     var shade=Color(["414044","92877b","54483e","282326","0c0e13"][layer]).darkened(local.randf()*.29)
      for v in [a*scale_a+Vector3.UP*h1,b*scale_a+Vector3.UP*h1,b*scale_b+Vector3.UP*h2,a*scale_a+Vector3.UP*h1,b*scale_b+Vector3.UP*h2,a*scale_b+Vector3.UP*h2]:
       st.set_color(shade)
       st.add_vertex(v)
     if j%2==0:
      var rim=a*1.03
-     ball(g,"484344",rim.x,.032,rim.z,.107,.079,.114)
-     if j%4==0: pipe(g,"161518",rim,rim*1.4+Vector3.UP*.021,.022)
+     var chip=local.randf_range(.047,.14)
+     box(g,"655e58",rim.x,.038,rim.z,chip,.062,chip*.63).rotation.y=j
+     if j%4==0:
+      var bend=rim*1.17+Vector3.UP*.022
+      var twist=Vector3(-rim.z,0,rim.x)*.14
+      pipe(g,"161518",rim+Vector3.UP*.036,bend,.033)
+      pipe(g,"161518",bend,bend*1.23+twist,.019)
+      pipe(g,"201e20",bend,bend*1.14-twist,.013)
    var pothole=MeshInstance3D.new()
    var mat=StandardMaterial3D.new()
    mat.cull_mode=BaseMaterial3D.CULL_DISABLED
@@ -214,20 +220,34 @@ func model(k):
     box(g,WHITE,x,.138,.146,.1,.016,.06).rotation.x=.34
   8:
    box(g,DARK,0,.045,0,.53,.09,.53)
-   shape(g,3,"ff5814",Vector3(0,.35,0),Vector3(.44,.33,.44))
-   box(g,WHITE,0,.37,0,.247,.086,.247)
+   for j in 5:
+    var cone=pipe(g,WHITE if j in [1,3] else "ff5814",Vector3(0,.09+j*.13,0),Vector3(0,.22+j*.13,0),.46)
+    cone.mesh=cone.mesh.duplicate()
+    cone.mesh.bottom_radius=.5-j*.086
+    cone.mesh.top_radius=.5-(j+1)*.086
   9,10,13:
    var y=1.69 if k==13 else .86
    for s in [-1,1]: box(g,SILVER,s*1.05,y*.5,0,.12,y,.17)
    box(g,"ff641a",0,y,0,2.39,.38,.18)
    for j in 6: box(g,WHITE,j*.37-.94,y,.1,.17,.39,.02).rotation.z=-.42
+   for s in [-1,1]:
+    box(g,DARK,s*1.05,.053,0,.32,.106,.64)
+    ball(g,"ffbf19",s*1.05,y+.265,0,.17,.17,.14)
    if k==10: box(g,"edb632",0,.35,0,2.4,.69,.66)
   11:
    for j in 5: ball(g,"796757",j*.3-.6,.13,sin(j)*.25,.48,.39,.43)
-  12: pipe(g,"975932",Vector3(-1,.21,0),Vector3(1,.21,0),.42)
+  12:
+   pipe(g,"734129",Vector3(-1,.21,0),Vector3(1,.21,0),.42)
+   for s in [-1,1]:
+    pipe(g,"d39a61",Vector3(s,.21,0),Vector3(s*1.015,.21,0),.36)
+    hoop(g,"a96b43",Vector3(s*1.016,.21,0),.115,.012)
+   for j in 7:
+    var at=Vector3(0,.21+.2*sin(j*.47),.2*cos(j*.47))
+    pipe(g,"512f22",at-Vector3(.96,0,0),at+Vector3(.94,0,0),.039)
   15:
    pipe(g,"ffab08",Vector3(0,0,-.055),Vector3(0,0,.055),.61)
    for s in [-1,1]:
+    hoop(g,"ffeb78",Vector3(0,0,s*.056),.277,.026).rotation.y=PI/2
     box(g,"fff695",0,0,s*.06,.084,.41,.018).rotation.z=-.32
     box(g,"fff695",0,.09,s*.06,.28,.072,.018)
   16,17:
@@ -235,14 +255,33 @@ func model(k):
    pipe(g,c,Vector3(0,-.4,0),Vector3(0,.28,0),.39)
    pipe(g,WHITE,Vector3(0,.24,0),Vector3(0,.36,0),.32)
    pipe(g,DARK,Vector3(0,.35,0),Vector3(0,.45,0),.17)
-   for j in 2: box(g,WHITE,0,0,.19,.08,.28,.04).rotation.z=j*PI/2
+   pipe(g,c,Vector3(0,.45,0),Vector3(0,.495,0),.115)
+   for y in [-.34,.185]:
+    pipe(g,WHITE,Vector3(0,y,0),Vector3(0,y+.024,0),.4)
+   if k==16:
+    ball(g,WHITE,0,-.076,.194,.193,.196,.035)
+    shape(g,3,WHITE,Vector3(0,.015,.194),Vector3(.18,.099,.034))
+   else:
+    for s in [-1,1]:
+     box(g,"fffaad",s*.034,s*.056,.199,.085,.185,.029).rotation.z=-.49
   18:
    g.queue_free()
    g=vehicle(2,LIME)
    g.scale=Vector3.ONE*.37
   19,20:
    for s in [-1,1]:
-    for j in (4 if k==20 else 2): ball(g,WHITE if k==20 else LIME,s*.26,.16-j*.17,0,.19,.79,.13).rotation.z=-s*.91
+    if k==19:
+     for j in 3:
+      box(g,LIME,s*.174,.29-j*.262,0,.43,.115,.126).rotation.z=s*.58
+    else:
+     for j in 5:
+      ball(g,WHITE if j%2==0 else "afeaff",s*(.33-j*.032),.21-j*.111,0,.148,.82-j*.087,.124).rotation.z=-s*(.84+j*.099)
+  # A luminous ring keeps pickups legible against traffic.
+ if k in [16,17,18,19,20]:
+  var halo=hoop(g,["36eaff","ff5939",LIME,"ceff36","a6eeff"][k-16],Vector3(0,0,-.12),1.86 if k==18 else .635,.029 if k!=18 else .08)
+  halo.rotation.y=PI/2
+  halo.material_override=halo.material_override.duplicate()
+  halo.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  return g
 func draw(r,dt):
  road(r.meters)

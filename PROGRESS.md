@@ -32,3 +32,10 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Il sandbox può bloccare i socket dell'editor e dei test. L'export è riuscito comunque. Verificare sempre esito e ZIP. Il driver NVIDIA non si è inizializzato nelle prove native, eseguite su Intel.
 - La persistenza delle personalizzazioni alla riapertura del browser, gli errori di scrittura, il consumo di memoria 3D prolungato e i dispositivi fisici richiedono altre prove. La v1 non conserva le monete dell'ultima corsa. I modelli restano stilizzati.
 - Nessuna modifica di gameplay incompleta al checkpoint. Prossimo lavoro sulla sicurezza degli acquisti in caso di salvataggio non disponibile, poi test persistenti del browser. Lo stato aggiornato delle priorità è in ROADMAP.md.
+
+## 2026-12-22 — Catalogo e modelli 3D
+
+- Elenco scorrevole in negozio e officina. Cinque varianti di occhiali in Ciclista con primo piano e salvataggio locale. I profili con sette parametri estetici conservano le scelte e ricevono Oceano.
+- Rivisti trasmissione, freni, cavi, guanti, viso, casco e scarpe. Buche con cinque fasce di profondità simulata, bordi spezzati e crepe ramificate. Nuovi dettagli su coni, barriere, tronchi e bonus.
+- Il limite di 40 km/h riguarda il tachimetro in corsa. Velocità reale, distanza e record restano invariati. La buca resta una superficie sopra la strada e le collisioni sono invariate.
+- Godot 4.7 Compatibility, tools/test.sh con 20.516 controlli e zero errori. tools/package-web.sh completato senza errori al secondo passaggio con socket locale disponibile. Chromium con touch emulato e rotellina, tests/browser.cjs --workshop completato. Verificate visivamente la selezione Da Crono 10/10 e le lenti Ambra. Nessuna misura su telefono fisico o verifica visiva di ogni ostacolo.

@@ -244,7 +244,7 @@ func skip():
  build_hud()
 func update_hud():
  var r=race
- hud[0].text="%d km/h"%round(r.speed)
+ hud[0].text="%d km/h"%round(minf(r.speed,R.SPEED))
  hud[1].text="%d kJ   %+.0f%%"%[ceil(r.energy),100*Race.grade(r.meters)]
  hud[2].size.x=3.2*r.energy
  hud[2].color=Color("ff513a" if r.energy<22 else LIME)
@@ -320,6 +320,14 @@ func _process(dt):
  if state in ["workshop","paint"]:
   store_camera()
   return
+ if state=="look" and portrait:
+  var head=rider.body.get_node("Head").global_position
+  cam.position=head+Vector3(sin(angle),.065,cos(angle))
+  cam.look_at(head)
+  cam.fov=27
+  cam.h_offset=-.17
+  cam.v_offset=-.04
+  return
  if state!="ride":
   var a=angle+.09*sin(clock*.45) if state=="home" else angle
   cam.fov=41 if state=="home" else 36
@@ -348,7 +356,8 @@ func _process(dt):
   clear("fall")
   sound.effect("impact",.68)
   if r.end=="energy": finish()
-const PAGE=5
+var catalog_scroll: ScrollContainer
+var portrait=false
 var available=[]
 var closeup=true
 func workshop():
@@ -418,23 +427,31 @@ func display():
  for i in 5:
   button("",29+i*92,85,82,57,catalog.bind(i),category==i)
   icon(["bike","wheel","shoe","helmet","kit"][i],54+i*92,97,32,INK if category==i else "ffffff")
- var page=floori(available.find(index)/float(PAGE))
- var count=ceili(available.size()/float(PAGE))
  label(t(R.CATEGORY[category]).to_upper(),32,154,300,42,18,LIME)
- label("%02d / %02d"%[page+1,count],364,154,113,42,17,MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
- for j in PAGE:
-  var pos=page*PAGE+j
-  if pos>=available.size(): break
+ label("%02d / %02d"%[available.find(index)+1,available.size()],364,154,113,42,17,MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+ catalog_scroll=place(ScrollContainer.new(),28,206,454,396)
+ catalog_scroll.mouse_filter=Control.MOUSE_FILTER_STOP
+ catalog_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+ var bar=catalog_scroll.get_v_scroll_bar()
+ bar.custom_minimum_size.x=23
+ for mode in ["grabber","grabber_highlight","grabber_pressed","scroll"]:
+  var style=StyleBoxFlat.new()
+  style.bg_color=Color("263448" if mode=="scroll" else LIME)
+  style.set_corner_radius_all(8)
+  bar.add_theme_stylebox_override(mode,style)
+ var rows=Control.new()
+ rows.custom_minimum_size=Vector2(423,available.size()*65-8)
+ catalog_scroll.add_child(rows)
+ for pos in available.size():
   var i=available[pos]
-  var y=206+j*65
   var selected=i==index
-  button("",28,y,454,57,select_item.bind(i),selected)
-  label(item_name(i),45,y,285,57,19,INK if selected else "ffffff")
-  label(price_tag(i),324,y,140,57,17,INK if selected else ("ffce57" if not profile.owned(category,i) else MUTED)).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
- if count>1:
-  for i in 2:
-   var target_page=wrapi(page+2*i-1,0,count)
-   button("@previous" if i==0 else "@next_page",28+i*233,545,221,51,select_item.bind(available[target_page*PAGE]))
+  var row=button("",0,pos*65,423,57,select_item.bind(i),selected)
+  row.reparent(rows,false)
+  label(item_name(i),14,0,263,57,18,INK if selected else "ffffff").reparent(row,false)
+  var price_label=label(price_tag(i),277,0,132,57,17,INK if selected else ("ffce57" if not profile.owned(category,i) else MUTED))
+  price_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+  price_label.reparent(row,false)
+ catalog_scroll.set_deferred("scroll_vertical",maxi(0,available.find(index)-2)*65)
  button("‹   Menu",28,628,190,61,home)
  button("@workshop" if shopping else "@shop",230,628,252,61,toggle_store)
  preview_controls()
@@ -465,7 +482,9 @@ func rotate_buttons():
  button("‹",749,628,80,56,turn.bind(-1))
  button("›",952,628,80,56,turn.bind(1))
 func turn(d): angle+=d*.44
-func look():
+func look(zoom=false):
+ portrait=zoom
+ if zoom: angle=2.79
  clear("look")
  preview(p.equip)
  rect(0,0,514,720)
@@ -473,14 +492,15 @@ func look():
  for i in 7:
   var name=t(["@skin","@face","@hair_colour","@length","@hairstyle","@height","@build"][i])
   var value=str(p.look[i]+1) if i<6 else t(["@lean","@athletic","@strong"][p.look[i]])
-  button(name+"     /     "+value,47,114+69*i,420,59,modify.bind(i))
+  button(name+"     /     "+value,47,105+63*i,420,54,modify.bind(i))
+ button(t("@glasses")+"     /     "+t(["@ocean","@amber","@ruby","@smoke","@jade"][p.look[7]]),47,546,420,54,modify.bind(7))
  back()
  button("@workshop",230,628,237,57,workshop)
  rotate_buttons()
 func modify(i):
- p.look[i]=(p.look[i]+1)%[5,3,4,4,3,3,3][i]
+ p.look[i]=(p.look[i]+1)%profile.LOOK_LIMITS[i]
  profile.save()
- look()
+ look(i<5 or i==7)
 func stats():
  clear("stats")
  rect(0,0,544,720)

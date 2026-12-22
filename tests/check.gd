@@ -100,12 +100,13 @@ func _initialize():
  f.p.coins=1500
  check(f.choose(0,1) and f.choose(0,1) and f.p.coins==0,"duplicate")
  f.p.look[1]=2
+ f.p.look[7]=3
  r.meters=5010
  r.coins=18
  f.finish(r)
  var g=Profile.new()
  g.read_save()
- check(g.p.look[1]==2 and g.p.equip[0]==1 and g.p.coins==218 and g.owned(4,6),"persist")
+ check(g.p.look[7]==3 and g.p.look[1]==2 and g.p.equip[0]==1 and g.p.coins==218 and g.owned(4,6),"persist")
  check(g.p.collected==18 and g.p.last_coins==18,"career pickups")
  var file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
  file.store_string('{"version":1,"coins":120,"owned":["0-1"],"awards":["1 km"]}')
@@ -123,7 +124,7 @@ func _initialize():
  file.close()
  f=Profile.new()
  f.read_save()
- check(f.p.coins==0 and f.p.look.size()==7,"bad data")
+ check(f.p.coins==0 and f.p.look.size()==8,"bad data")
  for i in range(1,20):
   var outfit=R.stats([0,0,0,0,i])
   check(outfit[1]>0 or outfit[2]>0,"kit performance")
@@ -216,6 +217,11 @@ func scene_test():
    check(main.words.has(result.get_string()),result.get_string())
  main.shop()
  check(main.index==1 and main.price_tag(1)=="1500 FB","shop opens on priced bike")
+ await process_frame
+ await process_frame
+ check(main.catalog_scroll.get_v_scroll_bar().visible,"bike scrollbar")
+ main.catalog_scroll.scroll_vertical=250
+ check(main.catalog_scroll.scroll_vertical>0,"scroll catalog")
  main.p.coins=1500
  main.purchase()
  check(not main.shopping and main.p.coins==0 and main.p.equip[0]==1,"buy and fit")
@@ -249,6 +255,10 @@ func scene_test():
  check(main.p.coins==25 and main.state=="workshop","paint payment")
  main.start()
  check(main.rider.finishes[0][0].get_shader_parameter("motif")==4,"drawing on road")
+ main.race.speed=64
+ main.update_hud()
+ check(main.hud[0].text=="40 km/h" and main.race.speed==64,"HUD speed cap")
+ main.race.speed=40
  for k in 22:
   var n=main.world.model(k)
   n.queue_free()
@@ -283,6 +293,8 @@ func scene_test():
  main.stats()
  main.goals()
  main.look()
+ main.modify(7)
+ check(main.p.look[7]==1 and main.portrait,"glasses preview")
  main.home()
  print(checks," checks, ",failures," failures")
  quit(1 if failures else 0)

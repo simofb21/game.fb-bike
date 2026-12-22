@@ -1,4 +1,10 @@
 {
+  "@glasses": ["Occhiali", "Glasses"],
+  "@ocean": ["Oceano", "Ocean"],
+  "@amber": ["Ambra", "Amber"],
+  "@ruby": ["Rubino", "Ruby"],
+  "@smoke": ["Fumo", "Smoke"],
+  "@jade": ["Giada", "Jade"],
   "@water_bottle": [
     "Borraccia",
     "Water Bottle"
