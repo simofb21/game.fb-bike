@@ -10,6 +10,7 @@ if [[ "${1:-}" == --dev-demo ]]; then
 fi
 mkdir -p "builds/$target"
 touch builds/.gdignore
-.localdev/godot --headless --import
-.localdev/godot --headless --export-release "$preset" "builds/$target/index.html"
-.localdev/godot --headless -s tools/credits.gd -- "$target"
+godot_bin="${GODOT_BIN:-.localdev/godot}"
+"$godot_bin" --headless --import
+"$godot_bin" --headless --export-release "$preset" "builds/$target/index.html"
+"$godot_bin" --headless -s tools/credits.gd -- "$target"

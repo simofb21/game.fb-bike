@@ -191,3 +191,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Febbre dell’oro aggiunge tre monete per gruppo per 15 s. Zona pericolosa aggiunge due monete e un cono fuori dalla corsia sicura per 20 s. Sorteggio dal metro 500, pausa minima di 12 s e rimozione degli elementi temporanei a fine evento o corsa.
 - tools/test.sh con 21.152 controlli superati. Una simulazione di 600 s ha percorso 9.269 m senza incidenti né esaurimento. Fermate le voci audio alla chiusura del test di riscossione per evitare riferimenti pendenti. Bilanciamento da provare su dispositivo fisico.
 - Pacchetti Web e demo verificati. Le prime letture del report Web delle fasi 1 e 2 erano obsolete. Eseguito nuovamente tools/package-web.sh in cartelle isolate dai commit 070f10c e 2c889c9 con esito positivo per entrambe le versioni.
+
+## Build Web su Vercel
+- Aggiunto `tools/vercel-build.sh` per installare Godot 4.7 e il template Web senza thread nel job Linux, più `GODOT_BIN` configurabile in `tools/build-web.sh`. Documentati comando e output `builds/web` in `docs/DEVELOPMENT.md`.
+- `tools/test.sh`: 21.152 controlli superati. `tools/package-web.sh`: archivio Web verificato, 10 file e 13,6 MB compressi.
+- Limite: il packaging locale è passato, ma il download delle release e l’esecuzione nel runtime Vercel non sono stati verificati qui.
