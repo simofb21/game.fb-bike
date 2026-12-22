@@ -473,6 +473,12 @@ func scene_test():
  main.set_sex(true)
  check(main.rider.female and main.rider.body.get_node("Head/Face").mesh!=default_face,"female face geometry")
  check(main.p.coins==balance and main.p.look==original_look,"switch preserves customization")
+ main.p.look[3]=3
+ main.look()
+ check(main.rider.body.has_node("Head/Waves"),"long hair in portrait")
+ main.look(false)
+ check(not main.rider.body.has_node("Head/Waves"),"loose hair clear of helmet")
+ main.look()
  main.turn(1.7)
  var face_angle=main.angle
  for feature in [2,3,4,0,1,5,6,4]:

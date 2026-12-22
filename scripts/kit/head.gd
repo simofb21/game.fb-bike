@@ -23,6 +23,9 @@ static func relief(x,y,female):
  var u=x-31.
  var v=y-.065*u
  var z=3.7*bump(u,v-12.,23.,7.)-6.2*bump(u,v,20.,10.)
+ if female:
+  z+=2.6*bump(u,v,19.,12.)-2.*bump(u,v-12.,23.,8.)
+  z+=2.8*bump(x-39.,y+26.,21.,21.)+2.*bump(x-47.,y+51.,16.,18.)
  z+=4.5*bump(u,v,12.,5.6)
  z+=1.2*bump(u,v-4.+.019*u*u,13.,1.9)
  z+=1.3*bump(u,v+4.-.016*u*u,13.,2.2)
@@ -31,12 +34,13 @@ static func relief(x,y,female):
  var nose=14.*bump(x,y+20.,10.,29.)+12.8*bump(x,y+36.,11.,10.)
  nose+=9.1*bump(x-11.,y+40.,6.1,6.1)-4.*bump(x-9.,y+42.,3.,1.8)
  nose+=5.2*bump(x,y+43.,4.,5.5)
- z+=nose*(.87 if female else 1.)
+ z+=nose*(.73 if female else 1.)
  z+=1.3*bump(x-4.,y+54.,2.8,7.)
  # Muzzle and two lips meeting at a recessed seam, with a fold above the chin.
  var lip=y+69.-1.4*exp(-pow((x-6.)/5.,2.))-.004*x*x
+ if female: lip-=.006*x*x
  z+=6.6*bump(x,y+61.,30.,18.)
- z+=(1.2 if female else 1.)*(2.7*bump(x,lip-3.,18.,4.)+3.5*bump(x,lip+3.4,17.,4.7))
+ z+=(1.45 if female else 1.)*(2.7*bump(x,lip-3.,18.,4.)+3.5*bump(x,lip+3.4,17.,4.7))
  z-=1.4*bump(x-21.,lip,4.,3.)+1.*bump(x,lip,17.,1.)
  z+=2.3*bump(x,y+98.,21.,12.)-1.6*bump(x,y+82.,16.,4.)
  return z
@@ -61,6 +65,8 @@ static func mesh(female):
    var y=ring[0]
    var jaw=1.-smoothstep(-105.,-16.,y)
    var width=ring[1]*(1.-(.023+.056*jaw if female else 0.))
+   if female:
+    width-=3.7*exp(-pow((y+66.)/24.,2.))
    for j in COUNT:
     var angle=PI*(float(j)/FRONT-.5) if j<FRONT else PI*(.5+float(j-FRONT)/(COUNT-FRONT))
     var x=width*sin(angle)
@@ -75,7 +81,12 @@ static func mesh(female):
      z-=(ring[3]-ring[4])*cos(angle)
     # The jaw turns under the ear rather than extending horizontally.
     var under=smoothstep(-87.,-24.,z)*(1.-smoothstep(-104.,-51.,y))
-    st.add_vertex(Vector3(x,y+under*12.,z)*.001)
+    var height=y+under*12.
+    if female:
+     height+=11.*(1.-smoothstep(-117.,-56.,y))
+     z+=4.*(1.-smoothstep(-106.,-77.,y))*(1.-smoothstep(-90.,-40.,z))
+    st.set_uv(Vector2(x,y))
+    st.add_vertex(Vector3(x,height,z)*.001)
     if row:
      var n=row*COUNT+j
      var next=row*COUNT+(j+1)%COUNT
@@ -107,3 +118,56 @@ static func ear():
  st.generate_normals()
  meshes.ear=st.commit()
  return meshes.ear
+
+# Swept locks in portrait view. Control points and radii are in millimetres.
+static func waves(length,style):
+ var key=Vector2i(length,style)
+ if meshes.has(key): return meshes[key]
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var start=0
+ const SIDES=16
+ for side in [-1,1]:
+  for layer in 7:
+   var depth=layer*26.
+   var part=22.-style*19.
+   var sweep=side*part
+   var path=Curve3D.new()
+   path.bake_interval=1.
+   var fall=pow((depth-60.)/85.,2.)
+   var root=-71.+depth*.89
+   var points=[Vector3(sweep,100.-fall*32.,root),Vector3(32.+sweep*.64,99.-fall*31.,root),Vector3(59.,62.-fall*23.,root),Vector3(72.,18.,-52.+depth)]
+   if layer==0:
+    points[2]=Vector3(52.+sweep*.46,49.+sweep*.55,-84.)
+    points[3]=Vector3(68.,13.+sweep*.55,-67.)
+   for i in 7:
+    var phase=i*1.28+layer*1.1+side*.57
+    var y= -23.-i*((24. if length==3 else 14.)+2.7*sin(layer*2.+side))
+    points.append(Vector3(76.-maxf(0.,layer-4.)*24.+sin(phase)*(9.+style*2.)+i*2.,y,-46.+depth+cos(phase)*18.))
+   for i in points.size():
+    var handle=(points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)])/6.
+    path.add_point(points[i],-handle,handle)
+   var total=path.get_baked_length()
+   for i in 65:
+    var t=i/64.
+    var pos=path.sample_baked(total*t)
+    var tangent=(path.sample_baked(minf(total,total*t+1.))-path.sample_baked(maxf(0.,total*t-1.))).normalized()
+    var across=tangent.cross(Vector3.BACK).normalized()
+    var along=across.cross(tangent)
+    var radius=(.6+.4*smoothstep(0.,.16,t))*(1.-.98*smoothstep(.76,1.,t))
+    for j in SIDES:
+     var a=TAU*j/SIDES
+     var v=pos+radius*(across*cos(a)*(14.+2.*sin(t*16.+layer))+along*sin(a)*22.)
+     var normal=(across*cos(a)*1.5+along*sin(a)).normalized()
+     normal.x*=side
+     v.x*=side
+     st.set_normal(normal)
+     st.set_uv(Vector2(float(j)/SIDES,t))
+     st.add_vertex(v*.001)
+     if i:
+      var n=start+i*SIDES+j
+      var next=start+i*SIDES+(j+1)%SIDES
+      for index in [n-SIDES,next-SIDES,n,next-SIDES,next,n]: st.add_index(index)
+   start+=65*SIDES
+ meshes[key]=st.commit()
+ return meshes[key]

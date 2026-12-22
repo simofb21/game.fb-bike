@@ -156,3 +156,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## 2026-12-22 — Postura della Da Crono
 - In corsa la bici Da Crono mantiene la posizione raccolta per animazione, discesa e passaggio sotto barriere e rimorchi con varco. Il salto rimane disponibile. Sulle altre bici la postura si attiva manualmente.
 - tools/test.sh con 21.052 controlli superati, inclusi ostacoli dopo la durata normale di S, camion, salto e cambio bici. tools/package-web.sh ha verificato il pacchetto da 10 file. Test automatici in Godot, senza prova manuale nel browser.
+
+## 2026-12-22 — Ritratto della ciclista
+- Nuovo profilo di mandibola, mento, zigomi e naso. Occhi castani, palpebre e labbra rivisti. Ciocche ondulate 3D nelle lunghezze 3 e 4 in primo piano, raccolte con casco. Riferimento fotografico escluso dal progetto.
+- Godot 4.7 Compatibility, tools/capture.sh --faces con viste frontale, di tre quarti e laterale a 1280×720. tools/test.sh con 21.054 controlli superati e tools/package-web.sh con 10 file verificati. Resa stilizzata, senza simulazione fisica delle ciocche. Verifica visiva sul desktop.

@@ -427,7 +427,17 @@ func dress(e,a,kit,accent,indoor):
  complexion.set_shader_parameter("hair_length",a[3])
  complexion.set_shader_parameter("style",a[4])
  face.material_override=complexion
- if a[3]>1:
+ if portrait and female and a[3]>1:
+  var waves=MeshInstance3D.new()
+  waves.name="Waves"
+  waves.mesh=preload("kit/head.gd").waves(a[3],a[4])
+  waves.scale.x=face.scale.x
+  var strands=ShaderMaterial.new()
+  strands.shader=preload("kit/waves.gdshader")
+  strands.set_shader_parameter("hair",Color(hair))
+  waves.material_override=strands
+  skull.add_child(waves)
+ elif a[3]>1:
   var length=.085+.061*(a[3]-2)
   var tail=tailored(skull,"ponytail",hair,[
    [0,.16,.9,.09],[.15,.66,.85,.06],[.44,.85,.89,0],
