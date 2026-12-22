@@ -169,13 +169,28 @@ func badge(x,y):
 func panel(w):
  rect(0,0,w,720,"080d15f2")
  rect(w,0,1,720,"cedbea33")
+func dashboard_font(weight,width=100):
+ var font=FontVariation.new()
+ font.base_font=preload("res://assets/UbuntuSans.ttf")
+ font.variation_opentype={"weight":weight,"width":width}
+ return font
+var display_face=dashboard_font(800,82)
+var text_face=dashboard_font(550)
+var number_face=dashboard_font(700,90)
+func dash(text,x,y,w,h,px,face,color="ffffff",align=HORIZONTAL_ALIGNMENT_LEFT):
+ var n=label(text,x,y,w,h,px,color)
+ n.add_theme_font_override("font",face)
+ n.horizontal_alignment=align
+ return n
+
 func home():
  clear("home")
  race=Race.new()
  world.draw(race,0)
- angle=1.98
+ angle=2.16
  preview(p.equip)
  var dial=preload("instruments.gd").new()
+ dial.font=text_face
  dial.peak=p.peak
  var goal=R.MILE.back()
  var prev=0
@@ -185,47 +200,46 @@ func home():
   prev=distance
  dial.progress=clampf((p.total/1000.-prev)/(goal-prev),0.,1.)
  place(dial,0,0,660,720)
- rect(0,0,1280,87,"070e17ec")
- rect(0,86,1280,1,"35444f")
+ var center=HORIZONTAL_ALIGNMENT_CENTER
+ rect(0,0,1280,86,"090e13e8")
+ rect(0,85,1280,1,"ffffff25")
  for i in 3:
-  var stripe=rect(50+14*i,24,9,38,LIME if i<2 else "ffffff")
+  var stripe=rect(52+13*i,24,8,36,LIME if i<2 else "ffffff")
   stripe.rotation=.34
- title("FB-BIKE",98,13,42,218)
- label("DEV DEMO" if profile.demo else "G A M E",302,24,140,40,17,LIME)
- icon("coin",831,27,34,"ffce57")
- label("%d FB"%p.coins,876,17,175,53,24,"ffdf89")
- button("IT   /   EN",1050,17,116,53,language)
+ dash("FB-BIKE",98,8,205,66,44,display_face)
+ if profile.demo: dash("DEV DEMO",265,19,162,48,19,number_face,LIME)
+ icon("coin",831,27,32,"ffce57")
+ dash("%d FB"%p.coins,875,14,174,56,25,number_face,"ffdf89")
+ var lang=button("IT   /   EN",1050,17,116,53,language)
+ lang.add_theme_font_override("font",number_face)
  button("",1180,17,60,53,settings)
  icon("tune",1195,28,30,"ffffff")
- var max_label=label(t("@top_speed").to_upper(),103,243,242,31,16,MUTED)
- max_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- var speed_label=title("%02d"%roundi(p.peak),116,261,72,211)
- speed_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- label("km/h",164,351,120,31,20,LIME).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- label("%06d m"%int(p.total),93,402,260,35,23).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ dash(t("@top_speed").to_upper(),90,217,248,34,18,number_face,"cad6dc",center)
+ dash("%02d"%roundi(p.peak),95,235,238,115,98,display_face,"ffffff",center)
+ dash("km/h",154,342,120,32,22,number_face,LIME,center)
+ dash("%06d m"%int(p.total),76,394,276,42,25,number_face,"e4edf0",center)
  var readouts=[["@collected",str(p.collected),"coin"],["Record","%d m"%p.best,"cup"],["@rides",str(p.runs),"chart"],["@last_coins","%d FB"%p.last_coins,"bike"]]
  for i in readouts.size():
   var row=readouts[i]
-  var y=136+i*78
-  icon(row[2],433,y+3,23,LIME)
-  label(row[0],465,y,166,28,17,MUTED)
-  label(row[1],433,y+27,190,39,26)
- label("@next_goal" if p.total<goal*1000 else "@goals",50,481,260,35,19,MUTED)
- label("%.2f / %d km"%[p.total/1000.,goal],259,479,278,39,21).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
- rect(50,527,487,1,"33404b")
- rect(0,596,1280,124,"080e16f7")
- rect(0,596,1280,1,"42505a")
+  var y=122+i*86
+  icon(row[2],414,y+6,25,LIME)
+  dash(row[0],451,y,216,34,21,text_face,"c9d3dc")
+  dash(row[1],451,y+28,216,45,33,number_face)
+  if i<3: rect(414,y+78,190,1,"ffffff2b")
+ dash("@next_goal" if p.total<goal*1000 else "@goals",47,487,265,44,22,text_face,"c9d3dc")
+ dash("%.2f / %d km"%[p.total/1000.,goal],294,487,310,44,24,number_face,"ffffff",HORIZONTAL_ALIGNMENT_RIGHT)
+ rect(0,596,1280,124,"090e13fa")
+ rect(0,596,1280,1,"ffffff35")
  for i in 5:
   var x=33+165*i
   var tab=button("",x,610,157,94,[workshop,shop,look,stats,goals][i])
   tab.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
   icon(["bike","cart","user","chart","cup"][i],x+60,620,37)
-  label(["@workshop","@shop","@rider","@statistics","@goals"][i],x,660,157,36,19).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  dash(["@workshop","@shop","@rider","@statistics","@goals"][i],x,658,157,39,22,text_face,"f0f4f6",center)
   if i>0: rect(x-5,628,1,58,"33404b")
  button("",890,617,349,82,start,true)
- icon("play",935,639,36,INK)
- title("@ride",1009,635,34,168).add_theme_color_override("font_color",Color(INK))
- icon("right",1179,643,29,INK)
+ icon("play",959,640,35,INK)
+ dash("@ride",1000,622,166,68,35,display_face,INK,center)
  if profile.error: label("@save_error",650,98)
 func language():
  p.settings[0]=1-p.settings[0]
@@ -349,11 +363,11 @@ func _process(dt):
   return
  if state!="ride":
   var a=angle+.09*sin(clock*.45) if state=="home" else angle
-  cam.fov=41 if state=="home" else 36
+  cam.fov=43 if state=="home" else 36
   cam.position=Vector3(3.43*sin(a),1.26,3.43*cos(a))
   cam.look_at(Vector3(0,.84,0))
-  cam.h_offset=-.96 if state=="home" else -.74
-  cam.v_offset=-.07 if state=="home" else 0
+  cam.h_offset=-1.05 if state=="home" else -.74
+  cam.v_offset=-.12 if state=="home" else 0
   return
  if OS.has_feature("web"): adapt_ride(dt)
  studio.surface.set_shader_parameter("offset_y",.335-Race.grade(race.meters)*.84+race.height*.014)

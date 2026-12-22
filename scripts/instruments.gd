@@ -2,6 +2,7 @@ extends Control
 # Instrument panel drawn at viewport resolution, independent of 3D quality.
 const GREEN=Color("befb36")
 const STEEL=Color("81949d")
+var font: Font
 var peak=0.
 var sweep=0.
 var progress=0.
@@ -14,30 +15,31 @@ func animate(f):
 func arc_at(v):
  return Vector2.from_angle(deg_to_rad(143.+v*254.))
 func _draw():
- for i in 164:
-  var fade=1.-smoothstep(68.,163.,i)
-  draw_rect(Rect2(i*4,0,4,720),Color(.019,.032,.05,fade*.96))
- var c=Vector2(224,307)
- var font=ThemeDB.fallback_font
- var value=peak/100.*sweep
- for ring in 6:
-  draw_arc(c,174-ring,deg_to_rad(143),deg_to_rad(397),144,Color("263743").lightened(.024*ring),1.25,true)
- draw_circle(c,161,Color("0d141cf5"))
- draw_circle(c,118,Color("080e16"))
- draw_arc(c,118,0,TAU,128,Color("253442"),1.4,true)
+ for i in 190:
+  var fade=1.-smoothstep(115.,189.,i)
+  draw_rect(Rect2(i*4,0,4,720),Color(.026,.043,.057,fade*.98))
+ var c=Vector2(214,294)
+ var value=clampf(peak/100.*sweep,0.,1.)
+ # Brushed rim, recessed face and the reflection on the upper edge.
+ draw_circle(c+Vector2(0,6),178,Color("00000080"),true,-1,true)
+ for r in [ [177,"49545d"],[176,"141b22"],[171,"65727a"],[169,"202a32"],[166,"0a1015"],[125,"243039"],[124,"101920"] ]:
+  draw_circle(c,r[0],Color(r[1]),true,-1,true)
+ for i in 96:
+  var a=PI+i*PI/96.
+  draw_arc(c,172,a,a+PI/96.,3,Color(.9,.95,1.,.62*pow(sin(a)*sin(a),4)),2.,true)
  for i in 101:
   var v=i/100.
   var d=arc_at(v)
-  var col=GREEN if v<=value else (Color("ff6841") if i>=85 else Color("51636d"))
-  draw_line(c+d*156,c+d*167,col,4.,true)
-  if i%2==0:
-   draw_line(c+d*151,c+d*(137 if i%10==0 else 145),Color.WHITE if i%10==0 else STEEL,2.,true)
+  var col=GREEN if v<=value else (Color("ff6841") if i>=85 else STEEL)
+  draw_line(c+d*161,c+d*(144 if i%10==0 else (149 if i%5==0 else 154)),col,3. if i%5==0 else 1.5,true)
   if i%10==0:
-   draw_string(font,c+d*126+Vector2(-20,6),str(i),HORIZONTAL_ALIGNMENT_CENTER,40,15,Color("c9d5de"))
+   draw_string(font,c+d*127+Vector2(-20,6),str(i),HORIZONTAL_ALIGNMENT_CENTER,40,17,Color("e3eaf0"))
  var arrow=arc_at(value)
- var point=c+arrow*157
+ var point=c+arrow*154
  var cross=arrow.orthogonal()
- draw_colored_polygon(PackedVector2Array([point+arrow*10,point-arrow*35+cross*5,point-arrow*35-cross*5]),GREEN)
- draw_line(Vector2(50,462),Vector2(540,462),Color("35444f"),1.)
- for i in 49:
-  draw_rect(Rect2(50+i*10,554,8,7),GREEN if i<49*progress*sweep else Color("30404a"))
+ draw_colored_polygon(PackedVector2Array([point+arrow*10,point-arrow*14+cross*5,point-arrow*14-cross*5]),GREEN)
+ draw_rect(Rect2(123,394,182,44),Color("060c10"))
+ draw_rect(Rect2(123,394,182,44),Color("38454e"),false,1.)
+ draw_line(Vector2(47,474),Vector2(604,474),Color("35444f"),1.)
+ draw_rect(Rect2(47,546,557,8),Color("33404a"))
+ draw_rect(Rect2(47,546,557*progress*sweep,8),GREEN)

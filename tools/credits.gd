@@ -10,5 +10,6 @@ func _initialize():
   file.store_string("\n"+component.name+"\n")
   for part in component.parts:
    file.store_string(part.license+"\n"+"\n".join(part.copyright)+"\n")
+ file.store_string("\n"+FileAccess.get_file_as_string("res://assets/UbuntuSans-LICENSE.txt"))
  file.close()
  quit()

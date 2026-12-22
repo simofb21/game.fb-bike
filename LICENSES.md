@@ -2,6 +2,7 @@
 
 | Risorsa | Origine e utilizzo |
 | --- | --- |
+| assets/UbuntuSans.ttf | Ubuntu Sans di Canonical, distribuito senza modifiche con [Ubuntu Font Licence 1.0](assets/UbuntuSans-LICENSE.txt). |
 | assets/garage.png e assets/tuscany.png | Generazione originale con OpenAI ImageGen per il progetto, soggetta ai termini del servizio utilizzato. Interno dell'officina e sfondo lontano. |
 | scripts/art.gd, rider.gd, world.gd | Modelli e animazioni generati a runtime. Nessun modello commerciale importato. |
 | scripts/icon.gd e studio.gd | Disegni vettoriali e shader del progetto. |

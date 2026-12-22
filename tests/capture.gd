@@ -27,7 +27,24 @@ func launch():
  game.home()
  await create_timer(1.).timeout
  await process_frame
+ if "--home" in OS.get_cmdline_user_args():
+  await capture("review-home")
+  game.p.settings[0]=1
+  game.p.peak=78.6
+  game.p.total=38240
+  game.p.best=12345
+  game.p.collected=12345
+  game.p.runs=123
+  game.p.last_coins=123
+  game.home()
+  await create_timer(1.).timeout
+  await capture("review-home-en")
+  quit()
+  return
  await capture("home")
+ if "--promo-home" in OS.get_cmdline_user_args():
+  quit()
+  return
  game.shop()
  await process_frame
  await capture("shop")

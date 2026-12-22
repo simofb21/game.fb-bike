@@ -41,7 +41,8 @@ func setup(game):
  void fragment(){
  vec2 d=(UV-.5)*2.;
  ALBEDO=vec3(.006,.006,.009);
- ALPHA=.87*(1.-smoothstep(.0,1.,length(d)));
+ float contact=length(vec2(d.x*3.0,(abs(d.y)-.435)*7.0));
+ ALPHA=max(.94*(1.-smoothstep(.0,1.,contact)),.82*(1.-smoothstep(.0,1.,length(d))));
  }"""
  shade.material_override=m
 func show_scene(game,showroom):
@@ -52,5 +53,8 @@ func show_scene(game,showroom):
  surface.set_shader_parameter("studio",showroom)
  var env=game.cam.environment
  env.fog_enabled=not showroom
- env.ambient_light_energy=.31 if showroom else .30
+ var home=game.state=="home"
+ env.ambient_light_energy=.23 if home else (.31 if showroom else .30)
+ lamp.light_energy=1.18 if home else .78
+ game.sun.light_energy=.52 if home else .64
  game.sun.rotation_degrees=Vector3(-41,45,0) if showroom else Vector3(-46,-38,0)

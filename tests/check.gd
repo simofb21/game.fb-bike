@@ -365,6 +365,13 @@ func scene_test():
  main.home()
  check(main.world.quality==1,"restore studio quality")
  var dash=main.ui.get_child(0)
+ for lang in 2:
+  main.p.settings[0]=lang
+  main.home()
+  for n in main.ui.get_children():
+   if n is Label:
+    check(n.get_theme_font("font") is FontVariation,"dashboard typeface")
+    check(n.position.x+n.get_minimum_size().x<=1280,"dashboard text fits "+n.text)
  check(is_equal_approx(dash.progress,.505) and dash.peak==76.3,"speed and goal readouts")
  for value in ["260 FB","840","36 FB","007525 m"]:
   check(main.ui.get_children().any(func(n): return n is Label and n.text==value),"dashboard "+value)
