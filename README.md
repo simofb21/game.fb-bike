@@ -2,7 +2,7 @@
 
 **Quanto lontano riesci a pedalare con una sola riserva di energia?** In questo gioco di ciclismo 3D per browser parti a 40 km/h su una strada a tre corsie. Schiva il traffico, sfrutta le discese e scegli quando rischiare un cambio di corsia per una borraccia o una fila di monete.
 
-[Avvio locale](#avvio-locale) · [Demo sviluppatore](#demo-sviluppatore) · [Comandi](#comandi) · [Bonus](#cinque-bonus-da-riconoscere-al-volo) · [Bici e officina](#costruisci-la-tua-bici) · [Guida per sviluppatori](docs/DEVELOPMENT.md)
+[Avvio locale](#avvio-locale) · [Demo sviluppatore](#demo-sviluppatore) · [Comandi](#comandi) · [Missioni](#missioni) · [Eventi](#eventi-in-corsa) · [Bonus](#cinque-bonus-da-riconoscere-al-volo) · [Bici e officina](#costruisci-la-tua-bici) · [Guida per sviluppatori](docs/DEVELOPMENT.md)
 
 ![Corsa in terza persona sulle strade di FB-BIKE](promo/ride.png)
 
@@ -80,11 +80,18 @@ La lancetta indica la velocità massima raggiunta. Il contachilometri somma le d
 
 ## Eventi in corsa
 
-Dopo 500 metri possono iniziare **Febbre dell’oro** (15 secondi, tre monete in più per gruppo) o **Zona pericolosa** (20 secondi, un cono e due monete in più per gruppo). Segui la corsia delle monete. Il conto alla rovescia si ferma durante la pausa.
+Dopo 500 metri può iniziare un evento, con probabilità del 75%. Le successive possibilità arrivano ogni 300–500 metri, con almeno 12 secondi di pausa tra eventi. Gli eventi non si sovrappongono e il conto alla rovescia si ferma durante la pausa di gioco.
+
+| Evento | Durata | Effetto |
+| --- | ---: | --- |
+| **Febbre dell’oro** | 15 s | Tre monete aggiuntive per gruppo di ostacoli. |
+| **Zona pericolosa** | 20 s | Un cono aggiuntivo fuori dalla corsia delle monete e due monete aggiuntive per gruppo. |
+
+La corsia delle monete resta praticabile durante gli eventi.
 
 ## Missioni
 
-Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le barre mostrano il record di una corsa o il totale in carriera. Al termine della corsa i progressi vengono salvati. Premi **Riscuoti** per accreditare ogni premio una sola volta. Le monete premio aumentano il saldo senza contare come raccolte su strada. Nella demo i progressi durano fino alla ricarica della pagina.
+Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Ci sono sei obiettivi per le distanze e le monete di una singola corsa e per i totali di carriera. Le barre mostrano il progresso e il premio disponibile, da 25 a 100 FB Coins. I progressi si aggiornano a fine corsa. Premi **Riscuoti** per aggiungere il premio al saldo. Ogni ricompensa si riscuote una sola volta e non viene conteggiata tra le monete raccolte su strada. Nella demo il profilo è temporaneo e riparte da zero dopo la ricarica.
 
 ## Costruisci la tua bici
 
