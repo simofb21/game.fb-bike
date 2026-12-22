@@ -6,7 +6,19 @@ const DEFAULT={"version":3,"designs":{},"collected":0,"last_coins":0,"coins":0,"
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
+var demo=false
+func _init(developer_demo=OS.has_feature("dev_demo")):
+ demo=developer_demo
+ if not demo: return
+ p.first=false
+ p.coins=99999
+ for c in R.NAMES.size():
+  p.equip[c]=R.NAMES[c].size()-1
+  for i in range(1,R.NAMES[c].size()):
+   p.owned.append("%d-%d"%[c,i])
+
 func read_save():
+ if demo: return
  if not FileAccess.file_exists(PATH): return
  var raw=JSON.parse_string(FileAccess.get_file_as_string(PATH))
  if typeof(raw)!=TYPE_DICTIONARY:
@@ -49,7 +61,7 @@ func read_save():
    if str(km)+" km" in p.awards: earned-=100
   p.collected=maxi(0,earned)
 func save():
- if locked: return
+ if demo or locked: return
  var f=FileAccess.open(PATH+".tmp",FileAccess.WRITE)
  error=f==null
  if error: return

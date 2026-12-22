@@ -104,6 +104,19 @@ func _initialize():
  r.meters=5010
  r.coins=18
  f.finish(r)
+ var before_demo=FileAccess.get_file_as_string(Profile.PATH)
+ var demo=Profile.new(true)
+ demo.read_save()
+ check(demo.p.equip==[9,4,5,4,19] and not demo.p.first,"demo equipment")
+ for c in R.NAMES.size():
+  for i in R.NAMES[c].size():
+   check(demo.owned(c,i) and demo.choose(c,i),"demo catalog")
+ var color=demo.design_for(0,9)
+ color[0]="ff3311ff"
+ check(demo.paint(0,9,color),"demo paint")
+ demo.finish(r)
+ check(FileAccess.get_file_as_string(Profile.PATH)==before_demo,"demo never writes career")
+ check(Profile.new(true).p.designs.is_empty() and not Profile.new().owned(0,9),"fresh profiles")
  var g=Profile.new()
  g.read_save()
  check(g.p.look[7]==3 and g.p.look[1]==2 and g.p.equip[0]==1 and g.p.coins==218 and g.owned(4,6),"persist")

@@ -29,6 +29,22 @@ py -3 -m http.server 8080 --bind 127.0.0.1 --directory builds
 
 Apri http://127.0.0.1:8080/web/ sul computer che esegue il server. Per Android occorre un server raggiungibile dal telefono. Il server locale indicato sopra accetta solo connessioni dallo stesso computer. La procedura PowerShell resta da verificare su Windows.
 
+## Demo su Windows
+
+Con gli stessi prerequisiti e la variabile `$godot` della procedura precedente, usa questi comandi PowerShell per il preset separato `WebDemo` con la funzionalità `dev_demo`.
+
+```powershell
+New-Item -ItemType Directory -Force builds/demo
+New-Item -ItemType File -Force builds/.gdignore
+& $godot --headless --import
+& $godot --headless --export-release WebDemo builds/demo/index.html
+& $godot --headless -s tools/credits.gd -- demo
+py -3 tools/package.py --dev-demo
+py -3 -m http.server 8080 --bind 127.0.0.1 --directory builds
+```
+
+Apri http://127.0.0.1:8080/demo/. La procedura Windows è da collaudare.
+
 ## Provenienza
 
 Il README iniziale descriveva il gioco originale per fb-bike.it e la riscrittura assistita dall'AI. La nuova pagina principale presenta le meccaniche e le modalità di gioco. Il progetto usa la versione ufficiale Godot 4.7. Dopo il clone esegui il primo import con `./tools/run.sh --headless --import` prima dei test. Non sono inclusi gli eseguibili.

@@ -1,7 +1,11 @@
 from pathlib import Path
 import zipfile
-base=Path('builds/web')
-out=base.parent/'fb-bike-game.zip'
+import argparse
+parser=argparse.ArgumentParser()
+parser.add_argument('--dev-demo', action='store_true')
+demo=parser.parse_args().dev_demo
+base=Path('builds/demo' if demo else 'builds/web')
+out=base.parent/('fb-bike-demo.zip' if demo else 'fb-bike-game.zip')
 with zipfile.ZipFile(out,'w',8,compresslevel=9) as z:
     for f in sorted(base.rglob('*')):
         assert not f.is_symlink() and f.is_file()

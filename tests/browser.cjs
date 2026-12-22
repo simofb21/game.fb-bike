@@ -1,9 +1,11 @@
 const {chromium}=require('../.localdev/node_modules/playwright');
 const fs=require('node:fs'),http=require('node:http');
+const demo=process.argv.includes('--dev-demo');
 const server=http.createServer((req,res)=>{
  let f=req.url.slice(1);
  if(f==='web/') f+='index.html';
- if(!/^web\/index[.\w]+$/.test(f)||!fs.existsSync('builds/'+f)){res.writeHead(404);res.end();return}
+ if(demo) f=f.replace(/^web\//,'demo/');
+ if(!/^(web|demo)\/index[.\w]+$/.test(f)||!fs.existsSync('builds/'+f)){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream');
  fs.createReadStream('builds/'+f).pipe(res);
 });
@@ -21,6 +23,13 @@ const server=http.createServer((req,res)=>{
  const shot=async n=>{await wait(1050);await page.screenshot({timeout:90000,path:'/tmp/'+n+'.png'});console.log(n)}
  await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
  await wait(5500);
+ if(demo){
+  await shot('demo-home');
+  await page.touchscreen.tap(89,490);
+  await shot('demo-workshop');
+  if(errors.length)throw Error(errors.join('\n').slice(0,800));
+  return;
+ }
  await shot('home')
  if(process.argv.includes('--workshop')){
   const tap=async(x,y,name)=>{

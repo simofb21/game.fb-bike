@@ -191,7 +191,7 @@ func home():
   var stripe=rect(50+14*i,24,9,38,LIME if i<2 else "ffffff")
   stripe.rotation=.34
  title("FB-BIKE",98,13,42,218)
- label("G A M E",302,24,110,40,17,LIME)
+ label("DEV DEMO" if profile.demo else "G A M E",302,24,140,40,17,LIME)
  icon("coin",831,27,34,"ffce57")
  label("%d FB"%p.coins,876,17,175,53,24,"ffdf89")
  button("IT   /   EN",1050,17,116,53,language)

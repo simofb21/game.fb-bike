@@ -2,7 +2,7 @@
 
 **Quanto lontano riesci a pedalare con una sola riserva di energia?** In questo gioco di ciclismo 3D per browser parti a 40 km/h su una strada a tre corsie. Schiva il traffico, sfrutta le discese e scegli quando rischiare un cambio di corsia per una borraccia o una fila di monete.
 
-[Avvio locale](#avvio-locale) · [Comandi](#comandi) · [Bonus](#cinque-bonus-da-riconoscere-al-volo) · [Bici e officina](#costruisci-la-tua-bici) · [Guida per sviluppatori](docs/DEVELOPMENT.md)
+[Avvio locale](#avvio-locale) · [Demo sviluppatore](#demo-sviluppatore) · [Comandi](#comandi) · [Bonus](#cinque-bonus-da-riconoscere-al-volo) · [Bici e officina](#costruisci-la-tua-bici) · [Guida per sviluppatori](docs/DEVELOPMENT.md)
 
 ![Corsa in terza persona sulle strade di FB-BIKE](promo/ride.png)
 
@@ -19,6 +19,22 @@ La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android
 Con il server attivo, apri [http://127.0.0.1:8080/web/](http://127.0.0.1:8080/web/) sullo stesso computer. Per giocare da un telefono, la build deve essere ospitata su un server raggiungibile dal dispositivo.
 
 **Salvataggi** — I progressi restano nel profilo locale del browser o dell’app. Cancellare i dati del sito può eliminare il salvataggio. Si gioca in singolo, senza account, pubblicità o acquisti con denaro reale.
+
+## Demo sviluppatore
+
+Dopo la [configurazione iniziale](docs/DEVELOPMENT.md), esegui dalla radice del progetto su Linux
+
+```bash
+./build.sh --dev-demo --run
+```
+
+Apri [la demo locale](http://127.0.0.1:8080/demo/) e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
+
+La demo salta il tutorial e usa un profilo temporaneo. Ricaricando la pagina riparti dalla configurazione iniziale. La carriera normale rimane intatta.
+
+- `./build.sh --dev-demo` genera solo la build e lo ZIP `builds/fb-bike-demo.zip`.
+- `Ctrl+C` arresta il server. Con `./build.sh --run` torni alla [versione normale](http://127.0.0.1:8080/web/).
+- Su Windows segui le [istruzioni PowerShell](docs/DEVELOPMENT.md#demo-su-windows).
 
 ## Comandi
 

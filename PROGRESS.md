@@ -97,3 +97,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ### README su GitHub
 - Indice, avvio locale, comandi e vista Manubrio. Verificati in locale i riferimenti ai file, le ancore e cinque immagini PNG. Nessun nuovo collaudo multipiattaforma.
 - tools/test.sh con 20.716 controlli superati e tools/package-web.sh con ZIP verificato.
+
+### Demo sviluppatore Web
+- `./build.sh --dev-demo --run` genera WebDemo e avvia il server locale. Preset, cartella e ZIP distinti dalla versione normale. Profilo in memoria con 46 articoli, Da Crono equipaggiata e 99.999 FB. I record e i traguardi partono da zero.
+- Godot 4.7 Compatibility, tools/test.sh con 20.766 controlli superati, inclusi selezione dell’intero catalogo, verniciatura e integrità del salvataggio normale dopo una gara demo. Verificati entrambi gli ZIP con tools/package-web.sh. Avvisi sui socket dell’editor in sandbox durante l’export.
+- Chromium locale con node tests/browser.cjs --dev-demo, verificati menu e Officina. Non provati Windows, macOS e Android. Il test Chromium usa un server temporaneo dedicato.

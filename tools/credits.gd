@@ -1,6 +1,7 @@
 extends SceneTree
 func _initialize():
- var file=FileAccess.open("res://builds/web/engine-notices.txt",FileAccess.WRITE)
+ var target="demo" if "demo" in OS.get_cmdline_user_args() else "web"
+ var file=FileAccess.open("res://builds/%s/engine-notices.txt"%target,FileAccess.WRITE)
  file.store_string(Engine.get_license_text()+"\n")
  var licenses=Engine.get_license_info()
  for name in licenses:
