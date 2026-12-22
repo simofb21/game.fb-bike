@@ -1,5 +1,7 @@
 extends "res://scripts/art.gd"
 var glasses_model=0
+var female=false
+var portrait=false
 var legs=[]
 var arms=[]
 var wheels=[]
@@ -207,7 +209,7 @@ func setup(e,a,detail=true,designs={},indoor=false):
   preload("kit/cockpit.gd").build(self,head,detail)
  skin=["da9671","b87450","955639","673921","412419"][a[0]]
  size_factor=.94+a[5]*.06
- build=[.9,1.,1.16][a[6]]
+ build=[.9,1.,1.16][a[6]]*(.93 if female else 1.)
  body=group(cyclist)
  dress(e,a,kit,accent,indoor)
  for s in [-1,1]:
@@ -279,7 +281,10 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
  body.position=Vector3(.013*sin(phase),1.01+.006*cos(2*phase),.11 if tt else .19)
  body.scale.y=size_factor
  body.rotation.x=-(1.0 if tt else .797)-tuck*(.39 if tt else .50)-(.07 if tired else 0.)
- body.get_node("Head").rotation.x=-body.rotation.x*.77
+ if portrait: body.rotation.x=-.14
+ # Cancel torso stretch before rotating the skull so height cannot shear the face.
+ var head_angle=-body.rotation.x*(1. if portrait else .77)
+ body.get_node("Head").basis=Basis.from_scale(Vector3(1.,1./size_factor,1.))*Basis(Vector3.RIGHT,head_angle)
  for i in 2:
   var leg=legs[i]
   var s=leg[0]
@@ -304,49 +309,11 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
 
 # Rings run from hip or shoulder to the distal joint in local +Y.
 static var contours={}
-func feature(x,y,w,h):
- return exp(-x*x/(w*w)-y*y/(h*h))
-
-# Face coordinates are fractions of head width and height. Keep the nose,
-# cheekbones, lips and chin on the same continuously shaded surface.
-func sculpt_face(v):
- if v.z>-.12: return v
- var x=absf(v.x)
- var t=v.y+.5
- var lift=.076*feature(x,t-.405,.058,.113)
- lift+=.106*feature(x,t-.337,.065,.044)
- lift+=.064*feature(x-.067,t-.315,.042,.026)
- lift-=.027*feature(x-.052,t-.298,.023,.012)
- lift+=.035*feature(x-.235,t-.366,.133,.079)
- lift-=.023*feature(x-.26,t-.24,.11,.08)
- lift+=.021*feature(x,t-.224,.169,.065)
- lift+=.026*feature(x-.044,t-.235,.081,.013)
- lift+=.031*feature(x,t-.201,.119,.018)
- lift+=.04*feature(x,t-.097,.131,.055)
- v.z-=lift*smoothstep(.12,.38,-v.z)
- return v
-
 func contour(parent,id,colour,profile):
  if not contours.has(id):
   var surface=SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
   var sides=24
-  if id=="face":
-   sides=96
-   var rings=[]
-   for i in profile.size()-1:
-    var steps=ceili((profile[i+1][0]-profile[i][0])*(154 if profile[i][0]<.51 else 24))
-    for j in steps:
-     var row=[]
-     for k in 4:
-      var t=float(j)/steps
-      var value=lerpf(profile[i][k],profile[i+1][k],t)
-      if k>0:
-       value=cubic_interpolate(profile[i][k],profile[i+1][k],profile[maxi(0,i-1)][k],profile[mini(i+2,profile.size()-1)][k],t)
-      row.append(value)
-     rings.append(row)
-   rings.append(profile.back())
-   profile=rings
   for i in profile.size():
    var ring=profile[i]
    for j in sides:
@@ -354,7 +321,7 @@ func contour(parent,id,colour,profile):
     var radius=ring[1]*.5
     surface.set_uv(Vector2(float(j)/sides,ring[0]))
     var v=Vector3(cos(a)*radius,ring[0]-.5,sin(a)*radius*ring[2]+ring[3])
-    surface.add_vertex(sculpt_face(v) if id=="face" else v)
+    surface.add_vertex(v)
   for i in profile.size()-1:
    for j in sides:
     var a=i*sides+j
@@ -434,45 +401,68 @@ func dress(e,a,kit,accent,indoor):
  patch.outline_size=0
  patch.position=Vector3(0,.36,.405*torso.scale.z)
  body.add_child(patch)
- var neck=Vector3(0,.585,.005)
- pipe(body,skin,Vector3(0,.514,.006),neck+Vector3(0,.049,-.028),.132)
+ var neck_width=.096 if female else .112
+ var neck=tailored(body,"neck",skin,[
+  [0,1.18,1.,0],[.25,1.14,1.04,-.03],[.38,.99,1.05,-.09],
+  [.55,.95,1.11,-.14],[.75,.9,1.13,-.17],[1.,.68,1.07,-.19]],
+  Vector3(0,.588,-.005),Vector3(neck_width,.18,.107))
+ var neck_mat=ShaderMaterial.new()
+ neck_mat.shader=preload("kit/neck.gdshader")
+ neck_mat.set_shader_parameter("complexion",Color(skin))
+ neck.material_override=neck_mat
  paintable(pipe(body,kit,Vector3(0,.513,0),Vector3(0,.551,0),.171),4)
- var skull=group(body,Vector3(0,.666,-.052))
+ var skull=group(body,Vector3(0,.694,-.029) if portrait else Vector3(0,.666,-.052))
  skull.name="Head"
- var face=tailored(skull,"face",skin,[
-  [0,.15,1,-.38],[.038,.43,1.09,-.328],[.103,.624,1.17,-.228],
-  [.19,.794,1.16,-.122],[.31,.895,1.14,-.051],[.425,.976,1.12,0],
-  [.51,.952,1.16,.037],[.62,.984,1.17,.029],[.737,.981,1.17,.023],
-  [.845,.84,1.21,.013],[.945,.58,1.17,0],[1,.04,1,0]],
-  Vector3(0,-.002,0),Vector3(.166+.009*a[1],.231,.194))
+ var face=MeshInstance3D.new()
+ face.name="Face"
+ face.mesh=preload("kit/head.gd").mesh(female)
+ face.scale.x=.95+.05*a[1]
+ skull.add_child(face)
+ var hair=["251b18","603921","ae7542","9b4726","807e81"][a[2]]
  var complexion=ShaderMaterial.new()
  complexion.shader=preload("kit/skin.gdshader")
  complexion.set_shader_parameter("complexion",Color(skin))
+ complexion.set_shader_parameter("female",female)
+ complexion.set_shader_parameter("hair",Color(hair))
+ complexion.set_shader_parameter("hair_length",a[3])
+ complexion.set_shader_parameter("style",a[4])
  face.material_override=complexion
- var hair=["251b18","603921","ae7542","9b4726","807e81"][a[2]]
- ball(skull,hair,0,.023,.064,.186,.166,.134)
- for i in a[3]+1:
-  ball(skull,hair,0,-.027-i*.039,.109+i*.026,.057+.029*a[4],.083,.076)
+ if a[3]>1:
+  var length=.085+.061*(a[3]-2)
+  var tail=tailored(skull,"ponytail",hair,[
+   [0,.16,.9,.09],[.15,.66,.85,.06],[.44,.85,.89,0],
+   [.74,1.,.91,-.07],[.89,.52,.9,-.08],[1.,.41,.84,-.05]],
+   Vector3(0,-.005-length*.5,.091),Vector3(.048+.011*a[4],length,.059))
+  tail.rotation.x=-.22
+  pipe(skull,"21212b",Vector3(0,-.036,.094),Vector3(0,-.028,.092),.038)
+ for s in [-1,1]:
+  var ear=MeshInstance3D.new()
+  ear.mesh=preload("kit/head.gd").ear()
+  ear.position=Vector3(s*(.069+.0035*(a[1]-1)-(.002 if female else 0.)),-.021,.001)
+  ear.scale.x=s
+  ear.rotation=Vector3(.19,s*.4,-s*.18)
+  ear.material_override=materials[skin]
+  skull.add_child(ear)
+ if portrait: return
  var lens=a[7] if a.size()>7 else 0
  var integrated=e[3]==R.CRONO_HELMET
  var frame=["dfb459" if lens!=3 else "1a1b22","17191e","292930","f6f7fa","17171c"][glasses_model]
  for s in [-1,1]:
-  ball(skull,skin,s*.086,-.013,.018,.024,.059,.034).rotation.x=.23
-  ball(skull,Color(skin).darkened(.32).to_html(false),s*.096,-.012,.018,.006,.039,.021).rotation.x=.23
-  ball(skull,skin,s*.098,-.015,.014,.006,.027,.009).rotation.x=.19
-  pipe(skull,bib,Vector3(s*.088,.045,-.049),Vector3(s*.081,-.079,-.039),.009)
-  pipe(skull,bib,Vector3(s*.095,.032,.054),Vector3(s*.081,-.079,-.039),.009)
-  var buckle=Vector3(s*.061,-.101,-.053)
-  pipe(skull,bib,Vector3(s*.081,-.079,-.039),buckle,.009)
-  pipe(skull,bib,buckle,Vector3(s*.023,-.117,-.061),.01)
-  ball(skull,"42444a",s*.081,-.079,-.039,.014,.019,.016)
+  var jaw=s*face.scale.x*(.94 if female else 1.)
+  var joint=Vector3(jaw*.072,-.056,-.031)
+  pipe(skull,bib,Vector3(s*.083,.045,-.04),joint,.008)
+  pipe(skull,bib,Vector3(s*.088,.032,.052),joint,.008)
+  var buckle=Vector3(jaw*.054,-.093,-.042)
+  pipe(skull,bib,joint,buckle,.009)
+  pipe(skull,bib,buckle,Vector3(jaw*.02,-.114,-.049),.01)
+  ball(skull,"42444a",joint.x,joint.y,joint.z,.014,.017,.014)
   if not integrated:
    var wire=glasses_model==0
    var hinge=Vector3(s*.088,.015,-.068)
-   var temple=Vector3(s*.095,.018,-.019)
+   var temple=Vector3(s*.086,.012,-.019)
    var width=.0024 if wire else (.016 if glasses_model==1 else .011)
    pipe(skull,frame,hinge,temple,width)
-   pipe(skull,"18191d" if wire else frame,temple,Vector3(s*.092,.015,.029),.004 if wire else .007)
+   pipe(skull,"18191d" if wire else frame,temple,Vector3(s*.079,.005,.029),.004 if wire else .007)
    if glasses_model>=2:
     var temple_trim=["","","8b9297","20232a","da3228"][glasses_model]
     pipe(skull,temple_trim,hinge.lerp(temple,.27),hinge.lerp(temple,.48),width+.001)

@@ -36,6 +36,14 @@ const server=http.createServer((req,res)=>{
   return;
  }
  await shot('home')
+ if(process.argv.includes('--faces')){
+  for(const [x,y,name] of [[437,655,'portrait'],[386,105,'female'],[240,336,'hair'],[350,39,'full'],[122,653,'menu']]){
+   await page.touchscreen.tap(Math.round(x*.75),Math.round(y*.75));
+   await shot('face-'+name);
+  }
+  if(errors.length)throw Error(errors.join('\n').slice(0,800));
+  return;
+ }
  if(process.argv.includes('--workshop')){
   const tap=async(x,y,name)=>{
    await page.touchscreen.tap(Math.round(x*.75),Math.round(y*.75));

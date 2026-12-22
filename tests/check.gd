@@ -99,6 +99,7 @@ func _initialize():
  check(not f.choose(0,9),"insufficient")
  f.p.coins=1500
  check(f.choose(0,1) and f.choose(0,1) and f.p.coins==0,"duplicate")
+ f.p.female=true
  f.p.look[1]=2
  f.p.look[7]=3
  r.meters=5010
@@ -124,6 +125,7 @@ func _initialize():
  check(Profile.new(true).p.designs.is_empty() and not Profile.new().owned(0,9),"fresh profiles")
  var g=Profile.new()
  g.read_save()
+ check(g.p.female,"female athlete saved")
  check(g.p.look[7]==3 and g.p.look[1]==2 and g.p.equip[0]==1 and g.p.coins==218 and g.owned(4,6),"persist")
  check(g.p.collected==18 and g.p.last_coins==18,"career pickups")
  var previous=g.p.duplicate(true)
@@ -140,6 +142,7 @@ func _initialize():
  file.close()
  g=Profile.new()
  g.read_save()
+ check(not g.p.female,"legacy profile defaults to male")
  check(g.p.look==[3,2,1,3,1,2,0,5],"legacy rider retains appearance")
  check(g.p.collected==1520 and g.p.coins==120,"migrate collected coins")
  g.choose(2,1)
@@ -414,6 +417,30 @@ func scene_test():
  main.settings()
  main.stats()
  main.goals()
+ main.look()
+ var default_face=main.rider.body.get_node("Head/Face").mesh
+ check(main.portrait and not main.rider.body.has_node("Head/Helmet"),"clear face preview")
+ var original_look=main.p.look.duplicate()
+ var balance=main.p.coins
+ main.set_sex(true)
+ check(main.rider.female and main.rider.body.get_node("Head/Face").mesh!=default_face,"female face geometry")
+ check(main.p.coins==balance and main.p.look==original_look,"switch preserves customization")
+ main.look(false)
+ check(main.rider.body.has_node("Head/Helmet"),"helmet restored for full view")
+ for female in [true,false]:
+  main.set_sex(female)
+  for bike in [0,9]:
+   var equipment=main.p.equip.duplicate()
+   equipment[0]=bike
+   main.look(false)
+   for height in 3:
+    main.p.look[5]=height
+    main.preview(equipment)
+    main.rider.animate(.016,38.,1.,.1,false,false)
+    var basis=main.rider.body.get_node("Head").global_basis
+    check(basis.is_equal_approx(basis.orthonormalized()),"height preserves head shape")
+    check(main.rider.female==female,"preview respects sex")
+ main.p.look=original_look
  main.look()
  var before=main.p.duplicate(true)
  main.open_glasses()

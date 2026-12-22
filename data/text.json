@@ -1,4 +1,8 @@
 {
+  "@sex": ["Sesso", "Sex"],
+  "@male": ["Maschio", "Male"],
+  "@female": ["Femmina", "Female"],
+  "@portrait": ["Primo piano", "Portrait"],
   "@factory_tint": ["Originale", "Original"],
   "@prescription": ["Da vista", "Prescription"],
   "@change_helmet": ["Selezionare un casco diverso per cambiare occhiali.", "Select a different helmet to change glasses."],

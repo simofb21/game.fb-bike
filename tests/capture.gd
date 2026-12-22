@@ -18,6 +18,22 @@ func launch():
   return
  game.p.settings[1]=2
  game.quality()
+ if "--faces" in OS.get_cmdline_user_args():
+  for sex in 2:
+   game.p.female=sex==1
+   game.p.look[3]=3 if sex else 0
+   game.look(true)
+   for i in 3:
+    game.angle=[PI,2.38,PI*.5][i]
+    await process_frame
+    await process_frame
+    await capture("review-face%d-%d"%[sex,i])
+   game.look(false)
+   await process_frame
+   await process_frame
+   await capture("review-rider%d"%sex)
+  quit()
+  return
  if "--slopes" in OS.get_cmdline_user_args():
   game.p.first=false
   game.start()

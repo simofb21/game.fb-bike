@@ -60,8 +60,17 @@ func show_scene(game,showroom):
  var env=game.cam.environment
  env.fog_enabled=not showroom
  var home=game.state=="home"
+ var portrait=game.state=="look" and game.portrait
+ lamp.light_color=Color("fff3eb" if portrait else "ffcc91")
+ lamp.position=Vector3(-1.1,2.1,-1.85) if portrait else Vector3(-1,2.4,-1.7)
+ game.sun.light_color=Color("f3f6ff" if portrait else "fff0d6")
  env.ambient_light_energy=.23 if home else (.31 if showroom else .30)
  lamp.light_energy=1.18 if home else .78
  game.sun.light_energy=.52 if home else .64
- if showroom: game.sun.rotation_degrees=Vector3(-41,45,0)
+ if portrait:
+  env.ambient_light_energy=.32
+  lamp.light_energy=.38
+  game.sun.rotation_degrees=Vector3(-29,121,0)
+  game.sun.light_energy=.6
+ elif showroom: game.sun.rotation_degrees=Vector3(-41,45,0)
  else: game.sun.basis=game.world.basis*road_light

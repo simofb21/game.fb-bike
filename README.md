@@ -114,7 +114,17 @@ Le divise hanno sei tagli, dalla maglia estiva al body da cronometro. Il modello
 
 La prima bici è la **FB-BIKE Acciaio**. Nel Negozio puoi vedere la bici da sola. L’Officina si apre sulla vista anteriore a tre quarti del ciclista. Il pulsante **3D** ingrandisce il modello, che puoi ruotare con le frecce o trascinando. Nella vista 3D della bici, scegli **Manubrio** per esaminare leve e impugnature. **Vista intera** ripristina l’angolo precedente. Premi Esc o il pulsante in alto a sinistra per tornare alla selezione. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
 
-Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Nel negozio scorri il catalogo con la barra verticale o la rotellina. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
+Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Nel negozio scorri il catalogo con la barra verticale o la rotellina.
+
+### Personalizza il ciclista
+
+In **Ciclista** scegli **Maschio** o **Femmina** e modifica carnagione, viso, capelli, altezza e corporatura. La scelta è gratuita, si salva nel profilo e non modifica le prestazioni.
+
+Trascina per ruotare il primo piano. Casco e occhiali vengono nascosti durante il ritratto. Premi **Vista intera** per rivedere il ciclista sulla bici con tutto l’equipaggiamento.
+
+| Vista frontale | Vista a tre quarti |
+| --- | --- |
+| ![Ritratto maschile](promo/rider-m.png) | ![Ritratto femminile](promo/rider-f.png) |
 
 ### Occhiali
 

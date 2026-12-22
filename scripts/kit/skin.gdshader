@@ -1,44 +1,89 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
 uniform vec3 complexion : source_color;
+uniform vec3 hair : source_color;
+uniform bool female;
+uniform int hair_length;
+uniform int style;
 varying vec3 face;
 float mound(vec2 p,vec2 origin,vec2 width){
  vec2 d=(p-origin)/width;
  return exp(-dot(d,d));
 }
+float noise_at(vec2 p){
+ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+ a+=dot(a,a.yzx+33.33);
+ return fract((a.x+a.y)*a.z);
+}
 void vertex(){
- face=VERTEX;
+ face=VERTEX*1000.;
 }
 void fragment(){
- vec2 p=vec2(abs(face.x),face.y+.5);
- float front=1.-smoothstep(-.36,-.12,face.z);
- float grain=fract(sin(dot(floor(face.xy*570.),vec2(73.57,31.17)))*13823.52);
- vec3 tint=complexion*vec3(.99,.95,.94);
- tint*=1.-.24*smoothstep(.39,.55,p.y);
- tint*=1.-.12*mound(p,vec2(.245,.21),vec2(.1,.16));
- tint+=vec3(.045,-.014,-.017)*mound(p,vec2(.254,.34),vec2(.149,.09));
- float shadow=mound(p,vec2(.059,.298),vec2(.027,.011));
- tint*=1.-front*.83*shadow;
- float seam=.219+.006*sin(p.x*34.)-.005*smoothstep(.086,.145,p.x);
- float lip=mound(p,vec2(.0,seam),vec2(.139,.028));
- tint=mix(tint,tint*vec3(.91,.635,.65),front*smoothstep(.19,.62,lip));
- tint*=1.-.52*front*mound(p,vec2(.0,seam),vec2(.14,.0052));
- float jaw=smoothstep(.0,.13,.26-p.y+.29*p.x)*(1.-lip);
- tint*=1.-jaw*(.063+.096*grain);
- // Eyelids and iris are visible through the round wire frames.
- vec2 eye=vec2((p.x-.195)*5.8,(p.y-.514)*16.);
- float lid=eye.y-.12*eye.x;
- float aperture=1.-smoothstep(.22,.31,abs(lid)+eye.x*eye.x*.4);
- float iris=length(vec2(eye.x,eye.y*.44));
- vec3 eye_color=mix(vec3(.57,.48,.41),vec3(.052,.026,.016),1.-smoothstep(.17,.21,iris));
- eye_color*=.21+.79*smoothstep(.06,.09,iris);
- eye_color+=vec3(.54)*mound(eye,vec2(-.07,.11),vec2(.036,.073));
- tint=mix(tint,eye_color,front*aperture);
- tint*=1.-.7*front*mound(vec2(eye.x,lid+.42*eye.x*eye.x),vec2(0.,.26),vec2(.88,.09));
- tint*=1.-.77*front*mound(vec2(eye.x,lid+.25*eye.x*eye.x),vec2(0.,.84),vec2(.94,.16));
- ALBEDO=tint*(.985+.029*grain);
- ROUGHNESS=.77+.13*grain;
- SPECULAR=.24;
- RIM=.135;
- RIM_TINT=.9;
+ vec2 p=vec2(abs(face.x),face.y);
+ float front=1.-smoothstep(-60.,-30.,face.z);
+ float grain=noise_at(floor(face.xy*2.7+face.z*.65));
+ float detail=1.-smoothstep(.48,1.9,length(fwidth(face)));
+ vec3 tint=complexion*vec3(.96,1.04,1.09);
+ // Soft occlusion in the folds beside the nose and under the lower lid.
+ float fold=p.x-16.+.36*(p.y+46.);
+ tint*=1.-front*.13*mound(vec2(fold,p.y),vec2(0.,-52.),vec2(2.6,13.));
+ tint*=1.-front*.13*mound(p,vec2(13.,-39.),vec2(6.6,4.));
+ tint*=1.-front*.12*mound(p,vec2(13.,1.),vec2(6.,12.));
+ tint+=front*vec3(.034,.024,.021)*mound(p,vec2(.0,-29.),vec2(5.,16.));
+ tint*=1.-.13*mound(p,vec2(48.,-49.),vec2(16.,13.));
+ tint*=1.-.16*mound(p,vec2(0.,-82.),vec2(21.,5.));
+ tint*=1.-.17*mound(p,vec2(0.,-46.),vec2(14.,4.));
+ tint*=1.-.86*front*mound(p,vec2(9.,-43.+.13*(p.x-9.)),vec2(3.5,1.35));
+ tint+=vec3(.035,-.009,-.005)*mound(p,vec2(43.,-24.),vec2(18.,13.));
+ float seam=-69.+1.4*exp(-pow(abs(p.x-6.)/5.,2.))+.004*p.x*p.x;
+ float mouth=1.-smoothstep(16.,23.,p.x);
+ float h=p.y-seam;
+ float lip=front*mouth*(1.-smoothstep(3.,7.,abs(h)+.007*p.x*p.x));
+ tint=mix(tint,tint*vec3(.98,.68,.78),lip*.91);
+ tint*=1.-front*mouth*.63*exp(-h*h/1.1);
+ tint*=1.-front*.38*mound(p,vec2(21.,-68.),vec2(3.5,2.4));
+ // A feathered beard line across the jaw, with shorter hair above the lip.
+ float beard=smoothstep(-4.,11.,-p.y-88.+p.x*.86);
+ beard=max(beard,mound(p,vec2(14.,-59.),vec2(15.,7.)));
+ beard=max(beard,.8*mound(p,vec2(24.,-72.),vec2(8.,15.)));
+ beard=max(beard,.72*mound(p,vec2(0.,-81.),vec2(9.,5.)));
+ beard*=(1.-smoothstep(-26.,6.,face.z))*(1.-smoothstep(-36.,-24.,p.y));
+ if(!female){
+  float stubble=noise_at(floor(vec2(face.x*2.35+face.z*1.1,(face.y-.32*p.x)*1.23)));
+  tint=mix(tint,hair*.64,beard*(1.-lip)*(.46+detail*(stubble-.5)*.56));
+ }
+ vec2 e=vec2(p.x-31.,p.y-.045*(p.x-31.));
+ float upper=3.6-.022*e.x*e.x;
+ float lower=-3.1+.016*e.x*e.x;
+ float eye=front*smoothstep(-.45,.42,min(upper-e.y,e.y-lower));
+ tint*=1.-.32*front*mound(e,vec2(0.,2.),vec2(20.,12.));
+ tint*=1.-.31*front*mound(e,vec2(0.,upper+3.),vec2(12.,1.1));
+ tint*=1.-.24*front*mound(e,vec2(0.,lower-3.),vec2(11.,1.4));
+ float iris=length(e-vec2(-.35,.8));
+ vec3 iris_color=mix(vec3(.12,.25,.24),vec3(.016,.038,.045),smoothstep(3.6,5.6,iris));
+ iris_color*=.72+.35*grain;
+ iris_color=mix(vec3(.006,.009,.012),iris_color,smoothstep(1.9,2.5,iris));
+ vec3 sclera=vec3(.48,.44,.4)*(.94-.38*smoothstep(6.,14.,abs(e.x)));
+ vec3 eye_color=mix(iris_color,sclera,smoothstep(5.2,5.9,iris));
+ eye_color*=1.-.52*smoothstep(.4,4.,e.y);
+ eye_color+=vec3(1.1)*mound(vec2(face.x,e.y),vec2(sign(face.x)*30.2-1.6,1.7),vec2(.88,.77));
+ tint=mix(tint,eye_color,eye);
+ tint*=1.-.69*front*mound(e,vec2(0.,upper),vec2(12.,.82));
+ float brow=13.5+(female?2.:0.)-.014*pow(abs(e.x-2.),2.);
+ brow+=.7*noise_at(floor(p*1.6));
+ float brows=front*mound(e,vec2(0.,brow),vec2(19.,female?2.45:3.55));
+ tint=mix(tint,hair*.52,smoothstep(.085,.91,brows)*(.71+.5*detail*(grain-.5)));
+ if(hair_length>0){
+  float line=mix(60.-.002*p.x*p.x,-53.,smoothstep(-78.,38.,face.z));
+  line+=float(style-1)*4.*sin(face.x*.12);
+  float mask=smoothstep(line-2.,line+2.,face.y+grain*3.);
+  float strands=noise_at(floor(vec2(face.x*.79+face.z*.37+face.y*.44+sin(face.y*.04)*2.,face.y*.08)));
+  tint=mix(tint,hair*(.62+.29*grain+.41*strands),mask);
+ }
+ float pore=noise_at(floor(face.xy+face.z*.3));
+ ALBEDO=tint*(1.+detail*(.12*(grain-.5)+.047*(pore-.5)));
+ ROUGHNESS=mix(.63,.24,eye);
+ SPECULAR=.27;
+ RIM=.095;
+ RIM_TINT=.85;
 }

@@ -133,3 +133,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ### Occhiali in Officina
 - Sesta scheda per equipaggiare i modelli posseduti, ruotare l’anteprima e cambiare tinta gratis. Il passaggio tra Negozio e Officina mantiene la categoria. Con la visiera Crono il pulsante Caschi apre la selezione del casco.
 - Godot 4.7 Compatibility, tools/test.sh con 20.985 controlli superati, tools/package-web.sh e build demo verificate. In Chromium con touch emulato, passaggio da Crono a Classico e conferma di Icons Oceano dall’Officina a saldo invariato. Nessun telefono fisico provato.
+
+### Volto 3D e scelta del sesso
+- In Ciclista si sceglie Maschio o Femmina. Il primo piano ruotabile nasconde gli accessori, Vista intera ripristina casco e occhiali. La scelta gratuita resta nel profilo e non incide sulle prestazioni. I salvataggi precedenti mantengono le personalizzazioni e partono dal modello maschile.
+- Nuove geometrie procedurali di testa, orecchie e collo, rilievi facciali e materiali per occhi, pelle, barba e capelli. La statura non deforma il cranio. Il riferimento fotografico è rimasto esterno. La resa è stilizzata, con occhi e peluria disegnati dallo shader.
+- Godot 4.7 Compatibility. tools/test.sh con 21.025 controlli superati, tools/package-web.sh e build demo verificate. tools/capture.sh --faces e --glasses per ritratti, profili e accessori. In Chromium con touch emulato provati cambio del sesso, capelli e vista intera. Controllo finale dei cinturini in nativo. Nessuna prova fisica su telefono.

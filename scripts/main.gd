@@ -97,6 +97,8 @@ func preview(e):
  rider=Rider.new()
  add_child(rider)
  var appearance=p.look.duplicate()
+ rider.female=p.female
+ rider.portrait=state=="look" and portrait
  rider.glasses_model=p.glasses
  if state=="glasses":
   appearance[7]=tint_preview
@@ -364,11 +366,19 @@ func _process(dt):
   return
  if state=="glasses" or (state=="look" and portrait):
   var head=rider.body.get_node("Head").global_position
-  cam.position=head+Vector3(sin(angle),.065,cos(angle))
-  cam.look_at(head)
-  cam.fov=19 if state=="glasses" else 27
-  cam.h_offset=-.12 if state=="glasses" else -.17
-  cam.v_offset=0. if state=="glasses" else -.04
+  if state=="look":
+   var target=head-Vector3.UP*.026
+   cam.position=target+Vector3(1.55*sin(angle),.027,1.55*cos(angle))
+   cam.look_at(target)
+   cam.fov=13.
+   cam.h_offset=-.126
+   cam.v_offset=0.
+  else:
+   cam.position=head+Vector3(sin(angle),.065,cos(angle))
+   cam.look_at(head)
+   cam.fov=19
+   cam.h_offset=-.12
+   cam.v_offset=0.
   return
  if state!="ride":
   var a=angle+.09*sin(clock*.45) if state=="home" else angle
@@ -589,17 +599,28 @@ func rotate_buttons():
 func turn(d):
  if state=="inspect" and bar_view: bar_angle+=d*.44
  else: angle+=d*.44
-func look(zoom=false):
+func set_sex(female):
+ if not profile.locked:
+  var previous=p.duplicate(true)
+  p.female=female
+  profile.commit_change(previous)
+ look(true)
+func look(zoom=true):
  portrait=zoom
- if zoom: angle=2.79
+ angle=PI if zoom else 2.56
  clear("look")
  preview(p.equip)
  rect(0,0,514,720)
- label("@rider",43,30,440,72,42)
+ dash("@rider",43,10,224,64,39,display_face)
+ button("@full_view" if portrait else "@portrait",274,18,193,49,look.bind(not zoom))
+ dash("@sex",47,83,100,49,21,text_face)
+ button("@male",148,83,154,49,set_sex.bind(false),not p.female)
+ button("@female",311,83,156,49,set_sex.bind(true),p.female)
+ if profile.error: label("@save_error",535,24,690,49,21,"ff8963")
  for i in 7:
   var name=t(["@skin","@face","@hair_colour","@length","@hairstyle","@height","@build"][i])
   var value=str(p.look[i]+1) if i<6 else t(["@lean","@athletic","@strong"][p.look[i]])
-  button(name+"     /     "+value,47,105+63*i,420,54,modify.bind(i))
+  button(name+"     /     "+value,47,145+56*i,420,48,modify.bind(i))
  if p.equip[3]==R.CRONO_HELMET:
   helmet_notice(542)
  else:
