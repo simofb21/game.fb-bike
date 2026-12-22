@@ -180,9 +180,39 @@ func _initialize():
   a.tick(.01)
   b.tick(.01)
  check(b.meters>a.meters and a.energy!=b.energy,"gear")
+ test_missions()
  test_physics()
  endurance()
  call_deferred("scene_test")
+func test_missions():
+ var previous_save=FileAccess.get_file_as_string(Profile.PATH)
+ var file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
+ file.store_string('{"version":3,"last_coins":37,"coins":91,"best":1100,"total":4300,"collected":162,"runs":4,"awards":["1 km"]}')
+ file.close()
+ var f=Profile.new()
+ f.read_save()
+ check(f.mission_complete("@first_km") and f.p.best_coins==37,"previous career progress")
+ check(f.p.coins==91 and f.p.claimed.is_empty(),"no automatic mission credit")
+ var ride=idle()
+ ride.meters=700
+ ride.coins=38
+ check(f.mission_complete("@five_km",ride) and f.mission_complete("@collector",ride),"live cumulative progress")
+ check(not f.mission_complete("@regular",ride) and not f.mission_complete("@coin_sprint",ride),"runs and coins do not accumulate early")
+ f.finish(ride)
+ check(f.mission_complete("@regular") and f.p.coins==229,"existing milestone reward")
+ ride.coins=50
+ ride.meters=2500
+ f.finish(ride)
+ f.finish(idle())
+ var saved=Profile.new()
+ saved.read_save()
+ for id in R.MISSIONS:
+  check(saved.mission_complete(id),"persisted mission "+id)
+ check(saved.p.best_coins==50 and saved.p.last_coins==0,"single ride record survives shorter rides")
+ file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
+ file.store_string(previous_save)
+ file.close()
+
 func test_physics():
  var fast=idle()
  fast.meters=3600.

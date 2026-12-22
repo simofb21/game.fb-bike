@@ -60,3 +60,13 @@ static func original(c,i):
   3: base=["263143","a7abb7","b63723","f1e8d2","eeeef2"][i]
   4: base="213449" if i==0 else COLORS[i]
  return [base+"ff",ACCENT+"ff",0,EMPTY_GRID]
+
+# Stable IDs double as translation keys. Rewards are paid once per profile.
+const MISSIONS={
+ "@first_km":{"metric":"best","target":1000,"reward":50,"description":"@ride_km"},
+ "@coin_sprint":{"metric":"best_coins","target":50,"reward":25,"description":"@ride_pickups"},
+ "@five_km":{"metric":"total","target":5000,"reward":100,"description":"@career_distance"},
+ "@collector":{"metric":"collected","target":200,"reward":50,"description":"@career_pickups"},
+ "@regular":{"metric":"runs","target":5,"reward":25,"description":"@finish_rides"},
+ "@long_ride":{"metric":"best","target":2500,"reward":100,"description":"@ride_km"}
+}

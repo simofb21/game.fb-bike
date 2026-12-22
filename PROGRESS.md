@@ -178,3 +178,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Simulando IndexedDB senza risposta in Chromium, la demo precedente attendeva l’apertura del database. La demo impacchettata ora usa solo memoria temporanea e offre un pulsante di ricarica dopo 20 s di attesa. Nessuna modifica alla persistenza della carriera normale.
 - Ridotto il carico 3D del menu Web in qualità automatica e della configurazione Ciclista. Firefox con profilo temporaneo ha raggiunto il menu e consentito modifiche anche a finestra grande. In precedenza una prova aveva mostrato il menu fermo. Nessuna conferma della causa sul profilo personale.
 - tools/test.sh con 21.067 controlli superati, tools/package-web.sh e build.sh --dev-demo --run verificati. Chromium --faces --dev-demo superato con IndexedDB sospeso dopo la modifica del caricatore. Verifica finale in Firefox su demo rigenerata.
+
+## Gameplay 2.0 — Fase 1
+- Sei missioni in configurazione centrale. Progresso dai dati di carriera e dal record di monete per corsa. Profilo v3 esteso con best_coins e claimed. Per i salvataggi precedenti il solo dato recuperabile per il record di monete è last_coins.
+- tools/test.sh con 21.102 controlli superati, tools/package-web.sh verificato. Consolidamento alla conclusione della corsa. Riscossione e interfaccia previste nella seconda fase.
