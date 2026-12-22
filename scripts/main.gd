@@ -30,6 +30,8 @@ var mission_queue=[]
 var mission_until=0.
 var mission_banner
 var mission_text
+var event_banner
+var event_text
 var fallen=0.
 var clock=0.
 var pause_on_blur=true
@@ -296,6 +298,10 @@ func build_hud():
  mission_text=label("",39,118,340,43,18,ACCENT)
  mission_banner.visible=false
  mission_text.visible=false
+ event_banner=rect(896,118,343,43)
+ event_text=label("",909,118,318,43,19,"ffce57")
+ event_banner.visible=false
+ event_text.visible=false
  button("",1182,22,73,73,pause)
  icon("pause",1201,41,35,"ffffff")
  if race.tutorial:
@@ -325,6 +331,10 @@ func update_mission_banner():
 func update_hud():
  update_mission_banner()
  var r=race
+ event_banner.visible=r.ride_event!=""
+ event_text.visible=event_banner.visible
+ if event_text.visible:
+  event_text.text=t(r.ride_event)+"   %d s"%ceili(r.event_until-r.time)
  hud[0].text="%d km/h"%round(r.speed)
  hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.meters))]
  hud[2].size.x=3.2*r.energy
@@ -349,6 +359,7 @@ func resume():
  clear("ride")
  build_hud()
 func finish():
+ race.stop_event()
  news=profile.finish(race)
  var completed=pending_missions.filter(func(id):return profile.mission_complete(id))
  if not mission_queue.is_empty(): completed.append_array(mission_queue)

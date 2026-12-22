@@ -186,3 +186,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## Gameplay 2.0 — Fase 2
 - Sezione Missioni in Statistiche e Obiettivi. Sei premi una tantum per 350 FB complessivi, senza incrementare le raccolte su strada. Stato e saldo persistono nella stessa scrittura. Notifiche in coda durante la gara e completamenti finali nel riepilogo.
 - tools/test.sh con 21.131 controlli superati, tools/package-web.sh verificato. Controllo grafico tools/capture.sh --review a 1280×720. Nessuna prova su telefono fisico.
+
+## Gameplay 2.0 — Fase 3
+- Febbre dell’oro aggiunge tre monete per gruppo per 15 s. Zona pericolosa aggiunge due monete e un cono fuori dalla corsia sicura per 20 s. Sorteggio dal metro 500, pausa minima di 12 s e rimozione degli elementi temporanei a fine evento o corsa.
+- tools/test.sh con 21.152 controlli superati. Una simulazione di 600 s ha percorso 9.269 m senza incidenti né esaurimento. Fermate le voci audio alla chiusura del test di riscossione per evitare riferimenti pendenti. Bilanciamento da provare su dispositivo fisico.
+- Pacchetti Web e demo verificati. Le prime letture del report Web delle fasi 1 e 2 erano obsolete. Eseguito nuovamente tools/package-web.sh in cartelle isolate dai commit 070f10c e 2c889c9 con esito positivo per entrambe le versioni.

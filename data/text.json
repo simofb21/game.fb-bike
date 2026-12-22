@@ -1,4 +1,6 @@
 {
+  "@gold_rush": ["Febbre dell’oro", "Gold rush"],
+  "@danger_zone": ["Zona pericolosa", "Danger zone"],
   "@missions": ["Missioni", "Missions"],
   "@claim": ["Riscuoti", "Claim"],
   "@claimed": ["Riscossa", "Claimed"],

@@ -181,9 +181,45 @@ func _initialize():
   b.tick(.01)
  check(b.meters>a.meters and a.energy!=b.energy,"gear")
  test_missions()
+ test_ride_events()
  test_physics()
  endurance()
  call_deferred("scene_test")
+func test_ride_events():
+ var sim=Race.new()
+ sim.rng.seed=42
+ sim.meters=499.
+ sim.update_event()
+ check(sim.ride_event=="" and sim.next_event==500.,"no early event")
+ sim.meters=500.
+ sim.update_event()
+ check(sim.next_event>=800. and sim.next_event<=1000.,"event interval")
+ for id in R.RIDE_EVENTS:
+  sim=Race.new()
+  sim.rng.seed=12
+  sim.generate()
+  var baseline=sim.items.duplicate(true)
+  sim.start_event(id)
+  var count=sim.items.size()
+  sim.start_event("@gold_rush")
+  check(sim.ride_event==id and count>baseline.size() and sim.items.size()==count,"exclusive event")
+  var extra_obstacles=0
+  for item in sim.items:
+   if not item.has("temporary") or item.k==15: continue
+   extra_obstacles+=1
+   check(baseline.any(func(o):return o.has("other") and o.d==item.d-12. and o.l!=item.l),"clear event lane")
+  check((extra_obstacles>0)==(id=="@danger_zone"),"danger only")
+  sim.time=R.RIDE_EVENTS[id].seconds
+  sim.update_event()
+  check(sim.items==baseline and sim.ride_event=="","restore road after "+id)
+  sim.start_event(id)
+  check(sim.ride_event=="" and sim.rest_until>sim.time,"mandatory break")
+  sim.time=sim.rest_until
+  sim.start_event(id)
+  sim.add(4,0,0.)
+  sim.tick(.01)
+  check(sim.end=="truck" and sim.ride_event=="" and not sim.items.any(func(o):return o.has("temporary")),"event ends on crash")
+
 func test_missions():
  var previous_save=FileAccess.get_file_as_string(Profile.PATH)
  var file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
@@ -634,6 +670,7 @@ func scene_test():
  main.start()
  main.race.meters=1000.
  main.race.coins=50
+ main.race.start_event("@gold_rush")
  main.update_hud()
  main.update_hud()
  check(main.mission_queue.size()==2 and main.mission_banner.visible,"simultaneous notifications without duplicates")
@@ -642,10 +679,12 @@ func scene_test():
  main.race.time=3.
  main.update_hud()
  check(main.mission_queue.size()==1,"second banner after pause")
+ check(main.event_banner.visible and main.event_text.text.ends_with("12 s"),"event timer survives pause")
  main.race.time=6.
  main.update_hud()
  check(not main.mission_banner.visible,"banner expiry")
  main.finish()
+ check(main.race.ride_event=="","manual finish clears event")
  check(main.available_rewards()==3,"finish counts fifth ride")
  main.stats()
  var access=main.ui.get_children().filter(func(n):return n is Button and n.text==main.mission_title())
@@ -655,6 +694,8 @@ func scene_test():
  check(main.state=="missions" and rewards.size()==3,"claim buttons")
  var wallet=main.p.coins
  rewards[0].pressed.emit()
+ main.sound.ready_audio=false
+ for voice in main.sound.voices.values(): voice.stop()
  check(main.p.coins==wallet+50 and main.available_rewards()==2,"claim via profile")
  main.start()
  main.race.meters=1100.

@@ -78,6 +78,10 @@ La lancetta indica la velocità massima raggiunta. Il contachilometri somma le d
 
 ![Cruscotto di fb-bike-game](promo/home.png)
 
+## Eventi in corsa
+
+Dopo 500 metri possono iniziare **Febbre dell’oro** (15 secondi, tre monete in più per gruppo) o **Zona pericolosa** (20 secondi, un cono e due monete in più per gruppo). Segui la corsia delle monete. Il conto alla rovescia si ferma durante la pausa.
+
 ## Missioni
 
 Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le barre mostrano il record di una corsa o il totale in carriera. Al termine della corsa i progressi vengono salvati. Premi **Riscuoti** per accreditare ogni premio una sola volta. Le monete premio aumentano il saldo senza contare come raccolte su strada. Nella demo i progressi durano fino alla ricarica della pagina.

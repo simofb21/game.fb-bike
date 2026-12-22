@@ -70,3 +70,13 @@ const MISSIONS={
  "@regular":{"metric":"runs","target":5,"reward":25,"description":"@finish_rides"},
  "@long_ride":{"metric":"best","target":2500,"reward":100,"description":"@ride_km"}
 }
+
+# Distances in metres, durations in real ride seconds.
+const EVENT_START=500.
+const EVENT_INTERVAL=Vector2(300.,500.)
+const EVENT_REST=12.
+const EVENT_CHANCE=.75
+const RIDE_EVENTS={
+ "@gold_rush":{"seconds":15.,"extra_coins":[-6.5,-.5,2.5],"hazard":-1},
+ "@danger_zone":{"seconds":20.,"extra_coins":[-6.5,2.5],"hazard":8}
+}

@@ -35,6 +35,10 @@ var next=33.
 var waves=0
 var items=[]
 var events=[]
+var ride_event=""
+var event_until=0.
+var next_event=R.EVENT_START
+var rest_until=0.
 var tutorial=false
 var step=0
 var rng=RandomNumberGenerator.new()
@@ -102,6 +106,44 @@ func action(a):
  if tutorial and step<3 and a==[1,2,3][step]: step+=1
 func add(k,l,d,rate=1.,air=false):
  items.append({"k":k,"l":l,"d":d,"rate":rate,"air":air})
+func add_event_items(distance,safe,other):
+ var config=R.RIDE_EVENTS[ride_event]
+ for offset in config.extra_coins:
+  add(15,safe,distance+offset)
+  items.back().temporary=true
+ if config.hazard>=0:
+  # Offset the cone behind the secondary obstacle, never in the coin lane.
+  add(config.hazard,other,distance+4.)
+  items.back().temporary=true
+
+func start_event(id):
+ if ride_event!="" or time<rest_until: return
+ ride_event=id
+ event_until=time+R.RIDE_EVENTS[id].seconds
+ # The road is generated 145 m ahead. Include existing waves with reaction time.
+ for i in items.size():
+  var marker=items[i]
+  if marker.has("other") and marker.d-meters>=30.:
+   add_event_items(marker.d+8.,marker.l,marker.other)
+
+func stop_event():
+ if ride_event=="": return
+ ride_event=""
+ event_until=0.
+ rest_until=time+R.EVENT_REST
+ for i in range(items.size()-1,-1,-1):
+  if items[i].has("temporary"): items.remove_at(i)
+
+func update_event():
+ if ride_event!="":
+  if time>=event_until: stop_event()
+  return
+ if meters<next_event or time<rest_until: return
+ next_event=meters+rng.randf_range(R.EVENT_INTERVAL.x,R.EVENT_INTERVAL.y)
+ if rng.randf()<R.EVENT_CHANCE:
+  var choices=R.RIDE_EVENTS.keys()
+  start_event(choices[rng.randi_range(0,choices.size()-1)])
+
 func generate():
  while next<meters+145:
   var difficulty=progression(next)
@@ -124,7 +166,10 @@ func generate():
    add(21,other,next)
   elif rng.randf()<.65+.35*difficulty:
    add(rng.randi_range(7,14),other,next)
-  for i in 5: add(15,safe,next-8+i*3)
+  add(15,safe,next-8)
+  items.back().other=other
+  for i in range(1,5): add(15,safe,next-8+i*3)
+  if ride_event!="": add_event_items(next,safe,other)
   if waves%3==0:
    var roll=rng.randi_range(1,100)
    var b=0
@@ -183,7 +228,9 @@ func tick(dt):
   training_car=meters+32
  if tutorial and step>=3 and step<=5 and not items.any(func(item):return item.k>=15):
   add(12+step,lane,meters+10)
- if not tutorial: generate()
+ if not tutorial:
+  update_event()
+  generate()
  for i in range(items.size()-1,-1,-1):
   var o=items[i]
   var z=depth(o)
@@ -220,6 +267,7 @@ func tick(dt):
   watts=0.
   speed=0.
   end="energy"
+ if end!="": stop_event()
 func depth(o):
  var delta=o.d-meters
  return delta+(o.rate-1)*clampf(delta,-12,32)
