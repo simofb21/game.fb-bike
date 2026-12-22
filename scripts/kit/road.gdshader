@@ -2,6 +2,7 @@ shader_type spatial;
 uniform sampler2D gravel : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float distance_offset;
 uniform vec3 road_axis=vec3(0.,0.,1.);
+uniform vec3 biome_tint=vec3(.143,.175,.196);
 varying vec2 road;
 void vertex(){
  // Local coordinates preserve lane widths on curves. Travel follows the recycled slabs.
@@ -18,7 +19,7 @@ void fragment(){
  float polished=1.-smoothstep(.07,.46,track+.085*(wear-.5));
  float albedo=.285+.28*(stone-.5)+.19*(grit-.5)+.12*(patches-.5)+.085*(wear-.5);
  albedo*=1.-.19*polished;
- vec3 base=vec3(.94,.975,1.)*albedo;
+ vec3 base=mix(vec3(.94,.975,1.),biome_tint,.32)*albedo;
  float paint=min(abs(x-4.53),max(abs(x-1.5),abs(mod(p.y+5.,5.)-2.5)-1.15));
  float aa=clamp(fwidth(paint),.002,.08)*.55;
  float stripe=1.-smoothstep(.058-aa,.058+aa,paint);

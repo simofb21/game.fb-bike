@@ -78,6 +78,10 @@ La lancetta indica la velocità massima raggiunta. Il contachilometri somma le d
 
 ![Cruscotto di fb-bike-game](promo/home.png)
 
+## Ambientazioni
+
+Il percorso cambia atmosfera a fasce di 2 km, passando tra pianura, collina, montagna, neve, foresta e notte. Nei primi 120 metri di ogni fascia si fondono gradualmente i colori di cielo, foschia, campi e asfalto.
+
 ## Eventi in corsa
 
 Dopo 500 metri può iniziare un evento, con probabilità del 75%. Le successive possibilità arrivano ogni 300–500 metri, con almeno 12 secondi di pausa tra eventi. Gli eventi non si sovrappongono e il conto alla rovescia si ferma durante la pausa di gioco.

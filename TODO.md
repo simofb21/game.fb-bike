@@ -15,7 +15,7 @@
 - [ ] Valutare in corse reali la frequenza e il guadagno medio dei due eventi prima di ritoccare R.RIDE_EVENTS.
 
 ## Funzionalità future
-- [ ] Ambientazioni per pianura, collina, montagna, neve, campagna, foresta e notte. Valutare transizioni per distanza con terreno, vegetazione, sfondo, luce, palette, decorazioni, ostacoli ed eventi dedicati.
+- [x] Fasce ambientali ogni 2 km con dissolvenza cromatica di cielo, foschia, terreno e asfalto. I modelli stradali e gli ostacoli esistenti vengono riutilizzati.
 - [ ] Altri eventi da valutare dopo la prima versione — traffico, lavori, temporale, nebbia, discesa veloce, tratti ricchi di monete ed eventi ambientali.
 
 ## Bug e problemi conosciuti
@@ -36,5 +36,6 @@
 ## Test effettuati e verifiche ancora necessarie
 - [x] Fase 1. 21.102 controlli Godot e pacchetto Web verificati. Coperti profilo v3, cumulo, singola corsa e ricarica.
 - [x] Fase 2. 21.131 controlli, pacchetto Web e verifica grafica a 1280×720. Provate riscossione dopo riavvio, profilo bloccato, avvisi contemporanei e pausa.
-- [ ] Verificare su telefono il pannello e l’avviso in gara. La griglia attuale ospita sei righe, prevedere scorrimento se aumenta il catalogo.
+- [ ] Verificare le transizioni ambientali su telefono e valutare differenze più marcate tra i biomi.
 - [x] Fase 3. 21.152 controlli Godot, inclusi intervallo, esclusione, durata, pausa, fine manuale, incidente e ripristino. In 600 s con seme fisso, 9.269 m senza incidenti né esaurimento. Pacchetti Web e demo verificati.
+- [x] Ambientazioni. 21.152 controlli, shader e pacchetto Web verificati. Cattura grafica non riuscita perché il runner locale non dispone di display Wayland.

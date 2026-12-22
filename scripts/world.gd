@@ -13,6 +13,10 @@ var leaves
 var distant_leaves
 var verge
 var team
+var biome_key=-1
+var terrain=[]
+var fields=[]
+var fields_root
 
 func setup():
  asphalt=ShaderMaterial.new()
@@ -24,7 +28,16 @@ func setup():
  var image=grain.get_seamless_image(512,512)
  image.generate_mipmaps()
  asphalt.set_shader_parameter("gravel",ImageTexture.create_from_image(image))
+ terrain=[
+  ["#175996","#b1d5e9","#77854d","#a8cee3","#998653","#b9a065","#738048","#8b8b4b","#988552","#899357","#263238"],
+  ["#476d9a","#c0d5e3","#82905c","#b5cad5","#8d8052","#aa9a63","#78794c","#938759","#9c8b58","#888b53","#424548"],
+  ["#245f84","#bfd7e2","#586d62","#a9c5cf","#65734e","#7a885b","#566e4e","#777e56","#8a8959","#657c50","#242b32"],
+  ["#b4c9d8","#e5edf0","#cbd7de","#d8e4e9","#d3dce2","#c3d1d9","#dce4e7","#b9c9d1","#e0e5e6","#c9d6dc","#77838c"],
+  ["#315f76","#c4d2c8","#415443","#9eaea3","#687b47","#71824d","#435e3c","#72844a","#657946","#859155","#28322d"],
+  ["#172b4d","#8196b5","#273448","#526884","#3a5139","#45583c","#304b35","#566444","#47583a","#364b32","#15191e"]
+ ]
  rng.seed=528
+ fields_root=group(self)
  leaves=canopy()
  distant_leaves=canopy(true)
  verge=grass()
@@ -43,8 +56,8 @@ func setup():
     var bush_x=rng.randf_range(6.7,9.1)*s
     if rng.randf()<.52:
      ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2).mesh=leaves
-   var field=["998653","b9a065","738048","8b8b4b","988552","899357"][rng.randi()%6]
-   box(seg,field,s*38,-.55,0,65,.4,22)
+   var field=box(fields_root,"998653",s*38,-.55,0,65,.4,22)
+   fields.append(field)
    if (i+s)%3==0:
     for row in 6:
      var x=s*(10.3+row*2.35)
@@ -122,6 +135,17 @@ func set_tilt(angle):
  rotation.x=angle
  asphalt.set_shader_parameter("road_axis",basis.z)
 func road(m):
+ var key=floori(m/2000.)
+ var blend=smoothstep(0.,120.,fposmod(m,2000.))
+ var current=posmod(key,terrain.size())
+ var following=posmod(key+1,terrain.size())
+ var biome=terrain[current]
+ var next_biome=terrain[following]
+ asphalt.set_shader_parameter("biome_tint",Color(biome[10]).lerp(Color(next_biome[10]),blend))
+ for i in 4:
+  var gradient=Color(biome[i]).lerp(Color(next_biome[i]),blend)
+  for field_index in range(i,fields.size(),4):
+   fields[field_index].material_override.albedo_color=gradient
  asphalt.set_shader_parameter("distance_offset",fposmod(m,280.))
  var first=floori(m/20)-1
  for i in 14:

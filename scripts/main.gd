@@ -32,6 +32,7 @@ var mission_banner
 var mission_text
 var event_banner
 var event_text
+var biome_palette
 var fallen=0.
 var clock=0.
 var pause_on_blur=true
@@ -68,6 +69,7 @@ func _ready():
  sky.sky_horizon_color=Color("b1d5e9")
  sky.ground_horizon_color=Color("fcebd1")
  sky.ground_bottom_color=Color("77854d")
+ biome_palette=sky
  env.sky.sky_material=sky
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  env.ambient_light_color=Color("fff6ec")
@@ -466,6 +468,7 @@ static func road_pitch(grade):
 
 func draw_ride(dt,grade):
  var r=race
+ update_biome(r.meters)
  var pitch=road_pitch(grade)
  # The mesh already contains the physical profile. Rotate around the contact patch.
  world.set_tilt(pitch-atan(Race.grade(r.meters)))
@@ -485,6 +488,18 @@ func draw_ride(dt,grade):
  cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
  studio.surface.set_shader_parameter("offset_y",.335-.26*follow+r.height*.014)
  sun.basis=world.basis*studio.road_light
+
+func update_biome(distance):
+ if world.terrain.is_empty(): return
+ var segment=floori(distance/2000.)
+ var blend=smoothstep(0.,120.,fposmod(distance,2000.))
+ var a=world.terrain[posmod(segment,world.terrain.size())]
+ var b=world.terrain[posmod(segment+1,world.terrain.size())]
+ biome_palette.sky_top_color=Color(a[0]).lerp(Color(b[0]),blend)
+ biome_palette.sky_horizon_color=Color(a[1]).lerp(Color(b[1]),blend)
+ biome_palette.ground_bottom_color=Color(a[2]).lerp(Color(b[2]),blend)
+ biome_palette.ground_horizon_color=Color(a[3]).lerp(Color(b[3]),blend)
+ cam.environment.fog_light_color=Color(a[3]).lerp(Color(b[3]),blend)
 
 const DETAIL_ANGLES=[PI/2,1.55,1.91,2.48,2.51]
 var catalog_scroll: ScrollContainer
