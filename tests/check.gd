@@ -192,6 +192,7 @@ func test_missions():
  var f=Profile.new()
  f.read_save()
  check(f.mission_complete("@first_km") and f.p.best_coins==37,"previous career progress")
+ check(not f.claim_mission("@collector") and not f.claim_mission("@invalid"),"reject unearned rewards")
  check(f.p.coins==91 and f.p.claimed.is_empty(),"no automatic mission credit")
  var ride=idle()
  ride.meters=700
@@ -209,6 +210,16 @@ func test_missions():
  for id in R.MISSIONS:
   check(saved.mission_complete(id),"persisted mission "+id)
  check(saved.p.best_coins==50 and saved.p.last_coins==0,"single ride record survives shorter rides")
+ var balance=saved.p.coins
+ var pickups=saved.p.collected
+ saved.locked=true
+ check(not saved.claim_mission("@first_km"),"locked profile")
+ saved.locked=false
+ check(saved.claim_mission("@first_km") and not saved.claim_mission("@first_km"),"claim exactly once")
+ var restored=Profile.new()
+ restored.read_save()
+ check(not restored.claim_mission("@first_km") and restored.p.coins==balance+50,"claim survives reload")
+ check(restored.p.collected==pickups,"reward is not a pickup")
  file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
  file.store_string(previous_save)
  file.close()
@@ -617,6 +628,39 @@ func scene_test():
  check(main.shopping and main.state=="glasses","switch to glasses shop")
  main.toggle_store()
  check(not main.shopping and main.state=="glasses" and main.tint_preview==0,"return to configured glasses")
+ main.profile=Profile.new(true)
+ main.p=main.profile.p
+ main.p.runs=4
+ main.start()
+ main.race.meters=1000.
+ main.race.coins=50
+ main.update_hud()
+ main.update_hud()
+ check(main.mission_queue.size()==2 and main.mission_banner.visible,"simultaneous notifications without duplicates")
+ main.pause()
+ main.resume()
+ main.race.time=3.
+ main.update_hud()
+ check(main.mission_queue.size()==1,"second banner after pause")
+ main.race.time=6.
+ main.update_hud()
+ check(not main.mission_banner.visible,"banner expiry")
+ main.finish()
+ check(main.available_rewards()==3,"finish counts fifth ride")
+ main.stats()
+ var access=main.ui.get_children().filter(func(n):return n is Button and n.text==main.mission_title())
+ check(access.size()==1,"profile missions entry")
+ access[0].pressed.emit()
+ var rewards=main.ui.get_children().filter(func(n):return n is Button and n.text==main.t("@claim"))
+ check(main.state=="missions" and rewards.size()==3,"claim buttons")
+ var wallet=main.p.coins
+ rewards[0].pressed.emit()
+ check(main.p.coins==wallet+50 and main.available_rewards()==2,"claim via profile")
+ main.start()
+ main.race.meters=1100.
+ main.race.coins=51
+ main.update_hud()
+ check(main.mission_queue.is_empty(),"no banner for old achievements")
  main.home()
  await create_timer(.65).timeout
  print(checks," checks, ",failures," failures")

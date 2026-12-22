@@ -1,4 +1,10 @@
 {
+  "@missions": ["Missioni", "Missions"],
+  "@claim": ["Riscuoti", "Claim"],
+  "@claimed": ["Riscossa", "Claimed"],
+  "@in_progress": ["In corso", "In progress"],
+  "@mission_done": ["Completata · %s", "Completed · %s"],
+  "@available": ["Premi da riscuotere", "Rewards ready"],
   "@first_km": ["Primo chilometro", "First kilometre"],
   "@coin_sprint": ["Sprint dorato", "Golden sprint"],
   "@five_km": ["Fondo", "Endurance"],

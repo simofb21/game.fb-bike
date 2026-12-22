@@ -142,6 +142,13 @@ func mission_progress(id,ride=null):
 func mission_complete(id,ride=null):
  return mission_progress(id,ride)==R.MISSIONS[id].target
 
+func claim_mission(id):
+ if locked or not R.MISSIONS.has(id) or id in p.claimed or not mission_complete(id): return false
+ var previous=p.duplicate(true)
+ p.claimed.append(id)
+ p.coins+=R.MISSIONS[id].reward
+ return commit_change(previous)
+
 func finish(r):
  var news=[]
  p.runs+=1

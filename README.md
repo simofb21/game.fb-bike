@@ -78,6 +78,10 @@ La lancetta indica la velocità massima raggiunta. Il contachilometri somma le d
 
 ![Cruscotto di fb-bike-game](promo/home.png)
 
+## Missioni
+
+Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le barre mostrano il record di una corsa o il totale in carriera. Al termine della corsa i progressi vengono salvati. Premi **Riscuoti** per accreditare ogni premio una sola volta. Le monete premio aumentano il saldo senza contare come raccolte su strada. Nella demo i progressi durano fino alla ricarica della pagina.
+
 ## Costruisci la tua bici
 
 Nel **Negozio** scegli una categoria e seleziona un articolo per vedere il prezzo, il dettaglio 3D e il confronto con la tua configurazione. Il pulsante “Acquista e monta” spende le FB Coins e applica il pezzo. Gli articoli con una distanza in km si sbloccano gratis.

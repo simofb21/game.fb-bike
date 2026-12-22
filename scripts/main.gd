@@ -25,6 +25,11 @@ var gesture=null
 var tuck=0.
 var chase=Vector3(0,2.46,4.55)
 var news=[]
+var pending_missions=[]
+var mission_queue=[]
+var mission_until=0.
+var mission_banner
+var mission_text
 var fallen=0.
 var clock=0.
 var pause_on_blur=true
@@ -269,6 +274,9 @@ func language():
 func start():
  clear("ride")
  race=Race.new()
+ pending_missions=R.MISSIONS.keys().filter(func(id):return not profile.mission_complete(id))
+ mission_queue.clear()
+ mission_until=0.
  race.tutorial=p.first
  race.equip(p.equip)
  preview(p.equip)
@@ -284,6 +292,10 @@ func build_hud():
  rect(896,22,270,87)
  hud=[label("",42,23,200,58,33),label("",210,31,171,44,21),rect(44,83,320,9,ACCENT),label("",912,25,244,42,26),label("",913,67,244,30,18,ACCENT),label("",411,24,470,55,24,INK)]
  hud[5].horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ mission_banner=rect(24,118,360,43)
+ mission_text=label("",39,118,340,43,18,ACCENT)
+ mission_banner.visible=false
+ mission_text.visible=false
  button("",1182,22,73,73,pause)
  icon("pause",1201,41,35,"ffffff")
  if race.tutorial:
@@ -297,7 +309,21 @@ func skip():
  profile.save()
  clear("ride")
  build_hud()
+func update_mission_banner():
+ for i in range(pending_missions.size()-1,-1,-1):
+  var id=pending_missions[i]
+  if profile.mission_complete(id,race):
+   mission_queue.append(id)
+   pending_missions.remove_at(i)
+ if race.time>=mission_until and not mission_queue.is_empty():
+  if mission_until>0.: mission_queue.pop_front()
+  mission_until=race.time+2.6 if not mission_queue.is_empty() else 0.
+ mission_banner.visible=not mission_queue.is_empty()
+ mission_text.visible=mission_banner.visible
+ if mission_text.visible: mission_text.text=t("@mission_done")%t(mission_queue.front())
+
 func update_hud():
+ update_mission_banner()
  var r=race
  hud[0].text="%d km/h"%round(r.speed)
  hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.meters))]
@@ -324,6 +350,9 @@ func resume():
  build_hud()
 func finish():
  news=profile.finish(race)
+ var completed=pending_missions.filter(func(id):return profile.mission_complete(id))
+ if not mission_queue.is_empty(): completed.append_array(mission_queue)
+ pending_missions.clear()
  clear("over")
  rect(0,0,485,720)
  label("@ride_over",47,53,400,75,50)
@@ -332,6 +361,11 @@ func finish():
  label("%d m     /     %d FB"%[race.meters,race.coins],48,218,430,60,35)
  label("Record    %d m\nMax        %.1f km/h"%[p.best,race.peak],50,293,420,85,25)
  label("\n".join(news),50,388,430,94,20,ACCENT)
+ if not completed.is_empty():
+  rect(510,26,470,68+38*completed.size())
+  for i in completed.size():
+   label(t("@mission_done")%t(completed[i]),530,36+i*38,440,36,21,ACCENT)
+ if available_rewards()>0: button(mission_title(),528,610,350,62,missions,true)
  button("@retry",48,499,381,74,start,true)
  button("Menu",48,590,381,65,home)
 func _notification(what):
@@ -724,6 +758,49 @@ func modify(i):
  p.look[i]=(p.look[i]+1)%profile.LOOK_LIMITS[i]
  profile.save()
  look(i<5)
+func available_rewards():
+ var count=0
+ for id in R.MISSIONS:
+  if profile.mission_complete(id) and id not in p.claimed: count+=1
+ return count
+
+func mission_title():
+ var count=available_rewards()
+ return t("@missions")+("  ·  %d"%count if count else "")
+
+func collect_reward(id):
+ profile.claim_mission(id)
+ missions()
+
+func missions():
+ clear("missions")
+ rect(0,0,1280,720,"080e16f5")
+ title(t("@missions").to_upper(),48,19,40)
+ label(t("@available")+"   %d"%available_rewards(),505,22,430,54,22,MUTED)
+ badge(1036,24)
+ var y=92
+ for id in R.MISSIONS:
+  var m=R.MISSIONS[id]
+  var progress=profile.mission_progress(id)
+  var done=progress==m.target
+  var paid=id in p.claimed
+  var ready=done and not paid
+  rect(48,y,1184,80,"182331")
+  label(id,70,y+5,415,34,22)
+  label(t(m.description)%m.target,70,y+39,440,32,18,MUTED)
+  label("%d / %d"%[progress,m.target],532,y+7,230,38,21)
+  rect(532,y+51,223,6,"34475c")
+  rect(532,y+51,223.*progress/m.target,6,ACCENT)
+  label("+%d FB"%m.reward,810,y+14,148,50,23,ACCENT if ready else MUTED)
+  if ready:
+   button("@claim",986,y+13,221,54,collect_reward.bind(id),true).disabled=profile.locked
+  else:
+   label("@claimed" if paid else "@in_progress",1010,y+14,200,50,21,ACCENT if paid else MUTED)
+  y+=87
+ back()
+ button("@statistics",238,628,245,57,stats)
+ if profile.error or profile.locked: label("@save_error",510,625,712,60,18,"ff8963")
+
 func stats():
  clear("stats")
  rect(0,0,544,720)
@@ -731,6 +808,7 @@ func stats():
  for i in 7:
   label(["@distance","Record","@rides","@time","Bonus","@top_speed","@balance"][i],49,153+i*60,260,50,23,MUTED)
   label(["%d m"%p.total,"%d m"%p.best,str(p.runs),"%d min"%(p.time/60),str(p.powers),"%.1f km/h"%p.peak,"%d FB"%p.coins][i],299,153+i*60,240,50,24)
+ button(mission_title(),232,628,263,57,missions,available_rewards()>0)
  back()
 func goals():
  clear("goals")
@@ -741,6 +819,7 @@ func goals():
   var km=R.MILE[i]
   var id=str(km)+" km"
   label(id+("    "+R.NAMES[4][R.PRICES[4].find(-km)] if i<3 else ""),48,177+i*46,460,40,24,ACCENT if id in p.awards else MUTED)
+ button(mission_title(),232,628,263,57,missions,available_rewards()>0)
  back()
 func settings():
  clear("settings")

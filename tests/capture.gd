@@ -178,6 +178,20 @@ func benchmark():
  quit()
 
 func review():
+ var previous=game.profile
+ game.profile=preload("res://scripts/profile.gd").new(true)
+ game.p=game.profile.p
+ game.p.total=2800
+ game.p.best=1400
+ game.p.runs=3
+ game.p.best_coins=55
+ game.p.collected=102
+ game.profile.claim_mission("@coin_sprint")
+ game.missions()
+ await process_frame
+ await capture("review-missions")
+ game.profile=previous
+ game.p=previous.p
  game.shop()
  for category in [0,1,2,3,4]:
   game.catalog(category)

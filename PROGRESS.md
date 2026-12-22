@@ -182,3 +182,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## Gameplay 2.0 — Fase 1
 - Sei missioni in configurazione centrale. Progresso dai dati di carriera e dal record di monete per corsa. Profilo v3 esteso con best_coins e claimed. Per i salvataggi precedenti il solo dato recuperabile per il record di monete è last_coins.
 - tools/test.sh con 21.102 controlli superati, tools/package-web.sh verificato. Consolidamento alla conclusione della corsa. Riscossione e interfaccia previste nella seconda fase.
+
+## Gameplay 2.0 — Fase 2
+- Sezione Missioni in Statistiche e Obiettivi. Sei premi una tantum per 350 FB complessivi, senza incrementare le raccolte su strada. Stato e saldo persistono nella stessa scrittura. Notifiche in coda durante la gara e completamenti finali nel riepilogo.
+- tools/test.sh con 21.131 controlli superati, tools/package-web.sh verificato. Controllo grafico tools/capture.sh --review a 1280×720. Nessuna prova su telefono fisico.
