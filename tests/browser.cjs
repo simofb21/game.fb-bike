@@ -50,7 +50,9 @@ const server=http.createServer((req,res)=>{
   await tap(122,653,'back-rider');
   await tap(122,653,'back');
   await tap(275,655,'catalog');
-  await tap(442,112,'kits');
+  await tap(448,112,'shop-glasses');
+  await tap(205,388,'shop-icons');
+  await tap(371,112,'kits');
   await tap(339,660,'owned');
   await tap(1038,661,'finish');
   await tap(263,461,'colour');

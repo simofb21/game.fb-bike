@@ -118,7 +118,7 @@ Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 casch
 
 ### Occhiali
 
-Apri **Ciclista → Occhiali**, scegli il modello e trascina sul volto per ruotare l’anteprima. Puoi usare la tinta originale o scegliere Oceano, Ambra, Rubino, Fumo o Giada. Cambiare tinta è gratuito. Solo la conferma applica la scelta e addebita il prezzo di un modello nuovo.
+Apri **Negozio → Occhiali** (sesta icona) oppure **Ciclista → Occhiali**, scegli il modello e trascina sul volto per ruotare l’anteprima. Puoi usare la tinta originale o scegliere Oceano, Ambra, Rubino, Fumo o Giada. Cambiare tinta è gratuito. Solo la conferma applica la scelta e addebita il prezzo di un modello nuovo.
 
 | Modello | Prezzo |
 | --- | ---: |
@@ -128,9 +128,9 @@ Apri **Ciclista → Occhiali**, scegli il modello e trascina sul volto per ruota
 | Icons | 350 FB |
 | K | 500 FB |
 
-![Anteprima degli occhiali Deka nel menu Ciclista](promo/glasses.png)
+![Anteprima degli occhiali Deka nel Negozio](promo/glasses.png)
 
-Il casco Crono ha la visiera integrata. Per cambiare occhiali monta un altro casco in **Officina → Caschi**. Ritroverai il modello e la tinta scelti in precedenza. Puoi usare qualsiasi bici, anche la Da Crono.
+Gli acquisti sono condivisi tra Negozio e Ciclista. Il casco Crono ha la visiera integrata. Nel Negozio i cinque modelli rimangono visibili e il pulsante **Caschi** apre direttamente i caschi posseduti. Per cambiare occhiali monta un altro casco in **Officina → Caschi**. Ritroverai il modello e la tinta scelti in precedenza. Puoi usare qualsiasi bici, anche la Da Crono.
 
 Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 1.000 km. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
 

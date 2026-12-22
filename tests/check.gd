@@ -431,6 +431,29 @@ func scene_test():
  main.p.equip[3]=0
  main.look()
  check(main.rider.glasses_model==before.glasses and main.p.look[7]==before.look[7],"restore glasses")
+ main.shop()
+ var tabs=main.ui.get_children().filter(func(n): return n is Button and n.tooltip_text==main.t("@glasses"))
+ check(tabs.size()==1,"shop has glasses tab")
+ tabs[0].pressed.emit()
+ main.sound.ready_audio=false
+ check(main.state=="glasses" and main.shopping,"open glasses from shop")
+ main.p.coins=350
+ main.show_glasses(3)
+ check(main.p.coins==350 and not main.profile.owns_glasses(3),"shop preview is free")
+ main.apply_glasses()
+ check(main.p.coins==0 and main.p.glasses==3,"buy Icons in shop")
+ main.look()
+ main.open_glasses()
+ check(not main.shopping and main.glasses_preview==3 and main.profile.owns_glasses(3),"shared rider inventory")
+ main.p.equip[3]=R.CRONO_HELMET
+ main.shop()
+ main.catalog(5)
+ for model in R.GLASSES:
+  check(main.ui.get_children().any(func(n): return n is Label and n.text==main.t(model)),"visor keeps shop listing")
+ check(main.ui.get_children().any(func(n): return n is Label and n.text==main.t("@change_helmet")),"shop helmet message")
+ main.open_owned_helmets()
+ check(not main.shopping and main.category==3,"open owned helmets")
  main.home()
+ await create_timer(.65).timeout
  print(checks," checks, ",failures," failures")
  quit(1 if failures else 0)

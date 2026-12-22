@@ -35,6 +35,10 @@ func launch():
   quit()
   return
  if "--glasses" in OS.get_cmdline_user_args():
+  game.shop()
+  await process_frame
+  await process_frame
+  await capture("review-shop-tabs")
   game.p.coins=600
   game.open_glasses()
   for i in game.R.GLASSES.size():
@@ -42,7 +46,16 @@ func launch():
    await process_frame
    await process_frame
    await capture("review-glasses%d"%i)
+  game.shop()
+  game.catalog(5)
+  await process_frame
+  await process_frame
+  await capture("review-shop-glasses")
   game.p.equip[3]=game.R.CRONO_HELMET
+  game.catalog(5)
+  await process_frame
+  await process_frame
+  await capture("review-shop-visor")
   game.look(true)
   await process_frame
   await process_frame

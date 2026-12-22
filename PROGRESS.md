@@ -125,3 +125,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Rotazione comune di strada, ciclista, traffico e scenario con risposta progressiva fino a 75° visivi al ±10%. La camera segue parte della rotazione per mantenere visibili corsie e ostacoli. Profilo fisico, potenza e velocità invariati.
 - tools/capture.sh --slopes per cinque campioni reali e due estremi simulati. Il circuito attuale va da −8,64% a +8,33%. Controllati il fondale e la posizione del ciclista, inclusi salto e volo nei test automatici.
 - Godot 4.7 Compatibility, tools/test.sh con 20.956 controlli superati, tools/package-web.sh e build demo verificate. Verifica visiva nativa, senza dispositivo mobile.
+
+### Occhiali nel Negozio
+- Sesta scheda con cinque modelli, anteprima, tinte e acquisto condiviso con Ciclista. Con casco Crono i modelli restano elencati, con avviso e collegamento ai caschi posseduti. Aggiornate le immagini del README.
+- tools/test.sh con 20.972 controlli superati, tools/package-web.sh e build demo verificate. Controllate le due varianti native e in Chromium il passaggio da Negozio a Occhiali, Icons e Divise con touch emulato. Non provato su telefono fisico.
