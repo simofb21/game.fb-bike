@@ -75,6 +75,20 @@ func setup(e,a,detail=true,designs={},indoor=false):
  tt=b==R.CRONO_BIKE
  var kit="213449" if e[4]==0 else R.COLORS[e[4]]
  var accent=[ACCENT,"2148bf","ef3634",WHITE][e[4]%4]
+ skin=["da9671","b87450","955639","673921","412419"][a[0]]
+ size_factor=.94+a[5]*.06
+ build=[.9,1.,1.16][a[6]]*(.93 if female else 1.)
+ body=group(cyclist)
+ dress(e,a,kit,accent,indoor)
+ if portrait:
+  # Only the jersey and head are visible in the portrait camera.
+  var kit_key="4-%d"%e[4]
+  if designs.has(kit_key): apply_finish(4,designs[kit_key])
+  body.position=Vector3(0,1.01,.19)
+  body.scale.y=size_factor
+  body.rotation.x=-.14
+  pose_head(0.)
+  return
  var frame=R.original(0,b)[0].left(6)
  var width=geo[6] if aero else [.028,.04,.05][b]
  var saddle=Vector3(0,geo[0],geo[1]) if aero else Vector3(0,.92,.19)
@@ -207,11 +221,6 @@ func setup(e,a,detail=true,designs={},indoor=false):
   pipe(self,"30353c",bar-Vector3.RIGHT*.024,bar+Vector3.RIGHT*.024,.046)
  else:
   preload("kit/cockpit.gd").build(self,head,detail)
- skin=["da9671","b87450","955639","673921","412419"][a[0]]
- size_factor=.94+a[5]*.06
- build=[.9,1.,1.16][a[6]]*(.93 if female else 1.)
- body=group(cyclist)
- dress(e,a,kit,accent,indoor)
  for s in [-1,1]:
   var hand=Vector3(s*.088,.971,-.729) if tt else Vector3(s*.207,.9,-.53)
   if tt: extensions(s,hand)
@@ -272,6 +281,13 @@ func setup(e,a,detail=true,designs={},indoor=false):
   var key="%d-%d"%[c,e[c]]
   if designs.has(key): apply_finish(c,designs[key])
  animate(0,0,0,0,false,false)
+func pose_head(tuck):
+ # Cancel torso stretch before rotating the skull so height cannot shear the face.
+ var head_angle=-body.rotation.x*(1. if portrait else .77)
+ # Extend the neck in the tuck so the head stays above the shoulders.
+ if not portrait: body.get_node("Head").position.z=-.052+tuck*(.046 if tt else .026)
+ body.get_node("Head").basis=Basis.from_scale(Vector3(1.,1./size_factor,1.))*Basis(Vector3.RIGHT,head_angle)
+
 func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
  var cadence=clampf(7.43+speed*.052,7.65,10.36)
  phase+=dt*cadence*smoothstep(0.,75.,watts)*(.83 if tired else 1.)
@@ -281,12 +297,7 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
  body.position=Vector3(.013*sin(phase),1.01+.006*cos(2*phase),.11 if tt else .19)
  body.scale.y=size_factor
  body.rotation.x=-(1.0 if tt else .797)-tuck*(.39 if tt else .50)-(.07 if tired else 0.)
- if portrait: body.rotation.x=-.14
- # Cancel torso stretch before rotating the skull so height cannot shear the face.
- var head_angle=-body.rotation.x*(1. if portrait else .77)
- # Extend the neck in the tuck so the head stays above the shoulders.
- if not portrait: body.get_node("Head").position.z=-.052+tuck*(.046 if tt else .026)
- body.get_node("Head").basis=Basis.from_scale(Vector3(1.,1./size_factor,1.))*Basis(Vector3.RIGHT,head_angle)
+ pose_head(tuck)
  for i in 2:
   var leg=legs[i]
   var s=leg[0]

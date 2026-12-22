@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
  const shot=async n=>{await wait(1050);await page.screenshot({timeout:90000,path:'/tmp/'+n+'.png'});console.log(n)}
  await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
  await wait(5500);
- if(demo){
+ if(demo && !process.argv.includes('--faces')){
   await shot('demo-home');
   await page.touchscreen.tap(89,490);
   await shot('demo-workshop');
@@ -37,9 +37,21 @@ const server=http.createServer((req,res)=>{
  }
  await shot('home')
  if(process.argv.includes('--faces')){
-  for(const [x,y,name] of [[437,655,'portrait'],[386,105,'female'],[240,336,'hair'],[350,39,'full'],[122,653,'menu']]){
+  const {PNG}=require('../.localdev/node_modules/playwright-core/lib/utilsBundle.js');
+  const green=(img,x,y)=>{
+   const i=(img.width*y+x)*4;
+   return img.data[i+1]>175 && img.data[i]<135 && img.data[i+2]<165;
+  };
+  for(const [x,y,name] of [[437,655,'portrait'],[386,105,'female'],[240,336,'hair'],[240,336,'waves'],[350,39,'full'],[122,653,'menu']]){
    await page.touchscreen.tap(Math.round(x*.75),Math.round(y*.75));
-   await shot('face-'+name);
+   const id=(demo?'demo-face-':'face-')+name;
+   await shot(id);
+   const img=PNG.sync.read(fs.readFileSync('/tmp/'+id+'.png'));
+   const selected=name==='portrait'?green(img,120,68):green(img,240,68);
+   if(name==='menu' ? !green(img,710,480)||selected : !selected)
+    throw Error('Rider navigation stalled at '+name);
+   if(name==='hair' && img.data[(110*img.width+640)*4]>125)
+    throw Error('Hair choice did not update the portrait');
   }
   if(errors.length)throw Error(errors.join('\n').slice(0,800));
   return;

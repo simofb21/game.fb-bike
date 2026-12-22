@@ -164,3 +164,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## 2026-12-22 — Proporzioni dei caschi
 - Ridotti larghezza, altezza e sbalzo posteriore dei cinque modelli. Larghezza adattata al viso, profilo Crono accorciato, visiera ridimensionata, cinturini dietro le orecchie e regolazione sulla nuca per i caschi stradali. Testa leggermente sollevata in posizione raccolta, collisioni invariate.
 - tools/test.sh con 21.066 controlli superati, inclusi rapporto casco/testa, tre larghezze e ingombro della visiera. tools/package-web.sh ha verificato 10 file. Controllo grafico desktop con tools/capture.sh --models a 1280×720, inclusa la visuale posteriore in gara. Non sono state esaminate visivamente tutte le combinazioni di volto e accessori.
+
+## 2026-12-22 — Ciclista nella demo Web
+- Il primo piano costruisce solo busto e testa. Sul Web limita la risoluzione 3D del ritratto, disabilita ombre e MSAA nel primo piano e riduce i ridisegni nel configuratore. L’interfaccia mantiene la propria risoluzione. La qualità scelta viene ripristinata all’uscita.
+- Firefox, profilo temporaneo e demo originale con ritardi visibili fra clic ravvicinati. Nessun blocco permanente riprodotto. Demo rigenerata tramite build.sh --dev-demo --run con apertura separata in Firefox. Verificati cambio personaggio, lunghezza capelli, vista intera e menu su finestra ampia. Non verificato il profilo Firefox personale.
+- tools/test.sh con 21.067 controlli superati. tools/package-web.sh e pacchetto demo verificati. tests/browser.cjs --faces superato in Chromium con input touch sia normale sia --dev-demo, inclusi controlli sui pixel di selezione e capelli.

@@ -477,6 +477,7 @@ func scene_test():
  main.stats()
  main.goals()
  main.look()
+ check(main.rider.wheels.is_empty() and main.rider.legs.is_empty(),"portrait skips bike and limbs")
  var default_face=main.rider.body.get_node("Head/Face").mesh
  check(main.portrait and not main.rider.body.has_node("Head/Helmet"),"clear face preview")
  var original_look=main.p.look.duplicate()

@@ -79,6 +79,7 @@ func _ready():
  add_child(studio)
  studio.setup(self)
  quality()
+ if OS.has_feature("web"): get_viewport().size_changed.connect(update_portrait_quality)
  home()
 func adapt_ride(dt):
  if reduced_ride or p.settings[1]!=1: return
@@ -92,6 +93,15 @@ func quality():
  get_viewport().scaling_3d_scale=[.56,.8,1.][q]
  sun.shadow_enabled=q>0
  get_viewport().msaa_3d=Viewport.MSAA_2X if q==2 else Viewport.MSAA_DISABLED
+func update_portrait_quality():
+ if state!="look" or not portrait: return
+ # Keep the 2D controls at native resolution on large Firefox canvases.
+ var viewport=get_viewport()
+ var height=maxf(1.,get_window().size.y)
+ viewport.scaling_3d_scale=minf([.56,.8,1.][p.settings[1]],clampf(720./height,.25,1.))
+ sun.shadow_enabled=false
+ viewport.msaa_3d=Viewport.MSAA_DISABLED
+
 func preview(e):
  if rider: rider.queue_free()
  rider=Rider.new()
@@ -113,7 +123,11 @@ func clear(s):
   if reduced_ride:
    reduced_ride=false
    quality()
+ if OS.has_feature("web"):
+  if state=="look" and (s!="look" or not portrait): quality()
+  OS.low_processor_usage_mode=s=="look"
  state=s
+ if OS.has_feature("web") and s=="look": update_portrait_quality()
  studio.show_scene(self,s not in ["ride","over","pause","fall"])
  gesture=null
  for n in ui.get_children():
