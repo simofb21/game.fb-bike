@@ -196,3 +196,4 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Aggiunto `tools/vercel-build.sh` per installare Godot 4.7 e il template Web senza thread nel job Linux, più `GODOT_BIN` configurabile in `tools/build-web.sh`. Documentati comando e output `builds/web` in `docs/DEVELOPMENT.md`.
 - `tools/test.sh`: 21.152 controlli superati. `tools/package-web.sh`: archivio Web verificato, 10 file e 13,6 MB compressi.
 - Limite: il packaging locale è passato, ma il download delle release e l’esecuzione nel runtime Vercel non sono stati verificati qui.
+- Diagnosi dal log Vercel: gli script usano `.localdev/data` come `XDG_DATA_HOME`, ma il primo installer metteva i template nel percorso standard. Corretto l’installer per installare entrambi i template Web nel percorso effettivamente consultato da Godot.
