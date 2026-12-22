@@ -12,13 +12,13 @@ La lancetta indica la velocità massima raggiunta. Il contachilometri somma le d
 
 ## Una corsa senza traguardo
 
-Parti a **40 km/h** con **100 kJ**. Il tachimetro in gara mostra al massimo 40 km/h. La velocità effettiva può superare questo valore e viene registrata nei record. La disposizione degli ostacoli cambia a ogni partita, il traffico si intensifica e la velocità cresce con la distanza. In salita consumi più energia. In discesa risparmi energie, ma hai meno tempo per reagire.
+Parti a **40 km/h**. Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 42 km/h a 330 W. In discesa puoi superare i 50 km/h anche senza pedalare. La barra indica la riserva disponibile.
 
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.
 - **Salta** per evitare buche, coni, detriti e tronchi.
 - **Abbassati** per passare sotto le barriere sospese e i rimorchi con il passaggio segnalato. I camion normali vanno evitati. Se ti chini in discesa, acceleri lo 0,01% più rapidamente.
-- **Controlla i kJ** mentre raccogli le monete dorate. Una collisione o l'esaurimento dell'energia chiudono la corsa.
+- **Controlla la riserva** mentre raccogli le monete dorate. Una collisione o l'esaurimento dell'energia chiudono la corsa.
 
 Il risultato è la distanza percorsa. Nella schermata finale trovi il tuo record, la velocità massima e le monete guadagnate.
 
@@ -28,10 +28,10 @@ I bonus si attivano appena li raccogli. La borraccia ricarica l'energia senza in
 
 | Bonus | Cosa cambia |
 | --- | --- |
-| Borraccia | Recuperi 36 kJ, fino al massimo di 100. |
-| Boccettino | Per 7 secondi acceleri verso una velocità superiore di 14 km/h. Rimani vulnerabile al traffico. |
+| Borraccia | Recuperi 36 punti di riserva su 100. |
+| Boccettino | Per 7 secondi aumenti la potenza disponibile di 125 W. Rimani vulnerabile al traffico. |
 | Ammiraglia | Segui la scia dell'auto di squadra per 9 secondi. Consumi meno e il percorso viene liberato. |
-| Discesa | Su tratti in pendenza puoi ottenere 5 secondi di accelerazione con consumo ridotto. |
+| Discesa | Per 5 secondi diminuiscono la resistenza aerodinamica in discesa e il consumo della riserva. |
 | Ali | Voli per 8 secondi sopra gli ostacoli e puoi cambiare corsia per raccogliere monete in aria. |
 
 ## Costruisci la tua bici

@@ -59,3 +59,10 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Ricostruiti tubi, forcella, manubrio, corona e pignoni dentati, raggi, sella e pedali. Volto scolpito, visiera riflettente su fondali locali, calotte ventilate, tessuti e suole. Nuove forme per borraccia, gel e monete.
 - In Chromium software la prima scena aggiornata ha completato la prova senza errori ma a soli 0,67 callback RAF/s. Ridotte le geometrie della vegetazione distante. Il benchmark nativo medio ha poi registrato 585 frame in 10,018 s a 1280×720. Misure in ambienti diversi.
 - Risolto un errore di compilazione dello shader della vernice individuato durante il controllo grafico. Verificate le anteprime delle cinque categorie, del viso, della finitura personalizzata e degli oggetti stradali. tools/test.sh con 20.518 controlli superati, tools/package-web.sh completato. Grafica ancora stilizzata in parte, soprattutto mani e veicoli commerciali.
+
+## 2026-12-22 — Potenza e velocità
+
+- Profilo sintetico con pendenze aggregate su campioni di 100 m. Nessuna coordinata, traccia o informazione personale nel repository. Il GPX non conteneva tempi o misurazioni di potenza.
+- Unico valore di velocità per HUD, avanzamento e record. Watt ai pedali simulati, ruota libera e cadenza coerenti, barra della riserva separata. Invariati i record storici. Risultati a regime con bici base in aria ferma.
+- In piano 41,6 km/h e 330 W. Al +6,54% 22,0 km/h e 394 W. Al −6,37% 60,3 km/h e 56 W. Al −8,64% 68,5 km/h e 0 W. Circuito sintetico senza bonus con riserva piena a 38,3 km/h medi e 56,5 km/h di punta. Stime di gioco, senza vento, frenate per curve o scia reale.
+- Confronto di massima con le medie delle tappe 10 e 14 del Tour 2024 e la discesa del Monginevro nella tappa 4. tools/test.sh completato con 20.539 controlli, tools/package-web.sh completato.

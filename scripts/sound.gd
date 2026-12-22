@@ -74,7 +74,7 @@ func update(dt,r,playing):
    else: effect("bonus",.4,.85+event*.16)
   r.events.clear()
  var fast=r.speed/60.
- var free=r.grade(r.meters)<-.04
+ var free=r.watts<20.
  for id in ["road","wind","motor","chain","free"]:
   var v=voices[id]
   if not playing:

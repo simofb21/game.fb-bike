@@ -6,6 +6,7 @@ var meters=0.
 var time=0.
 var speed=R.SPEED
 var peak=R.SPEED
+var watts=330.
 var energy=100.
 var drink=0.
 var coins=0
@@ -30,10 +31,47 @@ var step=0
 var rng=RandomNumberGenerator.new()
 static func center(d):
  return 5*sin(d*.016)+2*sin(d*.032)
+# Synthetic loop from the 1st, 5th, 10th, 25th, 75th, 90th, 95th and
+# 99th grade percentiles at 100 m spacing. No route or coordinates stored.
+const GRADES=[0.,0.,.0269,.0551,.0269,0.,-.0257,-.0506,-.0637,-.0257,0.,.0654,.0833,.0269,.0182,-.0864,-.0506,0.]
+const SPACING=100.
 static func elevation(d):
- return 2.7*sin(d*.019)-1.35*sin(.038*d)
+ var sector=fposmod(d/SPACING,GRADES.size())
+ var index=floori(sector)
+ var t=sector-index
+ var h=0.
+ for i in index:
+  h+=.5*(GRADES[i]+GRADES[i+1])
+ # Integral of smoothstep, so the road and the physics share one grade.
+ var change=GRADES[(index+1)%GRADES.size()]-GRADES[index]
+ return SPACING*(h+GRADES[index]*t+change*t*t*t*(1.-.5*t))
 static func grade(d):
- return .0513*(cos(.019*d)-cos(.038*d))
+ var sector=fposmod(d/SPACING,GRADES.size())
+ var i=floori(sector)
+ return lerpf(GRADES[i],GRADES[(i+1)%GRADES.size()],smoothstep(0.,1.,sector-i))
+
+func pedal(dt,slope):
+ var v=speed/3.6
+ var mass=70.+stats[0]
+ var effort=330.+64.*smoothstep(0.,.059,slope)
+ effort+=stats[5]*2.*smoothstep(.0,.04,slope)
+ if power==1: effort+=R.GEL_WATTS
+ if energy<15.: effort*=.76+.24*energy/15.
+ # Ease off as the descent carries the bike past pedalling speed.
+ watts=effort*(1.-smoothstep(47.,65.,speed)*smoothstep(.0,.035,-slope))
+ var drag_area=.305-.0032*stats[1]
+ if power==2: drag_area*=.66
+ if slope<0.:
+  drag_area*=1.-.009*stats[6]
+  if power==3: drag_area*=.74
+ if power==4: drag_area*=.81
+ var drive=watts*.975/maxf(2.,v)
+ var rolling=.0042-.00007*stats[2]
+ var resistance=mass*9.81*(slope+rolling)/sqrt(1.+slope*slope)+.6*drag_area*v*v
+ var acceleration=(drive-resistance)/(mass+2.-.16*stats[3])
+ if low>0 and slope<0 and acceleration>0: acceleration*=1.+R.TUCK_DESCENT
+ var limit=lerpf(R.FLAT_LIMIT,R.MAX_SPEED,smoothstep(0.,.08,-slope))
+ speed=clampf(speed+acceleration*3.6*dt,0.,limit)
 func action(a):
  if a==1 or a==-1: lane=clampi(lane+a,-1,1)
  if a==2 and jump<=0 and low<=0 and power!=4: jump=.86
@@ -89,17 +127,12 @@ func tick(dt):
  if end!="": return
  time+=dt
  var slope=grade(meters)
- var target=minf(R.MAX_SPEED,R.SPEED+meters*.023+time*.025)
- target+=stats[1]*.006*target-slope*(95.-stats[5]*5 if slope>0 else 115.+stats[6]*6)+R.BOOST[power]
- var acceleration=6+stats[3]*.6
- target*=.88 if energy<15 else 1.
- if low>0 and slope<0 and speed<target: acceleration*=1.+R.TUCK_DESCENT
- speed=move_toward(speed,target,dt*acceleration)
+ pedal(dt,slope)
  drink=maxf(0,drink-dt)
  bump=maxf(0,bump-dt)
  peak=maxf(peak,speed)
  meters+=speed*dt/3.6
- energy=maxf(0,energy-dt*(.53+speed*.019+minf(time/650,.32))*maxf(.38,1+slope*6)*(.85+stats[0]*.013-stats[2]*.019)*R.COST[power])
+ energy=maxf(0,energy-dt*(.21+watts/315.)*(.85+stats[0]*.013-stats[2]*.019)*R.COST[power])
  x=move_toward(x,lane*3.,dt*(10.+stats[4]*.42))
  jump=maxf(0,jump-dt)
  low=maxf(0,low-dt)

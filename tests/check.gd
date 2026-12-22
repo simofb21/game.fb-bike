@@ -34,7 +34,7 @@ func _initialize():
    r.tick(.01)
    var safe=(action==2 and k in [7,8,11,12]) or (action==3 and k in [13,14])
    check((r.end=="")==safe,[k,action])
- for d in [0.,52.,165.]:
+ for d in [0.,300.,800.]:
   var standard=idle()
   var tucked=idle()
   standard.meters=d
@@ -43,7 +43,7 @@ func _initialize():
   standard.tick(.05)
   tucked.tick(.05)
   var ratio=(tucked.speed-R.SPEED)/(standard.speed-R.SPEED)
-  check(absf(ratio-(1.0001 if d==165 else 1.))<1e-8,"downhill tuck")
+  check(absf(ratio-(1.0001 if d==800 else 1.))<1e-8,"downhill tuck")
   print("grade ",Race.grade(d)," acceleration ratio ",ratio)
  for action in [0,2]:
   r=idle()
@@ -137,8 +137,35 @@ func _initialize():
   a.tick(.01)
   b.tick(.01)
  check(b.meters>a.meters and a.energy!=b.energy,"gear")
+ test_physics()
  endurance()
  call_deferred("scene_test")
+func test_physics():
+ for d in [-5.,0.,125.,355.,800.,1100.,1555.,1799.,1800.,1845.]:
+  var derivative=(Race.elevation(d+.01)-Race.elevation(d-.01))/.02
+  check(absf(derivative-Race.grade(d))<.00001,"matching terrain and slope")
+ for slope in [0.,.0654,-.0637,-.0864]:
+  var rider=idle()
+  for i in 5400: rider.pedal(1./60,slope)
+  print("steady grade ",slope," speed %.1f km/h, %.0f W"%[rider.speed,rider.watts])
+  if slope==0.: check(rider.speed>40. and rider.speed<45.,"flat pace")
+  elif slope>0.: check(rider.speed>18. and rider.speed<28.,"climb")
+  else: check(rider.speed>53. and rider.speed<=R.MAX_SPEED,"fast only downhill")
+ for boost in 5:
+  var rider=idle()
+  rider.stats=R.stats([9,4,5,4,14])
+  rider.power=boost
+  for i in 3000: rider.pedal(1./60,0.)
+  check(rider.speed<=R.FLAT_LIMIT,"flat speed with bonus")
+ var loop=idle()
+ var max_flat=0.
+ while loop.meters<Race.SPACING*Race.GRADES.size():
+  loop.energy=100.
+  var slope=Race.grade(loop.meters)
+  loop.tick(1./60)
+  if slope>=0: max_flat=maxf(max_flat,loop.speed)
+ print("loop mean %.1f peak %.1f max flat/uphill %.1f"%[3.6*loop.meters/loop.time,loop.peak,max_flat])
+ check(max_flat<=R.FLAT_LIMIT and loop.peak>50.,"downhill peaks")
 func test_designs():
  var f=Profile.new()
  f.p.coins=500
@@ -258,7 +285,8 @@ func scene_test():
  check(main.rider.finishes[0][0].get_shader_parameter("motif")==4,"drawing on road")
  main.race.speed=64
  main.update_hud()
- check(main.hud[0].text=="40 km/h" and main.race.speed==64,"HUD speed cap")
+ check(main.hud[0].text=="64 km/h" and main.race.speed==64,"HUD follows simulation")
+ check(main.hud[1].text.begins_with("330 W"),"power readout")
  main.race.speed=28.8
  main.update_hud()
  check(main.hud[0].text=="29 km/h","HUD shows slowdown")

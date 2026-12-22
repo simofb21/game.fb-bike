@@ -199,8 +199,9 @@ func setup(e,a,detail=true,designs={},indoor=false):
   var key="%d-%d"%[c,e[c]]
   if designs.has(key): apply_finish(c,designs[key])
  animate(0,0,0,0,false,false)
-func animate(dt,speed,tuck,lean,tired,fly):
- phase+=dt*(4.6+speed*.074)*(.73 if tired else 1.)
+func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
+ var cadence=clampf(7.43+speed*.052,7.65,10.36)
+ phase+=dt*cadence*smoothstep(0.,75.,watts)*(.83 if tired else 1.)
  spider.rotation.x=-phase
  for w in wheels: w.rotation.x-=dt*speed/1.224
  rotation.z=lerpf(rotation.z,lean,minf(1,dt*11))

@@ -229,7 +229,7 @@ func start():
 func build_hud():
  rect(24,22,360,87)
  rect(896,22,270,87)
- hud=[label("",42,23,200,58,33),label("",229,31,155,44,21),rect(44,83,320,9,LIME),label("",912,25,244,42,26),label("",913,67,244,30,18,LIME),label("",411,24,470,55,24,INK)]
+ hud=[label("",42,23,200,58,33),label("",210,31,171,44,21),rect(44,83,320,9,LIME),label("",912,25,244,42,26),label("",913,67,244,30,18,LIME),label("",411,24,470,55,24,INK)]
  hud[5].horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  button("",1182,22,73,73,pause)
  icon("pause",1201,41,35,"ffffff")
@@ -246,19 +246,19 @@ func skip():
  build_hud()
 func update_hud():
  var r=race
- hud[0].text="%d km/h"%round(minf(r.speed,R.SPEED))
- hud[1].text="%d kJ   %+.0f%%"%[ceil(r.energy),100*Race.grade(r.meters)]
+ hud[0].text="%d km/h"%round(r.speed)
+ hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.meters))]
  hud[2].size.x=3.2*r.energy
  hud[2].color=Color("ff513a" if r.energy<22 else LIME)
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
  hud[4].text="Record   %d m"%maxf(r.meters,p.best)
  hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("@low_energy") if r.energy<22 else (t("@speed_bump")+"   −28%" if r.bump>0 else ""))
- if r.drink>0 and not r.power: hud[5].text=t(POWERS[0])+"   kJ ↑"
+ if r.drink>0 and not r.power: hud[5].text=t(POWERS[0])+"   +36%"
  if hud.size()>6:
   if not r.tutorial: skip()
   else:
    var touch=DisplayServer.is_touchscreen_available()
-   hud[6].text=t((["@swipe_right","@swipe_up","@swipe_down"] if touch else ["@d_change_lane","@w_jump","@s_tuck"])[r.step] if r.step<3 else ["@collect_the_gold_coin_for_the_shop","@blue_bottle_36_kj_at_zero_your_ride_ends","@red_gel_14_km_h_bonuses_activate_automatically"][r.step-3])
+   hud[6].text=t((["@swipe_right","@swipe_up","@swipe_down"] if touch else ["@d_change_lane","@w_jump","@s_tuck"])[r.step] if r.step<3 else ["@collect_the_gold_coin_for_the_shop","@bottle_guide","@gel_guide"][r.step-3])
 func pause():
  if state!="ride": return
  clear("pause")
@@ -348,7 +348,7 @@ func _process(dt):
  rider.position=Vector3(r.x,r.height,0)
  rider.rotation.x=Race.grade(r.meters)
  tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
- rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4)
+ rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
  cam.position=cam.position.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
  cam.fov=lerpf(cam.fov,63+r.speed*.105+(3 if r.power else 0),dt*2)
  cam.look_at(Vector3(cam.position.x*.72,1.01+r.height*.64+Race.grade(r.meters)*9,-5))

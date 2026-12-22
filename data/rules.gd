@@ -1,11 +1,12 @@
 extends RefCounted
 const DURATION=[0.,7.,9.,5.,8.]
 const WEIGHTS=[52,20,12,10,6]
-const BOOST=[0,14,21,17,10]
+const GEL_WATTS=125.
 const COST=[1.,1.,.24,.56,.8]
 const WATER=36
 const SPEED=40.
-const MAX_SPEED=61.
+const MAX_SPEED=82.
+const FLAT_LIMIT=50.
 const MILE=[1,5,10,25,50,100,250,500,1000]
 const CATEGORY=["@bikes","@wheels","@shoes","@helmets","@kits"]
 const NAMES=[

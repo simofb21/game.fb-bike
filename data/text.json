@@ -93,13 +93,13 @@
     "Raccogli la moneta dorata per il negozio.",
     "Collect the gold coin for the shop."
   ],
-  "@blue_bottle_36_kj_at_zero_your_ride_ends": [
-    "Borraccia blu   +36 kJ. A zero la corsa termina.",
-    "Blue bottle   +36 kJ. At zero your ride ends."
+  "@bottle_guide": [
+    "Borraccia blu   +36%. A zero la corsa termina.",
+    "Blue bottle   +36%. At zero your ride ends."
   ],
-  "@red_gel_14_km_h_bonuses_activate_automatically": [
-    "Gel rosso   +14 km/h. I bonus si attivano da soli.",
-    "Red gel   +14 km/h. Bonuses activate automatically."
+  "@gel_guide": [
+    "Gel rosso   +125 W. I bonus si attivano da soli.",
+    "Red gel   +125 W. Bonuses activate automatically."
   ],
   "@paused": [
     "Pausa",
