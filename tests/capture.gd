@@ -133,9 +133,9 @@ func launch():
  await process_frame
  await capture("poster")
  game.rect(0,0,489,720,"0a101de8")
- game.rect(63,246,93,9,"baff26")
+ game.rect(63,246,93,9,game.ACCENT)
  game.label("FB-BIKE",58,267,450,98,87)
- game.label("G  A  M  E",64,359,420,71,48,"baff26")
+ game.label("G  A  M  E",64,359,420,71,48,game.ACCENT)
  await capture("cover")
  game.p.first=false
  game.start()

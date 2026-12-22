@@ -343,8 +343,16 @@ func scene_test():
  main.p.coins=100
  main.open_paint()
  main.color_preset("ef341a")
- main.nudge(3,-1)
+ main.opacity.value=254
  check(main.draft[0]=="ef341afe" and main.p.coins==100,"slider preview")
+ await process_frame
+ check(main.picker.position.y+main.picker.size.y<=main.opacity.position.y,"picker fits above opacity")
+ check(main.picker.color_mode==ColorPicker.MODE_HSV and not main.picker.sliders_visible,"HSV picker")
+ main.picker.color_changed.emit(Color.from_hsv(1./3.,1.,1.,254./255.))
+ check(main.draft[0]=="00ff00fe" and main.swatch.color.g==1.,"HSV preview")
+ main.edit_layer(1)
+ main.picker.color_changed.emit(Color.BLUE)
+ check(main.draft[1]=="0000ffff" and main.draft[0]=="00ff00fe","independent ink")
  main.display()
  check(main.p.designs.is_empty() and main.p.coins==100,"cancel paint")
  main.open_paint()

@@ -474,8 +474,8 @@
     "Graphics"
   ],
   "@opacity": [
-    "A = copertura del colore originale (0–255)",
-    "A = coverage over the original colour (0–255)"
+    "Copertura",
+    "Opacity"
   ],
   "@pick_motif": [
     "Scegli una grafica per vedere l’inchiostro.",

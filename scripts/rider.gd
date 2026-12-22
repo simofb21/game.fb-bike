@@ -74,7 +74,7 @@ func setup(e,a,detail=true,designs={},indoor=false):
  cut=R.KITS[e[4]][0]
  tt=b==9
  var kit="213449" if e[4]==0 else R.COLORS[e[4]]
- var accent=[LIME,"2148bf","ef3634",WHITE][e[4]%4]
+ var accent=[ACCENT,"2148bf","ef3634",WHITE][e[4]%4]
  var frame=R.original(0,b)[0].left(6)
  var width=geo[6] if aero else [.028,.04,.05][b]
  var saddle=Vector3(0,geo[0],geo[1]) if aero else Vector3(0,.92,.19)

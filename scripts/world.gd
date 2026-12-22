@@ -97,7 +97,7 @@ func setup():
      box(seg,"656665",s*5.31,.24,j*4-8,.09,.63,.1)
   if i%4==0: warning_sign(seg)
   batch(seg)
- team=vehicle(2,LIME)
+ team=vehicle(2,ACCENT)
  for s in [-1,1]:
   box(team,DARK,s*.46,1.59,0,.06,.12,2.5)
   for j in [-1,1]: wheel(team,j*.54,1,false).position=Vector3(s*.46,1.98,j*.54)
@@ -195,7 +195,7 @@ func vehicle(k,c):
   box(g,c,0,2.39,0,w,1.78,length)
   for s in [-1,1]:
    box(g,DARK,s*1.02,.86,0,.18,1.58,length)
-   box(g,LIME,0,1.56,2.99,2.2,.12,.08)
+   box(g,ACCENT,0,1.56,2.99,2.2,.12,.08)
    box(g,WHITE,s*.17,1.92,3.03,.47,.105,.05).rotation.z=s*.67
  else:
   if k==2:
@@ -472,7 +472,7 @@ func model(k):
     for s in [-1,1]:
      box(g,"fffaad",s*.034,s*.056-.124,.184,.085,.185,.029).rotation.z=-.49
   18:
-   var car=vehicle(2,LIME)
+   var car=vehicle(2,ACCENT)
    car.reparent(g,false)
    car.scale=Vector3.ONE*.29
    car.position.y=-.23
@@ -480,13 +480,13 @@ func model(k):
    for s in [-1,1]:
     if k==19:
      for j in 3:
-      box(g,LIME,s*.174,.29-j*.262,0,.43,.115,.126).rotation.z=s*.58
+      box(g,ACCENT,s*.174,.29-j*.262,0,.43,.115,.126).rotation.z=s*.58
     else:
      for j in 5:
       ball(g,WHITE if j%2==0 else "afeaff",s*(.33-j*.032),.21-j*.111,0,.148,.82-j*.087,.124).rotation.z=-s*(.84+j*.099)
  # A luminous ring keeps pickups legible against traffic.
  if k in [16,17,18,19,20]:
-  var halo=hoop(g,["36eaff","ff5939",LIME,"ceff36","a6eeff"][k-16],Vector3(0,0,-.12),.665,.041)
+  var halo=hoop(g,["36eaff","ff5939",ACCENT,"ceff36","a6eeff"][k-16],Vector3(0,0,-.12),.665,.041)
   halo.rotation.y=PI/2
   halo.material_override=halo.material_override.duplicate()
   halo.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -93,7 +93,7 @@ Qui trovi solo gli articoli che possiedi. Puoi montarli liberamente, ruotare il 
 <details>
 <summary>Colori, grafiche e prezzi delle personalizzazioni</summary>
 
-Con **Personalizza** scegli il colore di telaio, cerchi, scarpe, casco e divisa. Regola rosso, verde, blu e copertura da 0 a 255. Il valore A indica quanta vernice si sovrappone al colore di fabbrica. Puoi anche scegliere un inchiostro diverso per le grafiche. Prova fasce, scacchi o zigzag, oppure disegna un motivo su una griglia 8×8. Tocca una casella per accenderla o cancellarla. Trascina per dipingere più caselle.
+Con **Personalizza** scegli il colore di telaio, cerchi, scarpe, casco e divisa. Scegli la tonalità sulla barra del selettore HSV e trascina nel riquadro per regolare saturazione e luminosità. La copertura da 0 a 255 indica quanta vernice si sovrappone al colore di fabbrica. Puoi anche scegliere un inchiostro diverso per le grafiche. Prova fasce, scacchi o zigzag, oppure disegna un motivo su una griglia 8×8. Tocca una casella per accenderla o cancellarla. Trascina per dipingere più caselle.
 
 | Intervento sul singolo articolo | Prezzo |
 | --- | ---: |

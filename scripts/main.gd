@@ -30,7 +30,7 @@ var clock=0.
 var pause_on_blur=true
 var slow_frames=0
 var reduced_ride=false
-const LIME="c0ff32"
+const ACCENT=R.ACCENT
 const INK="101824"
 const MUTED="b0c1cd"
 const POWERS=["@water_bottle","@power_gel","@team_car","@downhill_boost","@wings"]
@@ -144,10 +144,10 @@ func button(s,x,y,w,h,fn,primary=false):
  n.add_theme_font_size_override("font_size",21)
  for mode in ["normal","hover","pressed"]:
   var style=StyleBoxFlat.new()
-  style.bg_color=Color((LIME if primary else "182231f5") if mode=="normal" else ("dbff88" if primary else "39516a"))
+  style.bg_color=Color((ACCENT if primary else "182231f5") if mode=="normal" else ("84eaa6" if primary else "39516a"))
   style.set_corner_radius_all(9)
   style.set_border_width_all(1)
-  style.border_color=Color(LIME if primary or mode!="normal" else "394658")
+  style.border_color=Color(ACCENT if primary or mode!="normal" else "394658")
   n.add_theme_stylebox_override(mode,style)
   n.add_theme_color_override("font_"+("" if mode=="normal" else mode+"_")+"color",Color(INK if primary else "ffffff"))
  place(n,x,y,w,h)
@@ -157,7 +157,7 @@ func button(s,x,y,w,h,fn,primary=false):
  return n
 func back():
  button("‹   Menu",48,628,167,57,home)
-func icon(id,x,y,side=28,c=LIME):
+func icon(id,x,y,side=28,c=ACCENT):
  var mark=preload("icon.gd").new()
  mark.id=id
  mark.ink=Color(c)
@@ -212,10 +212,10 @@ func home():
  rect(0,0,1280,86,"090e13e8")
  rect(0,85,1280,1,"ffffff25")
  for i in 3:
-  var stripe=rect(52+13*i,24,8,36,LIME if i<2 else "ffffff")
+  var stripe=rect(52+13*i,24,8,36,ACCENT if i<2 else "ffffff")
   stripe.rotation=.34
  dash("FB-BIKE",98,8,205,66,44,display_face)
- if profile.demo: dash("DEV DEMO",265,19,162,48,19,number_face,LIME)
+ if profile.demo: dash("DEV DEMO",265,19,162,48,19,number_face,ACCENT)
  icon("coin",831,27,32,"ffce57")
  dash("%d FB"%p.coins,875,14,174,56,25,number_face,"ffdf89")
  var lang=button("IT   /   EN",1050,17,116,53,language)
@@ -224,13 +224,13 @@ func home():
  icon("tune",1195,28,30,"ffffff")
  dash(t("@top_speed").to_upper(),90,217,248,34,18,number_face,"cad6dc",center)
  dash("%02d"%roundi(p.peak),95,235,238,115,98,display_face,"ffffff",center)
- dash("km/h",154,342,120,32,22,number_face,LIME,center)
+ dash("km/h",154,342,120,32,22,number_face,ACCENT,center)
  dash("%06d m"%int(p.total),76,394,276,42,25,number_face,"e4edf0",center)
  var readouts=[["@collected",str(p.collected),"coin"],["Record","%d m"%p.best,"cup"],["@rides",str(p.runs),"chart"],["@last_coins","%d FB"%p.last_coins,"bike"]]
  for i in readouts.size():
   var row=readouts[i]
   var y=122+i*86
-  icon(row[2],414,y+6,25,LIME)
+  icon(row[2],414,y+6,25,ACCENT)
   dash(row[0],451,y,216,34,21,text_face,"c9d3dc")
   dash(row[1],451,y+28,216,45,33,number_face)
   if i<3: rect(414,y+78,190,1,"ffffff2b")
@@ -269,7 +269,7 @@ func start():
 func build_hud():
  rect(24,22,360,87)
  rect(896,22,270,87)
- hud=[label("",42,23,200,58,33),label("",210,31,171,44,21),rect(44,83,320,9,LIME),label("",912,25,244,42,26),label("",913,67,244,30,18,LIME),label("",411,24,470,55,24,INK)]
+ hud=[label("",42,23,200,58,33),label("",210,31,171,44,21),rect(44,83,320,9,ACCENT),label("",912,25,244,42,26),label("",913,67,244,30,18,ACCENT),label("",411,24,470,55,24,INK)]
  hud[5].horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  button("",1182,22,73,73,pause)
  icon("pause",1201,41,35,"ffffff")
@@ -289,7 +289,7 @@ func update_hud():
  hud[0].text="%d km/h"%round(r.speed)
  hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.meters))]
  hud[2].size.x=3.2*r.energy
- hud[2].color=Color("ff513a" if r.energy<22 else ("ffbc48" if r.energy<60 else LIME))
+ hud[2].color=Color("ff513a" if r.energy<22 else ("ffbc48" if r.energy<60 else ACCENT))
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
  hud[4].text="Record   %d m"%maxf(r.meters,p.best)
  hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("@low_energy") if r.energy<22 else (t("@speed_bump")+"   −28%" if r.bump>0 else ""))
@@ -315,10 +315,10 @@ func finish():
  rect(0,0,485,720)
  label("@ride_over",47,53,400,75,50)
  var causes=["@ride_ended","@out_of_energy","@collision"]
- label(causes[0 if race.end=="" else (1 if race.end=="energy" else 2)],50,134,400,48,25,LIME)
+ label(causes[0 if race.end=="" else (1 if race.end=="energy" else 2)],50,134,400,48,25,ACCENT)
  label("%d m     /     %d FB"%[race.meters,race.coins],48,218,430,60,35)
  label("Record    %d m\nMax        %.1f km/h"%[p.best,race.peak],50,293,420,85,25)
- label("\n".join(news),50,388,430,94,20,LIME)
+ label("\n".join(news),50,388,430,94,20,ACCENT)
  button("@retry",48,499,381,74,start,true)
  button("Menu",48,590,381,65,home)
 func _notification(what):
@@ -541,7 +541,7 @@ func display():
  preview(e)
  panel(510)
  catalog_header(category)
- label(t(R.CATEGORY[category]).to_upper(),32,154,300,42,18,LIME)
+ label(t(R.CATEGORY[category]).to_upper(),32,154,300,42,18,ACCENT)
  label("%02d / %02d"%[available.find(index)+1,available.size()],364,154,113,42,17,MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
  catalog_scroll=place(ScrollContainer.new(),28,206,454,396)
  catalog_scroll.mouse_filter=Control.MOUSE_FILTER_STOP
@@ -550,7 +550,7 @@ func display():
  bar.custom_minimum_size.x=23
  for mode in ["grabber","grabber_highlight","grabber_pressed","scroll"]:
   var style=StyleBoxFlat.new()
-  style.bg_color=Color("263448" if mode=="scroll" else LIME)
+  style.bg_color=Color("263448" if mode=="scroll" else ACCENT)
   style.set_corner_radius_all(8)
   bar.add_theme_stylebox_override(mode,style)
  var rows=Control.new()
@@ -579,15 +579,15 @@ func display():
   var y=512+27*int(i/2)
   label(["@weight_kg","Aero","@efficiency","@acceleration","@agility","@climb","@descent"][i],x,y,180,25,17)
   var better=b[i]<a[i] if i==0 else b[i]>a[i]
-  var col=MUTED if is_equal_approx(float(a[i]),float(b[i])) else (LIME if better else "ff916b")
+  var col=MUTED if is_equal_approx(float(a[i]),float(b[i])) else (ACCENT if better else "ff916b")
   label("%.1f   ›   %.1f"%[a[i],b[i]],x+182,y,155,25,17,col)
  var price=R.PRICES[category][index]
  if profile.error: label("@save_error",535,637,690,49,21,"ff8963")
  elif profile.owned(category,index):
   if p.equip[category]!=index: button("@equip",535,631,347,60,purchase,true)
-  else: label("@equipped",539,631,340,60,22,LIME)
+  else: label("@equipped",539,631,340,60,22,ACCENT)
   button("@customize",900,631,348,60,open_paint,true)
- elif price<0: label(t("@unlock_at")+"   %d km"%-price,535,630,686,60,21,LIME)
+ elif price<0: label(t("@unlock_at")+"   %d km"%-price,535,630,686,60,21,ACCENT)
  elif price>p.coins:
   label(t("@shortfall")+"   %d FB"%(price-p.coins),535,631,380,60,21,"ffce57")
   label(t("@price")+"   %d FB"%price,941,631,311,60,21)
@@ -661,7 +661,7 @@ func show_glasses(model):
  panel(514)
  if glasses_catalog:
   catalog_header(R.CATEGORY.size())
-  label(t("@glasses").to_upper(),32,148,300,36,18,LIME)
+  label(t("@glasses").to_upper(),32,148,300,36,18,ACCENT)
  else:
   dash("@glasses",42,20,255,65,41,display_face)
   badge(311,29)
@@ -695,7 +695,7 @@ func show_glasses(model):
   button(t("@buy_equip")+"    /    %d FB"%cost,42,553,430,56,apply_glasses,true)
  elif p.glasses!=model or p.look[7]!=tint_preview:
   button("@apply",42,553,430,56,apply_glasses,true)
- else: label("@equipped",42,553,430,56,22,LIME)
+ else: label("@equipped",42,553,430,56,22,ACCENT)
 func open_owned_helmets():
  shopping=false
  catalog(3)
@@ -726,7 +726,7 @@ func goals():
  for i in 9:
   var km=R.MILE[i]
   var id=str(km)+" km"
-  label(id+("    "+R.NAMES[4][R.PRICES[4].find(-km)] if i<3 else ""),48,177+i*46,460,40,24,LIME if id in p.awards else MUTED)
+  label(id+("    "+R.NAMES[4][R.PRICES[4].find(-km)] if i<3 else ""),48,177+i*46,460,40,24,ACCENT if id in p.awards else MUTED)
  back()
 func settings():
  clear("settings")
@@ -764,7 +764,7 @@ func preview_controls():
  rect(510,0,770,78,"080e16e8")
  title(("FB-BIKE " if category==0 else "")+item_name(index),538,15,27,445)
  if category==4:
-  label(R.CUT_NAMES[R.KITS[index][0]],906,16,108,42,15,LIME)
+  label(R.CUT_NAMES[R.KITS[index][0]],906,16,108,42,15,ACCENT)
  button("@full_view" if closeup else "@zoom",1095,14,161,49,toggle_detail)
  for i in 2:
   var x=531+i*665
@@ -772,7 +772,9 @@ func preview_controls():
   icon("left" if i==0 else "right",x+15,246,30)
 var draft=[]
 var paint_tab=0
-var channels=[]
+var picker: ColorPicker
+var opacity: HSlider
+var coverage: Label
 var price_line
 var pay_button
 var swatch
@@ -810,7 +812,6 @@ func edit_finish():
  panel(510)
  title(t("@workshop").to_upper(),30,18,35)
  badge(318,18)
- channels=[]
  tiles=[]
  last_tile=-1
  for i in 3:
@@ -818,28 +819,34 @@ func edit_finish():
   tab.add_theme_font_size_override("font_size",18)
  if paint_tab!=2:
   var value=Color(draft[paint_tab])
-  for i in 4:
-   var y=166+60*i
-   label(["R","G","B","A"][i],33,y,38,44,21,["ff8a80","baff19","80c5ff","ffffff"][i])
-   var slider=HSlider.new()
-   slider.max_value=255
-   slider.step=1
-   slider.value=roundi(value[i]*255)
-   slider.focus_mode=Control.FOCUS_NONE
-   place(slider,112,y,241,46)
-   slider.mouse_filter=Control.MOUSE_FILTER_STOP
-   channels.append([slider,label(str(int(slider.value)),421,y,64,44,21)])
-   slider.value_changed.connect(adjust.bind(i))
-   button("−",64,y,41,44,nudge.bind(i,-1))
-   button("+",361,y,41,44,nudge.bind(i,1))
-  label("@opacity",31,397,430,31,16,MUTED)
+  picker=ColorPicker.new()
+  picker.add_theme_constant_override("sv_height",200)
+  picker.color_mode=ColorPicker.MODE_HSV
+  picker.picker_shape=ColorPicker.SHAPE_HSV_RECTANGLE
+  picker.sampler_visible=false
+  picker.color_modes_visible=false
+  picker.sliders_visible=false
+  picker.hex_visible=false
+  picker.presets_visible=false
+  picker.color=value
+  place(picker,29,153,454,222)
+  picker.mouse_filter=Control.MOUSE_FILTER_STOP
+  picker.color_changed.connect(update_paint)
+  label("@opacity",30,382,114,44,18,MUTED)
+  opacity=HSlider.new()
+  opacity.max_value=255
+  opacity.value=value.a8
+  place(opacity,149,382,262,44)
+  opacity.mouse_filter=Control.MOUSE_FILTER_STOP
+  coverage=label(str(value.a8),427,382,59,44,20)
+  opacity.value_changed.connect(change_opacity)
   for j in 8:
-   var rgb=["e93932","ff791e","ffcf20","bbff27","1bd9bd","326cff","f4f5f8","121622"][j]
+   var rgb=["e93932","ff791e","ffcf20",ACCENT,"1bd9bd","326cff","f4f5f8","121622"][j]
    button("",29+j*58,440,48,46,color_preset.bind(rgb))
    rect(34+j*58,445,38,36,rgb)
   swatch=rect(30,504,85,49)
   hex_value=label("",131,505,338,46,22)
-  if paint_tab==1 and draft[2]==0: label("@pick_motif",32,555,462,44,17,LIME)
+  if paint_tab==1 and draft[2]==0: label("@pick_motif",32,555,462,44,17,ACCENT)
  else:
   var grid=Control.new()
   place(grid,73,157,360,360)
@@ -877,13 +884,14 @@ func paint_grid(event):
  last_tile=tile
  draft[3][tile]=draw_bit
  refresh_finish()
-func nudge(i,step):
- channels[i][0].value+=step
-func adjust(value,i):
- var current=Color(draft[paint_tab])
- current[i]=value/255.
- draft[paint_tab]=current.to_html(true)
- channels[i][1].text=str(int(value))
+func change_opacity(value):
+ var colour=picker.color
+ colour.a8=int(value)
+ picker.color=colour
+ coverage.text=str(int(value))
+ update_paint(colour)
+func update_paint(colour):
+ draft[paint_tab]=colour.to_html(true)
  refresh_finish()
 func refresh_finish():
  rider.apply_finish(category,draft)
