@@ -88,3 +88,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ### Manubrio 3D
 - Piega stradale continua, leve, coprileve e nastro procedurale. La Crono conserva le prolunghe. Vista Manubrio in 3D con rotazione indipendente e ritorno alla vista intera.
 - Corretto il taglio della leva nella cattura iniziale. Verificate immagini native con e senza ciclista e inquadratura della piega stradale su 16 angoli. Godot 4.7 Compatibility, tools/test.sh con 20.716 controlli superati, tools/package-web.sh con ZIP verificato. Socket dell'editor bloccato nella sandbox durante l'export. Nessuna prova della nuova vista su browser o telefono.
+
+### Compatibilità richiesta
+- Destinazione principale Web su Windows, macOS, Linux e Android. Build Web e avvio locale da Linux e Windows. Documentata la procedura PowerShell da collaudare. Il solo preset disponibile è Web.
+- La validazione su Linux non copre gli altri sistemi. Restano da verificare avvio, input, salvataggi e prestazioni nei browser sui dispositivi di destinazione.
+- Su Linux tools/test.sh ha superato 20.716 controlli e tools/package-web.sh ha generato e verificato lo ZIP.

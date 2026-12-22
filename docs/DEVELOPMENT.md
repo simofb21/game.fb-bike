@@ -10,6 +10,25 @@ Per un clone pulito su Ubuntu x86_64 scarica [Godot 4.7 stabile](https://github.
 - `./tools/capture.sh` rigenera i PNG promozionali e misura la corsa su desktop.
 - Per i test Web installa Playwright in .localdev con `npm install --prefix .localdev playwright` e `.localdev/node_modules/.bin/playwright install chromium`. Poi esegui `node tests/browser.cjs`. Il server temporaneo usa una sottocartella. Le schermate in /tmp richiedono ispezione visiva.
 
+## Build Web e avvio locale su Windows e Linux
+
+Su Linux esegui `./tools/package-web.sh` e poi `./tools/serve-web.sh` con i prerequisiti indicati sopra.
+
+Su Windows usa Godot 4.7 e Python 3. Copia `web_nothreads_release.zip` nella cartella `.localdev` come su Linux. Dalla radice del progetto esegui in PowerShell, adattando il percorso dell’eseguibile console di Godot. Procedi solo se il comando precedente è riuscito.
+
+```powershell
+$godot = ".\.localdev\Godot_v4.7-stable_win64_console.exe"
+New-Item -ItemType Directory -Force builds/web
+New-Item -ItemType File -Force builds/.gdignore
+& $godot --headless --import
+& $godot --headless --export-release Web builds/web/index.html
+& $godot --headless -s tools/credits.gd
+py -3 tools/package.py
+py -3 -m http.server 8080 --bind 127.0.0.1 --directory builds
+```
+
+Apri http://127.0.0.1:8080/web/ sul computer che esegue il server. Per Android occorre un server raggiungibile dal telefono. Il server locale indicato sopra accetta solo connessioni dallo stesso computer. La procedura PowerShell resta da verificare su Windows.
+
 ## Provenienza
 
 Il README iniziale descriveva il gioco originale per fb-bike.it e la riscrittura assistita dall'AI. La nuova pagina principale presenta le meccaniche e le modalità di gioco. Il progetto usa la versione ufficiale Godot 4.7. Dopo il clone esegui il primo import con `./tools/run.sh --headless --import` prima dei test. Non sono inclusi gli eseguibili.

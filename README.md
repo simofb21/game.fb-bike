@@ -83,8 +83,10 @@ La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle im
 
 ## Come giocare
 
-- **Ubuntu** — Con Godot 4.7 apri `project.godot` e premi F5. Se hai configurato gli strumenti locali, usa `./tools/run.sh`.
-- **Browser** — Richiede WebGL 2. Dopo l'esportazione avvia `./tools/serve-web.sh` e apri [il gioco in locale](http://127.0.0.1:8080/web/). Su smartphone usa l'orientamento orizzontale.
+Il gioco è pensato per il browser su Windows, macOS, Linux e Android. Una sola build Web serve tutte e quattro le piattaforme. Servono WebAssembly e WebGL 2. Su smartphone usa l’orientamento orizzontale. La verifica sui dispositivi reali è ancora in corso.
+
+- **Browser locale** — Dopo la [build da Linux o Windows](docs/DEVELOPMENT.md), avvia il server locale e apri [il gioco](http://127.0.0.1:8080/web/) sullo stesso computer.
+- **Avvio diretto dai sorgenti** — Apri `project.godot` con Godot 4.7 e premi F5.
 
 I progressi restano sul dispositivo, nel profilo locale dell'app o del browser. Cancellare i dati del sito può eliminare il salvataggio. Il gioco è per un solo giocatore, senza account, pubblicità o acquisti con denaro reale.
 
