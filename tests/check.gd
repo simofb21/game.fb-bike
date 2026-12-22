@@ -248,6 +248,7 @@ func scene_test():
  await process_frame
  await process_frame
  check(main.catalog_scroll.get_v_scroll_bar().visible,"bike scrollbar")
+ check(not main.rider.cyclist.visible,"isolated bike in shop")
  main.catalog_scroll.scroll_vertical=250
  check(main.catalog_scroll.scroll_vertical>0,"scroll catalog")
  main.p.coins=1500
@@ -263,6 +264,16 @@ func scene_test():
    check(main.index==(j+2)%R.NAMES[c].size() if c!=0 else main.index==(j+3)%10,"browse "+str(c))
    await process_frame
  main.workshop()
+ main.inspect_model()
+ check(main.rider.cyclist.visible and not main.closeup,"front three-quarter workshop")
+ var selected=main.index
+ for j in 16:
+  main.turn(PI/8.)
+  main.store_camera()
+  for point in [main.rider.body.get_node("Head").global_position,Vector3(0,0,.54),Vector3(0,0,-.54)]:
+   check(main.cam.is_position_in_frustum(point),"expanded rider fits viewport")
+ main.display()
+ check(main.index==selected and main.state=="workshop","return from 3D")
  main.p.coins=100
  main.open_paint()
  main.color_preset("ef341a")
@@ -306,6 +317,9 @@ func scene_test():
  for i in 20: main._process(.08)
  check(main.state=="over","over")
  main.start()
+ main.p.settings[1]=1
+ for i in 6: main.adapt_ride(.11)
+ check(main.world.quality==0 and main.p.settings[1]==1,"slow ride keeps quality preference")
  check(main.race.coins==0 and main.race.meters==0,"restart")
  main.p.settings[0]=0
  check(main.t("@water_bottle")=="Borraccia","italiano")
@@ -317,6 +331,7 @@ func scene_test():
  main.p.last_coins=36
  main.p.coins=260
  main.home()
+ check(main.world.quality==1,"restore studio quality")
  var dash=main.ui.get_child(0)
  check(is_equal_approx(dash.progress,.505) and dash.peak==76.3,"speed and goal readouts")
  for value in ["260 FB","840","36 FB","007525 m"]:

@@ -66,3 +66,11 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Unico valore di velocità per HUD, avanzamento e record. Watt ai pedali simulati, ruota libera e cadenza coerenti, barra della riserva separata. Invariati i record storici. Risultati a regime con bici base in aria ferma.
 - In piano 41,6 km/h e 330 W. Al +6,54% 22,0 km/h e 394 W. Al −6,37% 60,3 km/h e 56 W. Al −8,64% 68,5 km/h e 0 W. Circuito sintetico senza bonus con riserva piena a 38,3 km/h medi e 56,5 km/h di punta. Stime di gioco, senza vento, frenate per curve o scia reale.
 - Confronto di massima con le medie delle tappe 10 e 14 del Tour 2024 e la discesa del Monginevro nella tappa 4. tools/test.sh completato con 20.539 controlli, tools/package-web.sh completato.
+
+## 2026-12-22 — Tre inquadrature di riferimento
+
+- Vista laterale della bici da sola in Negozio, Aero bianca con piantone scuro, foderi ribassati e cerchi profilati. Vista anteriore a tre quarti in Officina, presa sulle leve, casco ventilato color menta, visiera e scarpe. Il pulsante 3D permette di ruotare il modello ingrandito. In gara la camera segue la tangente dietro il ciclista, spostata a sinistra.
+- Controllate le immagini locali delle tre corsie, del salto, del traffico, dei bonus e della configurazione. Il campione in officina usa elementi equipaggiati soltanto nel test. Nessuna fotografia di riferimento aggiunta al progetto. Il rendering resta una ricostruzione 3D, con fondali di officina e orizzonte bidimensionali.
+- Godot 4.7 Compatibility. tools/test.sh con 20.594 controlli superati, inclusi 16 angoli di rotazione. tools/package-web.sh completato. Benchmark nativo a qualità media, 570 frame in 10,005 s a 1280×720.
+- Due tentativi Chromium interrotti durante la cattura. La diagnostica ha rilevato rallentamenti in lettura delle immagini. Ultimi test di gara e officina in Chromium completati senza errori rilevati dallo script. Controllato il ritorno dal 3D alla decima bici. Timeout delle catture portato a 90 s.
+- In Web a qualità media, sei frame consecutivi sopra 95 ms riducono temporaneamente risoluzione 3D, ombre e vegetazione in gara. Al rientro nel menu si ripristina la qualità selezionata. Chromium software a 960×540 da 0,85 a 1,58 callback RAF/s, ancora insufficiente. Mancano misure su telefono e browser con accelerazione hardware.

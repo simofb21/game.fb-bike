@@ -27,6 +27,8 @@ var news=[]
 var fallen=0.
 var clock=0.
 var pause_on_blur=true
+var slow_frames=0
+var reduced_ride=false
 const LIME="c0ff32"
 const INK="101824"
 const MUTED="b0c1cd"
@@ -77,8 +79,14 @@ func _ready():
  studio.setup(self)
  quality()
  home()
+func adapt_ride(dt):
+ if reduced_ride or p.settings[1]!=1: return
+ slow_frames=slow_frames+1 if dt>.095 else 0
+ if slow_frames>=6:
+  reduced_ride=true
+  quality()
 func quality():
- var q=p.settings[1]
+ var q=0 if reduced_ride else p.settings[1]
  world.quality=q
  get_viewport().scaling_3d_scale=[.56,.8,1.][q]
  sun.shadow_enabled=q>0
@@ -88,7 +96,15 @@ func preview(e):
  rider=Rider.new()
  add_child(rider)
  rider.setup(e,p.look,true,p.designs,state!="ride")
+ if state in ["workshop","paint"]:
+  rider.phase=-1.24 if not closeup else (-.17 if category==0 else .54)
+  rider.animate(0,0,0,0,false,false)
 func clear(s):
+ if s not in ["ride","over","pause","fall"]:
+  slow_frames=0
+  if reduced_ride:
+   reduced_ride=false
+   quality()
  state=s
  studio.show_scene(self,s not in ["ride","over","pause","fall"])
  gesture=null
@@ -223,8 +239,8 @@ func start():
  preview(p.equip)
  tuck=0
  fallen=0
- cam.position=Vector3(0,2.46,4.55)
- cam.fov=67
+ cam.position=Vector3(-1.26,1.73,2.18)
+ cam.fov=62
  build_hud()
 func build_hud():
  rect(24,22,360,87)
@@ -286,7 +302,8 @@ func _notification(what):
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
   if e.keycode==KEY_ESCAPE:
-   if state=="paint": display()
+   if state=="inspect": display()
+   elif state=="paint": display()
    elif state=="pause": resume()
    elif state=="ride": pause()
    elif state!="home": home()
@@ -305,7 +322,7 @@ func _input(e):
   if state=="ride" and d.length()>45:
    race.action(signi(int(d.x)) if absf(d.x)>absf(d.y) else (2 if d.y<0 else 3))
    gesture=null
-  elif state in ["workshop","look","paint"] and gesture.x>530:
+  elif state=="inspect" or (state in ["workshop","look","paint"] and gesture.x>530):
    angle+=d.x*.009
    gesture=e.position
 func _process(dt):
@@ -319,7 +336,7 @@ func _process(dt):
   rider.position.y=.2*fallen
   if fallen>.75: finish()
   return
- if state in ["workshop","paint"]:
+ if state in ["workshop","paint","inspect"]:
   store_camera()
   return
  if state=="look" and portrait:
@@ -338,6 +355,7 @@ func _process(dt):
   cam.h_offset=-.96 if state=="home" else -.74
   cam.v_offset=-.07 if state=="home" else 0
   return
+ if OS.has_feature("web"): adapt_ride(dt)
  studio.surface.set_shader_parameter("offset_y",.335-Race.grade(race.meters)*.84+race.height*.014)
  cam.h_offset=0
  var r=race
@@ -349,15 +367,21 @@ func _process(dt):
  rider.rotation.x=Race.grade(r.meters)
  tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
  rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
- cam.position=cam.position.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
- cam.fov=lerpf(cam.fov,63+r.speed*.105+(3 if r.power else 0),dt*2)
- cam.look_at(Vector3(cam.position.x*.72,1.01+r.height*.64+Race.grade(r.meters)*9,-5))
+ # Track the tangent of the road so the rider stays to the right of
+ # the sight line even on bends. Follow lateral movement without frame lag.
+ var bend=Race.center(r.meters+5.)-Race.center(r.meters)
+ var side=-.99-bend*.42
+ var cam_height=lerpf(cam.position.y,1.73+r.height*.86,1.-exp(-dt*9.))
+ cam.position=Vector3(r.x*.94+side,cam_height,2.18)
+ cam.fov=lerpf(cam.fov,59+r.speed*.075+(3 if r.power else 0),1.-exp(-dt*2.))
+ cam.look_at(Vector3(r.x*.68+bend,.44+r.height*.74+Race.grade(r.meters)*7.18,-5))
  cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
  update_hud()
  if r.end!="":
   clear("fall")
   sound.effect("impact",.68)
   if r.end=="energy": finish()
+const DETAIL_ANGLES=[PI/2,1.55,1.91,2.48,2.51]
 var catalog_scroll: ScrollContainer
 var portrait=false
 var available=[]
@@ -382,8 +406,9 @@ func catalog(c):
    if not profile.owned(c,i) and R.PRICES[c][i]>0:
     index=i
     break
- angle=[1.49,1.55,1.47,2.17,.72][c]
- closeup=true
+ angle=DETAIL_ANGLES[c]
+ closeup=shopping or c!=0
+ if not closeup: angle=2.56
  display()
 func select_item(i):
  if i in available:
@@ -393,7 +418,10 @@ func cycle(d):
  select_item(available[wrapi(available.find(index)+d,0,available.size())])
 func purchase():
  if profile.choose(category,index):
-  if shopping: shopping=false
+  if shopping:
+   shopping=false
+   closeup=false
+   angle=2.56
   available=available.filter(func(i):return profile.owned(category,i))
  display()
 func item_name(i):
@@ -405,19 +433,33 @@ func price_tag(i):
  return "%d FB"%price if price>0 else "%d km"%-price
 func toggle_detail():
  closeup=not closeup
+ angle=DETAIL_ANGLES[category] if closeup else 2.56
  if state=="paint": edit_finish()
  else: display()
 func store_camera():
- var span=3.12
- var target=Vector3(0,.82,0)
+ rider.cyclist.visible=not (category==0 and closeup)
+ var span=3.43
+ var target=Vector3(0,.79,0)
  if closeup:
-  span=[2.09,1.49,.89,.86,1.46][category]
-  target=[Vector3(0,.51,0),Vector3(0,.35,.54),rider.legs[1][1].position,rider.body.get_node("Head").global_position,rider.body.global_position+Vector3(0,.21,-.19)][category]
- cam.fov=rad_to_deg(2*atan(span/6.86))
- cam.position=target+Vector3(3.43*sin(angle),.21,3.43*cos(angle))
+  span=[2.14,1.49,.89,.86,1.65][category]
+  target=[Vector3(0,.49,0),Vector3(0,.35,.54),rider.legs[1][1].position,rider.body.get_node("Head").global_position,rider.body.global_position+Vector3(0,.21,-.19)][category]
+ var expanded=state=="inspect"
+ if expanded: span*=.595 if not closeup else .59
+ var distance=5.8 if not closeup or category==0 else 3.43
+ cam.fov=rad_to_deg(2*atan(span/(2.*distance)))
+ cam.position=target+Vector3(distance*sin(angle),.01 if closeup and category==0 else .19,distance*cos(angle))
  cam.look_at(target)
- cam.h_offset=-span*.354
- cam.v_offset=-span*.136
+ cam.h_offset=0. if expanded else -span*.354
+ cam.v_offset=0. if expanded else -span*.136
+func inspect_model():
+ clear("inspect")
+ button("‹   "+t("@shop" if shopping else "@workshop"),22,22,222,58,display)
+ for i in 2:
+  var x=24+i*1164
+  button("",x,326,68,68,turn.bind(i*2-1))
+  icon("left" if i==0 else "right",x+17,343,34)
+ store_camera()
+
 func display():
  clear("workshop")
  var e=p.equip.duplicate()
@@ -457,6 +499,7 @@ func display():
  button("‹   Menu",28,628,190,61,home)
  button("@workshop" if shopping else "@shop",230,628,252,61,toggle_store)
  preview_controls()
+ button("3D",1014,14,67,49,inspect_model)
  rect(510,466,770,254,"080e16f5")
  label("@comparison",538,475,711,31,16,MUTED)
  var a=R.stats(p.equip)
@@ -557,7 +600,7 @@ func preview_controls():
  rect(510,0,770,78,"080e16e8")
  title(("FB-BIKE " if category==0 else "")+item_name(index),538,15,27,445)
  if category==4:
-  label(R.CUT_NAMES[R.KITS[index][0]],931,16,169,42,16,LIME)
+  label(R.CUT_NAMES[R.KITS[index][0]],906,16,108,42,15,LIME)
  button("@full_view" if closeup else "@zoom",1095,14,161,49,toggle_detail)
  for i in 2:
   var x=531+i*665
@@ -578,6 +621,7 @@ func open_paint():
  draft=profile.design_for(category,index)
  paint_tab=0
  closeup=true
+ if category==0: angle=PI/2
  edit_finish()
 func edit_layer(tab):
  paint_tab=tab

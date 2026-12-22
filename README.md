@@ -63,7 +63,7 @@ Il prezzo è visibile prima della conferma. **Originale** prepara il ripristino 
 
 Le divise hanno sei tagli, dalla maglia estiva al body da cronometro. Il modello determina vestibilità, aerodinamica ed efficienza. Puoi cambiarne colore e grafica senza alterare questi valori.
 
-La prima bici è la **FB-BIKE Acciaio**. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
+La prima bici è la **FB-BIKE Acciaio**. Nel Negozio puoi vedere la bici da sola. L’Officina si apre sulla vista anteriore a tre quarti del ciclista. Il pulsante **3D** ingrandisce il modello, che puoi ruotare con le frecce o trascinando. Premi Esc o il pulsante in alto a sinistra per tornare alla selezione. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
 
 Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Nel negozio scorri il catalogo con la barra verticale o la rotellina. In Ciclista scegli tra cinque colori di occhiali con anteprima ravvicinata. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
 

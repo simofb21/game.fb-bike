@@ -126,8 +126,8 @@ func road(m):
   var seg=segments[posmod(first+i,14)]
   seg.visible=i<10+quality*2
   if not seg.visible: continue
-  var near=i<3+quality
-  seg.get_node("Grass").visible=i<2+quality
+  var near=quality>0 and i<3+quality
+  seg.get_node("Grass").visible=quality>0 and i<2+quality
   var trees=seg.get_node("Trees").multimesh
   var level=leaves if near else distant_leaves
   if trees.mesh!=level: trees.mesh=level

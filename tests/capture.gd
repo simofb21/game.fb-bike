@@ -100,7 +100,16 @@ func review():
   await process_frame
   await process_frame
   await capture("review-shop"+str(category))
+ game.catalog(0)
+ game.select_item(3)
+ await process_frame
+ await capture("review-aero")
+ game.inspect_model()
+ await process_frame
+ await capture("review-side")
  game.workshop()
+ await process_frame
+ await capture("review-workshop")
  game.open_paint()
  game.color_preset("08767d")
  game.change_motif(3)
@@ -109,18 +118,40 @@ func review():
  game.look(true)
  await process_frame
  await capture("review-face")
+ game.p.owned.append_array(["0-3","1-2","3-3","4-7"])
+ game.p.equip=[3,2,0,3,7]
+ game.workshop()
+ await process_frame
+ await capture("review-fit")
+ game.inspect_model()
+ await process_frame
+ await capture("review-front")
+ game.angle=PI/2
+ await process_frame
+ await capture("review-profile")
+ game.p.equip=[0,0,0,0,0]
  game.p.first=false
  game.start()
  game.set_process(false)
  game.race.next=200.
- game.cam.position=Vector3(0,2.46,4.55)
- game.cam.fov=67
  for row in [[7,8,16],[17,19,20],[18,15,7],[2,3,4],[5,11,12]]:
   game.race.items.clear()
   for lane in 3:
    game.race.add(row[lane],lane-1,4.)
   game._process(.001)
   await capture("review-road"+str(row[0]))
+ for lane in [-1,0,1]:
+  game.race.items.clear()
+  game.race.lane=lane
+  game.race.x=lane*3.
+  game.race.meters=800. if lane!=0 else 300.
+  game.race.next=1100.
+  for pos in 3: game.race.add(7,pos-1,game.race.meters+6)
+  if lane==0: game.race.action(2)
+  for step in 12: game._process(.011)
+  await capture("review-lane"+str(lane))
+  game.race.jump=0.
+  game.race.height=0.
  game.queue_free()
  await process_frame
  quit()

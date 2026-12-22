@@ -13,11 +13,12 @@ const server=http.createServer((req,res)=>{
  const errors=[];
  try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true});
+ page.on('crash',()=>errors.push('renderer crashed'));
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,320))}});
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',req=>{if(/^https?:/.test(req.url())&&!req.url().startsWith('http://127.0.0.1:')) errors.push(req.url())});
  const wait=ms=>page.waitForTimeout(ms)
- const shot=async n=>{await wait(1050);await page.screenshot({path:'/tmp/'+n+'.png'});console.log(n)}
+ const shot=async n=>{await wait(1050);await page.screenshot({timeout:90000,path:'/tmp/'+n+'.png'});console.log(n)}
  await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
  await wait(5500);
  await shot('home')
@@ -31,6 +32,8 @@ const server=http.createServer((req,res)=>{
   await page.mouse.wheel(0,600);
   await wait(500);
   await tap(193,570,'last-bike');
+  await tap(1047,36,'bike3d');
+  await tap(123,48,'return-store');
   await tap(122,653,'menu');
   await tap(437,655,'rider');
   await tap(218,570,'glasses');

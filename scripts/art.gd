@@ -58,12 +58,13 @@ func pipe(p,c,a,b,w,f=1.):
  var n=shape(p,2,c,a,Vector3.ONE)
  rod(n,a,b,w,f)
  return n
-func wheel(p,z,index,detail):
+func wheel(p,z,index,detail,aero=false):
  var g=group(p,Vector3(0,.34,z))
  var rim=shape(g,4,"191a1c",Vector3.ZERO,Vector3.ONE)
  rim.rotation.z=PI/2
  var depth=[.02,.035,.075,.06,.085][index]
- var inner=shape(g,4,[SILVER,"505565","202531","333847","524734"][index],Vector3.ZERO,Vector3.ONE)
+ if aero and index==0: depth=.054
+ var inner=shape(g,4,"23252b" if aero and index==0 else [SILVER,"505565","202531","333847","524734"][index],Vector3.ZERO,Vector3.ONE)
  inner.mesh=inner.mesh.duplicate()
  inner.mesh.outer_radius=.315
  inner.mesh.inner_radius=.315-depth
@@ -77,9 +78,22 @@ func wheel(p,z,index,detail):
   var start=Vector3(.028*(-1 if i%2 else 1),.023*sin(flange),.023*cos(flange))
   pipe(g,"515460",start,Vector3(0,sin(angle),cos(angle))*(.32-depth),.0025)
  if detail:
-  hoop(g,"655442" if index in [0,4] else "414449",Vector3.ZERO,.328,.016).scale.y=2.24
+  hoop(g,"655442" if index in [0,4] and not aero else "414449",Vector3.ZERO,.328,.016).scale.y=2.24
   for s in [-1,1]:
    pipe(g,"3e454c",Vector3(s*.024,0,0),Vector3(s*.032,0,0),.056)
+  if depth>.048:
+   for s in [-1,1]:
+    for j in 3:
+     var a=j*TAU/3+.28
+     var mark=Label3D.new()
+     mark.text="FB  //  50"
+     mark.font_size=35
+     mark.pixel_size=.00073
+     mark.outline_size=0
+     mark.modulate=Color("aeb6bd")
+     mark.position=Vector3(s*.014,.0,.0)+Vector3(0,cos(a),sin(a))*(.315-depth*.5)
+     mark.quaternion=Quaternion(Vector3.RIGHT,a)*Quaternion(Vector3.UP,s*PI/2)
+     g.add_child(mark)
   var rotor=Vector3(-.043,0,0)
   hoop(g,SILVER,rotor,.081,.013).scale.y=.28
   for i in 6:
