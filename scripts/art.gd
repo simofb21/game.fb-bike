@@ -28,7 +28,7 @@ func shape(p,type,c,v,s):
     primitive=TorusMesh.new()
     primitive.inner_radius=.305
     primitive.outer_radius=.34
-    primitive.rings=40
+    primitive.rings=72
     primitive.ring_segments=8
   meshes[type]=primitive
  if not materials.has(c):
@@ -60,7 +60,7 @@ func pipe(p,c,a,b,w,f=1.):
  return n
 func wheel(p,z,index,detail):
  var g=group(p,Vector3(0,.34,z))
- var rim=shape(g,4,DARK,Vector3.ZERO,Vector3.ONE)
+ var rim=shape(g,4,"191a1c",Vector3.ZERO,Vector3.ONE)
  rim.rotation.z=PI/2
  var depth=[.02,.035,.075,.06,.085][index]
  var inner=shape(g,4,[SILVER,"505565","202531","333847","524734"][index],Vector3.ZERO,Vector3.ONE)
@@ -70,16 +70,22 @@ func wheel(p,z,index,detail):
  inner.rotation.z=PI/2
  inner.scale.y=.027/depth
  pipe(g,SILVER,Vector3(-.07,0,0),Vector3(.07,0,0),.04)
- for i in (18 if detail else 6):
-  var angle=i*TAU/(18 if detail else 6)
-  pipe(g,"515460",Vector3(.03*(-1 if i%2 else 1),0,0),Vector3(0,.31*sin(angle),.31*cos(angle)),.004)
+ var spokes=24 if detail else 8
+ for i in spokes:
+  var angle=i*TAU/spokes
+  var flange=angle+(.58 if i%4<2 else -.58)
+  var start=Vector3(.028*(-1 if i%2 else 1),.023*sin(flange),.023*cos(flange))
+  pipe(g,"515460",start,Vector3(0,sin(angle),cos(angle))*(.32-depth),.0025)
  if detail:
+  hoop(g,"655442" if index in [0,4] else "414449",Vector3.ZERO,.328,.016).scale.y=2.24
+  for s in [-1,1]:
+   pipe(g,"3e454c",Vector3(s*.024,0,0),Vector3(s*.032,0,0),.056)
   var rotor=Vector3(-.043,0,0)
   hoop(g,SILVER,rotor,.081,.013).scale.y=.28
   for i in 6:
    var a=i*TAU/6
    pipe(g,"697482",rotor,rotor+Vector3(0,.073*sin(a),.073*cos(a)),.009)
-  pipe(g,SILVER,Vector3(0,.279,0),Vector3(0,.317,0),.006)
+  pipe(g,SILVER,Vector3(0,.294-depth,0),Vector3(0,.319-depth,0),.006)
  return g
 
 func hoop(parent,colour,at,radius,thickness):
@@ -89,3 +95,32 @@ func hoop(parent,colour,at,radius,thickness):
  ring.mesh.outer_radius=radius
  ring.rotation.z=PI/2
  return ring
+
+# A hollow chainring with a machined edge and individual teeth.
+func sprocket_mesh(parent,at,outer,inner,teeth):
+ var key="gear-%d-%f-%f"%[teeth,outer,inner]
+ if not meshes.has(key):
+  var surface=SurfaceTool.new()
+  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+  for i in teeth*4:
+   var angle=i*TAU/(teeth*4)
+   var radial=Vector3(0,sin(angle),cos(angle))
+   var radius=outer if i%4 in [1,2] else outer-.0036
+   for x in [-.0016,.0016]:
+    surface.add_vertex(radial*inner+Vector3.RIGHT*x)
+    surface.add_vertex(radial*radius+Vector3.RIGHT*x)
+  for i in teeth*4:
+   var a=i*4
+   var b=(i+1)%(teeth*4)*4
+   for pair in [[0,1],[1,3],[3,2],[2,0]]:
+    var u=pair[0]
+    var v=pair[1]
+    for index in [a+u,a+v,b+u,b+u,a+v,b+v]: surface.add_index(index)
+  surface.generate_normals()
+  meshes[key]=surface.commit()
+ var gear=box(parent,"78828d",at.x,at.y,at.z,1,1,1)
+ gear.mesh=meshes[key]
+ gear.material_override=materials[SILVER].duplicate()
+ gear.material_override.albedo_color=Color("858b91")
+ gear.material_override.cull_mode=BaseMaterial3D.CULL_DISABLED
+ return gear

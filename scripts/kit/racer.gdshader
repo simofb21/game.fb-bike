@@ -13,10 +13,12 @@ uniform float sleeve;
 uniform float fit;
 uniform bool long_kit;
 varying float distance_along;
+varying vec2 radial;
 
 void vertex(){
  float t=VERTEX.y+.5;
  distance_along=t;
+ radial=vec2(cos(6.283185*UV.x),sin(6.283185*UV.x));
  vec3 a=normalize(bend-root_joint);
  vec3 b=normalize(tip-bend);
  float amount=smoothstep(.428,.572,t);
@@ -40,6 +42,7 @@ void vertex(){
 }
 void fragment(){
  float t=distance_along;
+ float angle=atan(radial.y,radial.x);
  float hem=leg?.384:sleeve;
  vec3 cloth=leg?fabric:finish_coat(fabric,vec2(UV.x,t*2.));
  if(t>hem-.023 && t<hem-.011)cloth=mix(fabric,trim,.84);
@@ -51,7 +54,17 @@ void fragment(){
   if(t<.822 || (t>.836 && t<.85))color=fabric;
  }
  if(!leg && t>.91) color=vec3(.008,.012,.02);
- float crease=1.-.19*(1.-smoothstep(.0,.075,abs(t-.49)));
+ float crease=1.-.15*(1.-smoothstep(.0,.075,abs(t-.49)));
+ bool textile=long_kit || t<hem || (leg && t>.808);
+ if(textile){
+  float rib=sin(59.*angle)*sin(441.*t);
+  float fold=sin(156.*t+7.*radial.y);
+  float seam=1.-smoothstep(.002,.007,abs(abs(angle)/6.283-.22+.04*sin(t*8.)));
+  color*=.9+.034*rib-.19*seam-.071*fold*exp(-260.*(t-hem)*(t-hem));
+ }else{
+  float muscle=sin(angle*3.+.8*sin(10.*t));
+  color*=.925+.037*muscle;
+ }
  ALBEDO=color*crease;
  ROUGHNESS=.72;
  SPECULAR=.26;

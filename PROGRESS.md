@@ -53,3 +53,9 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Chiome irregolari con rami e fogliame, erba, filari, casali, guardrail e segnaletica. Carrozzeria della berlina a sezioni, fanali, portelloni, dettagli moto, rocce e tronchi. Regolata la luce.
 - Quattro passaggi di tools/test.sh con 20.518 controlli superati per passaggio. Esaminate anche le due nuove inquadrature di traffico e ostacoli in tools/capture.sh --review. Il test dispone gli ostacoli per confronto e non rappresenta una sequenza di gioco. Prova nativa media a 1280×720 con 584 frame in 10,006 s. Paesaggio lontano ancora su fondale, profondità delle buche simulata.
 - tools/package-web.sh completato, archivio locale verificato. Nessuna risorsa remota aggiunta.
+
+## 2026-12-22 — Modelli del ciclista e della bici
+
+- Ricostruiti tubi, forcella, manubrio, corona e pignoni dentati, raggi, sella e pedali. Volto scolpito, visiera riflettente su fondali locali, calotte ventilate, tessuti e suole. Nuove forme per borraccia, gel e monete.
+- In Chromium software la prima scena aggiornata ha completato la prova senza errori ma a soli 0,67 callback RAF/s. Ridotte le geometrie della vegetazione distante. Il benchmark nativo medio ha poi registrato 585 frame in 10,018 s a 1280×720. Misure in ambienti diversi.
+- Risolto un errore di compilazione dello shader della vernice individuato durante il controllo grafico. Verificate le anteprime delle cinque categorie, del viso, della finitura personalizzata e degli oggetti stradali. tools/test.sh con 20.518 controlli superati, tools/package-web.sh completato. Grafica ancora stilizzata in parte, soprattutto mani e veicoli commerciali.

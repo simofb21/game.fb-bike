@@ -87,7 +87,7 @@ func preview(e):
  if rider: rider.queue_free()
  rider=Rider.new()
  add_child(rider)
- rider.setup(e,p.look,true,p.designs)
+ rider.setup(e,p.look,true,p.designs,state!="ride")
 func clear(s):
  state=s
  studio.show_scene(self,s not in ["ride","over","pause","fall"])

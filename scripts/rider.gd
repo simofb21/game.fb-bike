@@ -11,7 +11,20 @@ var size_factor=1.
 var build=1.
 var skin
 var cut=0
-func setup(e,a,detail=true,designs={}):
+# Loft in local Y. The X axis spans the bike and Z controls tube depth.
+func frame_tube(colour,start,end,diameter,depth,kind):
+ var n=contour(self,kind,colour,{
+  "fork":[[0,.65,1,0],[.09,.58,1.27,-.11],[.36,.63,1.5,-.17],[.8,.87,1.31,-.07],[1,1.,1.,0]],
+  "down":[[0,1.14,1.,0],[.09,1.,.96,0],[.35,.93,1.,0],[.78,.92,1.,0],[.933,1.01,1.,0],[1,1.17,1.04,0]],
+  "top":[[0,1.1,1.,0],[.16,.85,.85,0],[.54,.8,.86,-.056],[.9,.926,.992,0],[1,1.19,1.14,0]],
+  "seat":[[0,1.,1.,0],[.4,.91,1.,0],[.86,1.,1.15,0],[1,1.19,1.17,0]]
+ }[kind])
+ var axis=(end-start).normalized()
+ var forward=Vector3.RIGHT.cross(axis).normalized()
+ n.transform=Transform3D(Basis(axis.cross(forward)*diameter,axis*start.distance_to(end),forward*depth),(start+end)*.5)
+ paintable(n,0)
+
+func setup(e,a,detail=true,designs={},indoor=false):
  var b=e[0]
  cut=R.KITS[e[4]][0]
  tt=b==9
@@ -22,6 +35,7 @@ func setup(e,a,detail=true,designs={}):
  var saddle=Vector3(0,.92,.19 if not tt else .09)
  var crank=Vector3(0,.31,.06)
  var head=Vector3(0,.84-b*.006,-.4)
+ var crown=head.lerp(Vector3(0,.34,-.54),.24)
  var top=saddle.lerp(crank,[.12,.19,.3,.16,.2,.55,.37,.24,.14,.08][b])
  for side in [-1,1]:
   var hub=Vector3(0,.34,.54*side)
@@ -32,15 +46,29 @@ func setup(e,a,detail=true,designs={}):
    if side>0:
     paintable(pipe(self,frame,axle,crank,.022),0)
     paintable(pipe(self,frame,axle,top,.019),0)
-   else: paintable(pipe(self,frame,axle,head,.032,1+width*8),0)
- pipe(self,DARK,saddle,crank,.035)
- paintable(pipe(self,frame,top,crank,width),0)
- paintable(pipe(self,frame,head,crank,width,1.35),0)
- paintable(pipe(self,frame,top,head if b!=5 else head.lerp(crank,.42),width),0)
- ball(self,DARK,0,.92,saddle.z,.155,.066,.26)
+   else:
+    frame_tube(frame,axle,crown+Vector3(j*.024,0,0),.032,.036+width*.25,"fork")
+    if detail: pipe(self,DARK,axle,axle+Vector3(j*.014,0,0),.034)
+ pipe(self,DARK,saddle,top,.029)
+ frame_tube(frame,top,crank,width,width*1.14,"seat")
+ var joint=head.lerp(crown,.68)
+ frame_tube(frame,crank,joint,width,width*1.39,"down")
+ frame_tube(frame,top,head if b!=5 else joint.lerp(crank,.42),width,width*.82,"top")
+ paintable(pipe(self,frame,crown,head,maxf(.046,width*.93)),0)
+ paintable(ball(self,frame,crown.x,crown.y,crown.z,.082,.043,.054),0)
+ pipe(self,DARK,crank-Vector3.RIGHT*.042,crank+Vector3.RIGHT*.042,.066)
+ var platform=saddle+Vector3(0,.005,.012)
+ var seat=tailored(self,"saddle",DARK,[
+  [0,.08,1,0],[.06,.22,.85,0],[.38,.29,.71,0],[.62,.73,.32,0],
+  [.81,1.,.25,.04],[.92,.963,.246,.08],[1,.65,.27,.12]],platform,Vector3(.151,.265,.123))
+ seat.rotation.x=PI/2
+ for side in [-1,1]:
+  var rail=Vector3(side*.022,.888,saddle.z)
+  pipe(self,"626976",rail,rail+Vector3(0,.03,.096),.007)
+  pipe(self,"626976",rail,rail+Vector3(0,.029,-.081),.007)
  spider=group(self,crank+Vector3(.091,0,0))
  hoop(spider,"343943",Vector3.ZERO,.095,.019).scale.y=.38
- hoop(spider,SILVER,Vector3.ZERO,.096,.005)
+ if detail: sprocket_mesh(spider,Vector3.ZERO,.099,.085,48)
  for j in 5:
   var bolt=Vector3(0,.08*sin(j*TAU/5),.08*cos(j*TAU/5))
   pipe(spider,DARK,Vector3.ZERO,bolt,.022)
@@ -52,11 +80,15 @@ func setup(e,a,detail=true,designs={}):
    var cable=Vector3(.19*s,.9,-.53)
    for j in 8:
     var t=(j+1)/8.
-    var end=Vector3(.19*s,.9,-.53).lerp(head.lerp(crank,.15),t)+Vector3(0,-.076,-.084)*sin(t*PI)
+    var end=Vector3(.19*s,.9,-.53).lerp(joint.lerp(crank,.067),t)+Vector3(0,-.076,-.084)*sin(t*PI)
     pipe(self,"26282d",cable,end,.005)
     cable=end
   pipe(self,SILVER,top,top.lerp(saddle,.16),width+.008)
-  pipe(self,DARK,head,head.lerp(Vector3(0,.905,-.49),.31),width+.01)
+  var stem=head+Vector3(0,.905-head.y,.016)
+  pipe(self,DARK,head,stem,.036)
+  for spacer in 3:
+   var p=head.lerp(stem,.12+.12*spacer)
+   pipe(self,"48505a",p,p+Vector3.UP*.004,.041)
  var sprocket=Vector3(.093,.34,.54)
  var guide=sprocket+Vector3(0,-.074,.022)
  var tension=guide+Vector3(0,-.071,-.065)
@@ -66,14 +98,16 @@ func setup(e,a,detail=true,designs={}):
   if detail: pipe(self,SILVER,chain[i]+Vector3.RIGHT*.004,chain[i+1]+Vector3.RIGHT*.004,.004)
  for j in 7:
   var ring=Vector3(.068+j*.005,.34,.54)
-  pipe(self,SILVER if j%2==0 else DARK,ring,ring+Vector3(.005,0,0),.14-j*.015)
+  var radius=.071-j*.0075
+  pipe(self,"44494e",ring,ring+Vector3(.005,0,0),radius*1.72)
+  if detail: sprocket_mesh(self,ring,radius,radius*.79,33-j*3)
  for pulley in [guide,tension]:
   pipe(self,DARK,pulley-Vector3.RIGHT*.009,pulley+Vector3.RIGHT*.009,.046)
   ball(self,SILVER,pulley.x+.01,pulley.y,pulley.z,.009,.014,.014)
  pipe(self,DARK,sprocket,guide,.024)
  pipe(self,"3b414d",guide,tension,.018)
- var axis=(head-crank).normalized()
- var bidon=crank.lerp(head,.35)+Vector3(0,-axis.z,axis.y)*(.053+width*.65)
+ var axis=(joint-crank).normalized()
+ var bidon=crank.lerp(joint,.35)+Vector3(0,-axis.z,axis.y)*(.053+width*.65)
  pipe(self,WHITE,bidon,bidon+axis*.154,.073)
  pipe(self,DARK,bidon+axis*.14,bidon+axis*.155,.075)
  pipe(self,accent,bidon+axis*.155,bidon+axis*.177,.058)
@@ -87,21 +121,22 @@ func setup(e,a,detail=true,designs={}):
   decal.outline_size=4
   decal.modulate=Color(DARK if Color(frame).get_luminance()>.55 else WHITE)
   decal.outline_modulate=Color(WHITE if decal.modulate==Color(DARK) else DARK)
-  decal.position=crank.lerp(head,.61)+Vector3(width*.52*side,0,0)
+  decal.position=crank.lerp(joint,.61)+Vector3(width*.484*side,0,0)
   decal.rotation=Vector3(0,side*PI/2,side*atan2(axis.y,-axis.z))
   add_child(decal)
  var bar=Vector3(0,.905,-.49)
- pipe(self,DARK,head,bar,.04)
- box(self,DARK,0,.905,-.49,.42,.032,.03)
+ pipe(self,DARK,Vector3(0,.905,-.384) if detail else head,bar,.037)
+ pipe(self,DARK,bar-Vector3.RIGHT*.206,bar+Vector3.RIGHT*.206,.031)
+ pipe(self,"30353c",bar-Vector3.RIGHT*.024,bar+Vector3.RIGHT*.024,.046)
  skin=["da9671","b87450","955639","673921","412419"][a[0]]
  size_factor=.94+a[5]*.06
  build=[.9,1.,1.16][a[6]]
  body=group(self)
- dress(e,a,kit,accent)
+ dress(e,a,kit,accent,indoor)
  for s in [-1,1]:
   var hand=Vector3(s*(.11 if tt else .2),.9,-.68 if tt else -.53)
   pipe(self,DARK,Vector3(s*.2,.905,-.49),hand,.037)
-  pipe(self,DARK,hand,hand+Vector3(0,-.13,.05),.031)
+  pipe(self,DARK,hand,hand+Vector3(0,-.055,0),.031)
   ball(self,DARK,hand.x,.9,hand.z,.079,.081,.11)
   ball(self,kit,hand.x,.923,hand.z,.081,.052,.098)
   for finger in 4:
@@ -110,19 +145,28 @@ func setup(e,a,detail=true,designs={}):
   var winter=cut==3
   arms.append([s,hand,make_limb(false,kit,accent,winter)])
   finishes[4].append(arms.back()[2])
-  var drop=hand+Vector3(0,-.13,.05)
-  for j in 6:
-   var p1=float(j)*PI/6
-   var p2=float(j+1)*PI/6
-   pipe(self,DARK,drop+Vector3(0,.057*sin(p1),.057*cos(p1)),drop+Vector3(0,.057*sin(p2),.057*cos(p2)),.029)
+  var drop=hand+Vector3(0,-.11,0)
+  var previous=hand+Vector3(0,-.055,0)
+  for j in 9:
+   var angle=(j+1)*PI/9
+   var point=drop+Vector3(0,.055*cos(angle),-.055*sin(angle))
+   pipe(self,"252934" if j%2 else DARK,previous,point,.031)
+   previous=point
+  pipe(self,DARK,previous,previous+Vector3(0,-.012,.104),.032)
+  pipe(self,"565e68",previous+Vector3(0,-.012,.104),previous+Vector3(0,-.012,.111),.033)
   var shoe=group(self)
   var upper=[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]]
   paintable(tailored(shoe,"upper",upper,[
    [0,.83,2.51,-.14],[.13,.97,2.46,-.15],[.36,1.,2.34,-.13],
    [.54,.94,2.13,-.07],[.72,.84,1.71,.04],[.94,.76,1.24,.15],
    [1,.62,1.17,.16]],Vector3(0,.008,-.021),Vector3(.108,.096,.106)),2)
-  ball(shoe,DARK,0,-.041,-.036,.109,.029,.27)
-  box(shoe,SILVER,0,-.056,-.043,.067,.012,.056)
+  tailored(shoe,"sole","20232a",[
+   [0,.35,1.43,0],[.05,.78,.821,-.14],[.16,.986,.49,-.13],
+   [.31,1.,.38,-.05],[.6,.775,.49,0],[.81,.853,.52,.028],
+   [.95,.671,.64,.04],[1,.21,1.6,.03]],Vector3(0,-.039,-.041),Vector3(.107,.263,.041)).rotation.x=PI/2
+  box(shoe,"4a505b",0,-.052,-.043,.067,.014,.056)
+  box(shoe,"252a31",0,-.064,-.048,.078,.015,.057)
+  pipe(shoe,"7b8086",Vector3(-.037,-.06,-.045),Vector3(.037,-.06,-.045),.022)
   var trim=accent if e[2]==2 else ("8794a2" if e[2]==1 else DARK)
   tailored(shoe,"heel",DARK,[
    [0,.83,.62,0],[.32,1.,.73,0],[.72,.92,.61,.06],[1,.77,.44,.12]],
@@ -138,7 +182,11 @@ func setup(e,a,detail=true,designs={}):
    for side in [-1,1]:
     pipe(shoe,trim,Vector3(side*.048,-.023,.052),Vector3(side*.054,.008,-.011),.007)
     pipe(shoe,trim,Vector3(side*.054,.008,-.011),Vector3(side*.053,-.015,-.029),.007)
-  if e[2]==5: ball(shoe,SILVER,s*.046,.026,-.027,.023,.032,.032)
+  if e[2]==5:
+   for j in 2:
+    var dial=Vector3(s*.047,.029-j*.016,-.035-j*.041)
+    pipe(shoe,DARK,dial,dial+Vector3.RIGHT*s*.009,.029)
+    pipe(shoe,SILVER,dial+Vector3.RIGHT*s*.009,dial+Vector3.RIGHT*s*.011,.019)
   if detail:
    for j in 4:
     ball(shoe,"485466",s*.053,-.01,-.064-j*.012,.004,.006,.006)
@@ -165,14 +213,15 @@ func animate(dt,speed,tuck,lean,tired,fly):
   var s=leg[0]
   wings[i].visible=fly
   wings[i].rotation.z=s*.31*sin(phase)
-  var foot=Vector3(s*.116,.35+s*.17*sin(phase),.06+s*.17*cos(phase))
+  leg[1].rotation.x=-.14+.14*s*cos(phase)
+  var pedal=Vector3(s*.116,.31+s*.17*sin(phase),.06+s*.17*cos(phase))
+  var foot=pedal-leg[1].quaternion*Vector3(0,-.06,-.045)
   leg[1].position=foot
   var hip=body.position+Vector3(.091*s,0,0)
   var line=foot-hip
   var knee=(foot+hip)*.5+Vector3(0,-line.z,line.y).normalized()*sqrt(maxf(.003,.438*.438-line.length_squared()*.25))
   pose(leg[2],hip,knee,foot)
-  leg[1].rotation.x=-.14+.14*s*cos(phase)
-  rod(leg[3],Vector3(s*.104,.31,.06),foot-Vector3(0,.04,0),.027)
+  rod(leg[3],Vector3(s*.104,.31,.06),pedal,.027)
   var arm=arms[i]
   var shoulder=body.transform*Vector3(.158*s*build,.412,.009)
   var elbow=(shoulder+arm[1])*.5+Vector3(s*.048,-.066,.118+tuck*.11)
@@ -180,18 +229,57 @@ func animate(dt,speed,tuck,lean,tired,fly):
 
 # Rings run from hip or shoulder to the distal joint in local +Y.
 static var contours={}
+func feature(x,y,w,h):
+ return exp(-x*x/(w*w)-y*y/(h*h))
+
+# Face coordinates are fractions of head width and height. Keep the nose,
+# cheekbones, lips and chin on the same continuously shaded surface.
+func sculpt_face(v):
+ if v.z>-.12: return v
+ var x=absf(v.x)
+ var t=v.y+.5
+ var lift=.076*feature(x,t-.405,.058,.113)
+ lift+=.106*feature(x,t-.337,.065,.044)
+ lift+=.064*feature(x-.067,t-.315,.042,.026)
+ lift-=.027*feature(x-.052,t-.298,.023,.012)
+ lift+=.035*feature(x-.235,t-.366,.133,.079)
+ lift-=.023*feature(x-.26,t-.24,.11,.08)
+ lift+=.021*feature(x,t-.224,.169,.065)
+ lift+=.026*feature(x-.044,t-.235,.081,.013)
+ lift+=.031*feature(x,t-.201,.119,.018)
+ lift+=.04*feature(x,t-.097,.131,.055)
+ v.z-=lift*smoothstep(.12,.38,-v.z)
+ return v
+
 func contour(parent,id,colour,profile):
  if not contours.has(id):
   var surface=SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-  var sides=20
+  var sides=24
+  if id=="face":
+   sides=96
+   var rings=[]
+   for i in profile.size()-1:
+    var steps=ceili((profile[i+1][0]-profile[i][0])*(154 if profile[i][0]<.51 else 24))
+    for j in steps:
+     var row=[]
+     for k in 4:
+      var t=float(j)/steps
+      var value=lerpf(profile[i][k],profile[i+1][k],t)
+      if k>0:
+       value=cubic_interpolate(profile[i][k],profile[i+1][k],profile[maxi(0,i-1)][k],profile[mini(i+2,profile.size()-1)][k],t)
+      row.append(value)
+     rings.append(row)
+   rings.append(profile.back())
+   profile=rings
   for i in profile.size():
    var ring=profile[i]
    for j in sides:
     var a=TAU*j/sides
     var radius=ring[1]*.5
     surface.set_uv(Vector2(float(j)/sides,ring[0]))
-    surface.add_vertex(Vector3(cos(a)*radius,ring[0]-.5,sin(a)*radius*ring[2]+ring[3]))
+    var v=Vector3(cos(a)*radius,ring[0]-.5,sin(a)*radius*ring[2]+ring[3])
+    surface.add_vertex(sculpt_face(v) if id=="face" else v)
   for i in profile.size()-1:
    for j in sides:
     var a=i*sides+j
@@ -240,7 +328,7 @@ func tailored(parent,id,colour,profile,at,dimensions):
  n.position=at
  n.scale=dimensions
  return n
-func dress(e,a,kit,accent):
+func dress(e,a,kit,accent,indoor):
  var bib="101421"
  var torso=tailored(body,"race-fit",kit,[
   [0,.57,.72,0],[.052,.83,.76,0],[.13,.862,.76,0],[.21,.812,.73,.01],
@@ -258,7 +346,10 @@ func dress(e,a,kit,accent):
  weave.set_shader_parameter("trim",Color(accent))
  torso.material_override=weave
  finishes[4].append(weave)
- ball(body,bib,0,.005,.006,.326*build,.233,.283)
+ tailored(body,"bib shorts",bib,[
+  [0,.38,.9,0],[.09,.72,.95,0],[.26,.934,.96,.04],[.45,1.,.959,.047],
+  [.62,.98,.963,.036],[.83,.916,.879,.018],[1,.81,.82,.014]],
+  Vector3(0,.01,0),Vector3(.326*build,.238,.278))
  var patch=Label3D.new()
  jersey_logo=patch
  patch.text="FB"
@@ -273,14 +364,16 @@ func dress(e,a,kit,accent):
  paintable(pipe(body,kit,Vector3(0,.513,0),Vector3(0,.551,0),.171),4)
  var skull=group(body,Vector3(0,.666,-.052))
  skull.name="Head"
- tailored(skull,"face",skin,[
+ var face=tailored(skull,"face",skin,[
   [0,.15,1,-.38],[.038,.43,1.09,-.328],[.103,.624,1.17,-.228],
   [.19,.794,1.16,-.122],[.31,.895,1.14,-.051],[.425,.976,1.12,0],
   [.51,.952,1.16,.037],[.62,.984,1.17,.029],[.737,.981,1.17,.023],
   [.845,.84,1.21,.013],[.945,.58,1.17,0],[1,.04,1,0]],
   Vector3(0,-.002,0),Vector3(.166+.009*a[1],.231,.194))
- ball(skull,skin,0,-.032,-.109,.035,.041,.045).rotation.x=.34
- ball(skull,"823e2b",0,-.065,-.113,.052,.006,.009)
+ var complexion=ShaderMaterial.new()
+ complexion.shader=preload("kit/skin.gdshader")
+ complexion.set_shader_parameter("complexion",Color(skin))
+ face.material_override=complexion
  var hair=["251b18","603921","ae7542","9b4726","807e81"][a[2]]
  ball(skull,hair,0,.023,.064,.186,.166,.134)
  for i in a[3]+1:
@@ -288,57 +381,89 @@ func dress(e,a,kit,accent):
  var lens=a[7] if a.size()>7 else 0
  var frame=[DARK,"ffbc48",WHITE,"9298a1","9fff9c"][lens]
  for s in [-1,1]:
-  ball(skull,skin,s*.012,-.043,-.114,.019,.014,.021)
-  ball(skull,"643932",s*.011,-.048,-.122,.008,.004,.006)
-  ball(skull,skin,s*.086,-.013,.018,.026,.057,.032)
-  ball(skull,"80412e",s*.098,-.012,.02,.004,.03,.013)
-  pipe(skull,bib,Vector3(s*.088,.045,-.049),Vector3(s*.081,-.079,-.036),.009)
-  pipe(skull,bib,Vector3(s*.095,.032,.054),Vector3(s*.081,-.079,-.036),.009)
-  pipe(skull,bib,Vector3(s*.081,-.079,-.036),Vector3(s*.036,-.1,-.061),.01)
+  ball(skull,skin,s*.086,-.013,.018,.024,.059,.034).rotation.x=.23
+  ball(skull,Color(skin).darkened(.32).to_html(false),s*.096,-.012,.018,.006,.039,.021).rotation.x=.23
+  ball(skull,skin,s*.098,-.015,.014,.006,.027,.009).rotation.x=.19
+  pipe(skull,bib,Vector3(s*.088,.045,-.049),Vector3(s*.081,-.079,-.039),.009)
+  pipe(skull,bib,Vector3(s*.095,.032,.054),Vector3(s*.081,-.079,-.039),.009)
+  var buckle=Vector3(s*.061,-.101,-.053)
+  pipe(skull,bib,Vector3(s*.081,-.079,-.039),buckle,.009)
+  pipe(skull,bib,buckle,Vector3(s*.023,-.117,-.061),.01)
+  ball(skull,"42444a",s*.081,-.079,-.039,.014,.019,.016)
   pipe(skull,frame,Vector3(s*.092,.015,-.062),Vector3(s*.09,.016,.026),.012)
  # Wraparound, mirrored shield with an upper frame.
  var visor=tailored(skull,"visor","0c3953",[
   [0,.7,.54,-.055],[.12,.88,.68,-.022],[.58,1.,.727,0],
   [.92,1.,.746,0],[1,.94,.73,.004]],Vector3(0,.004,-.074),Vector3(.195,.056,.158))
- var glass=StandardMaterial3D.new()
- glass.albedo_color=Color(["148cc4","ff8312","e41244","424759","04c48b"][lens])
- glass.emission_enabled=true
- glass.emission=glass.albedo_color*.18
- glass.metallic=.61
- glass.roughness=.15
- glass.rim_enabled=true
- glass.rim=.6
+ var glass=ShaderMaterial.new()
+ glass.shader=preload("kit/lens.gdshader")
+ glass.set_shader_parameter("dye",Color(["148cc4","ff8312","e41244","424759","04c48b"][lens]))
+ glass.set_shader_parameter("surroundings",preload("res://assets/garage.png") if indoor else preload("res://assets/tuscany.png"))
  visor.material_override=glass
- ball(skull,frame,0,.033,-.074,.209,.017,.127)
+ ball(skull,frame,0,.032,-.074,.201,.01,.123)
  helmet(skull,e[3],accent)
+# Longitudinal slots cut through a continuous outer shell. Recessed
+# foam behind the vents and a rolled edge give the openings thickness.
+func shell_mesh(model,liner):
+ var key="helmet-%d-%s"%[model,liner]
+ if contours.has(key): return contours[key]
+ var surface=SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var channels=[7,5,9,11,5][model]
+ var divisions=channels*8
+ var bands=36
+ var openings={}
+ for i in divisions+1:
+  var u=float(i)/divisions
+  var a=(u-.5)*PI
+  var side=absf(u-.5)*2.
+  var aperture=[.94,.69,1.02,1.12,.47][model]-.22*side
+  for j in bands+1:
+   var v=float(j)/bands
+   var b=(v-.5)*PI
+   var centre=absf(b+.074)
+   var cut=not liner and centre<aperture
+   var slot=absf(i%8-4.)
+   var lip=smoothstep(.0,.13,aperture-centre)*(1.-smoothstep(1.,2.8,slot))
+   var radial=.914 if liner else 1.-.058*lip
+   var profile=pow(maxf(0.,cos(b)),.79)
+   var x=sin(a)*profile*radial
+   var y=cos(a)*profile*radial
+   var z=sin(b)*radial
+   var tail=pow(maxf(z,0.),3.)
+   surface.set_uv(Vector2(u,v))
+   surface.add_vertex(Vector3(.5*x,.52*y-.082*z-.056*x*x,.5*z+tail*[.025,.09,0.,.024,.29][model]))
+   if cut and i%8 in [3,4]: openings[i*(bands+1)+j]=true
+ for i in divisions:
+  for j in bands:
+   var a=i*(bands+1)+j
+   if openings.has(a): continue
+   var b=a+bands+1
+   for index in [a,b,a+1,b,b+1,a+1]: surface.add_index(index)
+ surface.generate_normals()
+ contours[key]=surface.commit()
+ return contours[key]
+
 func helmet(skull,model,trim):
- var shell=group(skull,Vector3(0,.065,.01))
- shell.rotation.x=-.114
- shell.scale.z=[1.,1.13,.948,1.02,1.47][model]
- var paint=["263143","bcc8d2","b63723","568614","7f94ac"][model]
- var band=tailored(shell,"helmet liner","080d18",[
-  [0,.55,.72,.18],[.21,.85,.85,.103],[.32,.96,.966,.044],
-  [.5,1.,1.,0],[.64,.961,.99,.006],[.77,.864,.921,0],
-  [.88,.702,.92,0],[.97,.41,1.,0],[1,.03,1.,0]],
-  Vector3(0,.012,.006),Vector3(.216,.135,.282))
- band.rotation.x=.15
- var count=[7,5,9,11,5][model]
- for j in count:
-  var f=(j-(count-1)*.5)/(count*.5)
-  var height=sqrt(1.-f*f)
-  var blade=tailored(shell,"fin",paint if absf(f)<.75 else trim,[
-   [0,.14,.49,0],[.08,.72,.675,0],[.18,.944,.883,0],
-   [.384,1.,1.187,.012],[.67,.93,.97,.014],[.84,.74,.711,0],[1,.08,.23,-.032]],
-   Vector3(f*.114,.007+.041*height,.009),Vector3(.207/count,.27*(.73+.27*height),.056*height+.016))
-  blade.rotation.x=PI*.5+.09
-  paintable(blade,3)
- for s in [-1,1]:
-  var edge=ball(shell,paint,s*.091,.006,0,.046,.054,.21)
-  edge.rotation.x=.15
-  paintable(edge,3)
-  ball(shell,"090e17",s*.109,.021,-.021,.009,.014,.113).rotation.x=.15
-  ball(shell,WHITE,s*.058,.002,.119,.052,.011,.009).rotation.y=s*.48
-  ball(shell,trim,s*.114,.006,.023,.004,.009,.083).rotation.x=.15
+ var shell=group(skull,Vector3(0,.055,.009))
+ shell.rotation.x=-.055
+ var paint=["2e3b4c","bec9d4","b63723","568614","7f94ac"][model]
+ var foam=ball(shell,"13161b",0,.0,0,.228,.186,.301)
+ foam.mesh=shell_mesh(model,true)
+ var cover=ball(shell,paint,0,.002,0,.228,.186,.301)
+ cover.mesh=shell_mesh(model,false)
+ paintable(cover,3)
+ var band=tailored(shell,"helmet liner","12151a",[
+  [0,.54,.88,.13],[.15,.85,.996,.087],[.44,.979,.996,.04],
+  [.64,1.,1.,0],[.85,.94,.98,0],[1,.65,1.,0]],
+  Vector3(0,-.007,.014),Vector3(.218,.063,.272))
+ band.rotation.x=.175
+ for side in [-1,1]:
+  var rail=ball(shell,paint,side*.091,-.003,.009,.043,.039,.186)
+  rail.rotation.x=.161
+  paintable(rail,3)
+  ball(shell,trim,side*.111,-.002,.007,.004,.006,.089).rotation.x=.161
+  ball(shell,"bcc5ca",side*.053,-.017,.133,.037,.009,.009).rotation.y=side*.51
 
 # Per-rider materials keep previews independent of the purchased finish.
 var finishes=[[],[],[],[],[]]

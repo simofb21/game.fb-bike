@@ -95,11 +95,20 @@ func benchmark():
 
 func review():
  game.shop()
- for category in [0,2,3]:
+ for category in [0,1,2,3,4]:
   game.catalog(category)
   await process_frame
   await process_frame
   await capture("review-shop"+str(category))
+ game.workshop()
+ game.open_paint()
+ game.color_preset("08767d")
+ game.change_motif(3)
+ await process_frame
+ await capture("review-custom")
+ game.look(true)
+ await process_frame
+ await capture("review-face")
  game.p.first=false
  game.start()
  game.set_process(false)

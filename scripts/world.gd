@@ -10,6 +10,7 @@ var quality=1
 var landscape
 var foliage
 var leaves
+var distant_leaves
 var verge
 var team
 
@@ -25,6 +26,7 @@ func setup():
  asphalt.set_shader_parameter("gravel",ImageTexture.create_from_image(image))
  rng.seed=528
  leaves=canopy()
+ distant_leaves=canopy(true)
  verge=grass()
  for i in 14:
   var seg=group(self)
@@ -123,6 +125,12 @@ func road(m):
   var d=(first+i)*20.
   var seg=segments[posmod(first+i,14)]
   seg.visible=i<10+quality*2
+  if not seg.visible: continue
+  var near=i<3+quality
+  seg.get_node("Grass").visible=i<2+quality
+  var trees=seg.get_node("Trees").multimesh
+  var level=leaves if near else distant_leaves
+  if trees.mesh!=level: trees.mesh=level
   seg.position=point(d,m)
   seg.rotation.x=Race.grade(d)
   for j in 4:
@@ -268,6 +276,38 @@ func stone_mesh():
  stone=st.commit()
  return stone
 
+func polished(n,metal,rough):
+ var finish=n.material_override.duplicate()
+ finish.metallic=metal
+ finish.roughness=rough
+ n.material_override=finish
+
+# Turn a radius/height profile into a single smooth moulded bottle.
+func flask(parent,colour,water):
+ var key="flask" if water else "gel"
+ if not meshes.has(key):
+  var profile=[[0.,-.43],[.14,-.43],[.181,-.419],[.194,-.384],[.194,.036],
+   [.191,.071],[.163,.098],[.155,.123],[.161,.151],[.188,.17],[.194,.207],
+   [.193,.232],[.173,.261],[.133,.273],[0.,.273]] if water else [
+   [0.,-.42],[.133,-.42],[.172,-.404],[.183,-.37],[.184,.093],
+   [.175,.155],[.144,.188],[.096,.219],[.093,.261],[0.,.261]]
+  var st=SurfaceTool.new()
+  st.begin(Mesh.PRIMITIVE_TRIANGLES)
+  for row in profile:
+   for j in 28:
+    var angle=j*TAU/28
+    st.add_vertex(Vector3(row[0]*cos(angle),row[1],row[0]*sin(angle)))
+  for i in profile.size()-1:
+   for j in 28:
+    var a=i*28+j
+    var b=i*28+(j+1)%28
+    for v in [a,b,a+28,b,b+28,a+28]: st.add_index(v)
+  st.generate_normals()
+  meshes[key]=st.commit()
+ var n=box(parent,colour,0,0,0,1,1,1)
+ n.mesh=meshes[key]
+ polished(n,.16,.25)
+
 func model(k):
  if k<2:
   var n=Rider.new()
@@ -401,25 +441,33 @@ func model(k):
     pipe(g,["512f22","6b4025","845638"][j%3],at-Vector3(.96,0,0),at+Vector3(.94,0,0),.023+.019*absf(sin(j)))
    pipe(g,"5a3c24",Vector3(-.4,.344,0),Vector3(-.52,.539,-.112),.106)
   15:
-   pipe(g,"ffab08",Vector3(0,0,-.055),Vector3(0,0,.055),.61)
+   var coin=pipe(g,"eb9d18",Vector3(0,0,-.047),Vector3(0,0,.047),.61)
+   coin.mesh=coin.mesh.duplicate()
+   coin.mesh.radial_segments=40
+   polished(coin,.62,.28)
    for s in [-1,1]:
-    hoop(g,"ffeb78",Vector3(0,0,s*.056),.277,.026).rotation.y=PI/2
+    var lip=hoop(g,"ffdc66",Vector3(0,0,s*.046),.298,.025)
+    lip.rotation.y=PI/2
+    polished(lip,.58,.24)
     box(g,"fff695",0,0,s*.06,.084,.41,.018).rotation.z=-.32
     box(g,"fff695",0,.09,s*.06,.28,.072,.018)
   16,17:
-   var c="08cbfc" if k==16 else "ff4522"
-   pipe(g,c,Vector3(0,-.4,0),Vector3(0,.28,0),.39)
-   pipe(g,WHITE,Vector3(0,.24,0),Vector3(0,.36,0),.32)
-   pipe(g,DARK,Vector3(0,.35,0),Vector3(0,.45,0),.17)
-   pipe(g,c,Vector3(0,.45,0),Vector3(0,.495,0),.115)
-   for y in [-.34,.185]:
-    pipe(g,WHITE,Vector3(0,y,0),Vector3(0,y+.024,0),.4)
+   var c="079ecb" if k==16 else "dc3317"
+   flask(g,c,k==16)
+   var neck=.346 if k==16 else .211
+   pipe(g,DARK,Vector3(0,.262,0),Vector3(0,.354,0),neck)
+   pipe(g,"9aabae",Vector3(0,.272,0),Vector3(0,.285,0),neck+.005)
+   pipe(g,WHITE,Vector3(0,.35,0),Vector3(0,.392,0),neck*.69)
+   pipe(g,c,Vector3(0,.39,0),Vector3(0,.462,0),.121)
+   pipe(g,DARK,Vector3(0,.457,0),Vector3(0,.473,0),.133)
+   for y in [-.326,-.296,.036]:
+    pipe(g,WHITE,Vector3(0,y,0),Vector3(0,y+.016,0),.391 if k==16 else .371)
    if k==16:
-    ball(g,WHITE,0,-.076,.194,.193,.196,.035)
-    shape(g,3,WHITE,Vector3(0,.015,.194),Vector3(.18,.099,.034))
+    ball(g,WHITE,0,-.14,.194,.193,.196,.035)
+    shape(g,3,WHITE,Vector3(0,-.052,.194),Vector3(.18,.099,.034))
    else:
     for s in [-1,1]:
-     box(g,"fffaad",s*.034,s*.056,.199,.085,.185,.029).rotation.z=-.49
+     box(g,"fffaad",s*.034,s*.056-.124,.184,.085,.185,.029).rotation.z=-.49
   18:
    var car=vehicle(2,LIME)
    car.reparent(g,false)
@@ -491,6 +539,10 @@ func batch(segment):
    mm.set_instance_color(i,part.material_override.albedo_color.darkened(.13))
   var node=MultiMeshInstance3D.new()
   node.multimesh=mm
+  if mesh==leaves: node.name="Trees"
+  if mesh==verge:
+   node.name="Grass"
+   node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   node.material_override=foliage if mesh==leaves or mesh==verge else landscape
   segment.add_child(node)
  for root in originals: root.free()
@@ -503,14 +555,14 @@ func landscape_material(is_foliage):
  return mat
 
 # Shared geometry for irregular crowns. Vertex colour bakes in canopy occlusion.
-func canopy():
+func canopy(distant=false):
  var st=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  var seedling=RandomNumberGenerator.new()
  seedling.seed=294
  var base=SphereMesh.new()
- base.radial_segments=12
- base.rings=7
+ base.radial_segments=7 if distant else 11
+ base.rings=3 if distant else 6
  var arrays=base.get_mesh_arrays()
  for index in arrays[Mesh.ARRAY_INDEX]:
   var v=arrays[Mesh.ARRAY_VERTEX][index]
@@ -518,8 +570,8 @@ func canopy():
   st.set_normal(v.normalized())
   st.set_uv(Vector2.ZERO)
   st.set_color(Color.WHITE.darkened(.45-.45*v.y))
-  st.add_vertex(v*(.81+.16*n))
- for j in 164:
+  st.add_vertex(v*((.99 if distant else .81)+.16*n))
+ for j in (0 if distant else 118):
   var y=seedling.randf_range(-1.,1.)
   var a=j*2.39996
   var axis=Vector3(cos(a)*sqrt(1-y*y),y,sin(a)*sqrt(1-y*y))
@@ -541,7 +593,7 @@ func grass():
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  var gen=RandomNumberGenerator.new()
  gen.seed=19
- for j in 1150:
+ for j in 810:
   var z=gen.randf_range(-10,10)
   var root=Vector3(gen.randf_range(-.39,.39),0,z)
   var height=gen.randf_range(.12,.43)*(.83+.29*sin(z*1.8))
