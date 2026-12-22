@@ -488,72 +488,31 @@ func dress(e,a,kit,accent,indoor):
  glass.set_shader_parameter("dye",Color(["148cc4","ff8312","e41244","424759","04c48b"][lens]))
  glass.set_shader_parameter("surroundings",preload("res://assets/garage.png") if indoor else preload("res://assets/tuscany.png"))
  visor.material_override=glass
- ball(skull,frame,0,.033,-.074,.2,.009,.124)
- helmet(skull,e[3],accent)
-# Longitudinal slots cut through a continuous outer shell. Recessed
-# foam behind the vents and a rolled edge give the openings thickness.
-func shell_mesh(model,liner):
- var key="helmet-%d-%s"%[model,liner]
- if contours.has(key): return contours[key]
- var surface=SurfaceTool.new()
- surface.begin(Mesh.PRIMITIVE_TRIANGLES)
- var channels=[7,5,9,11,5][model]
- var divisions=channels*8
- var bands=36
- var openings={}
- for i in divisions+1:
-  var u=float(i)/divisions
-  var a=(u-.5)*PI
-  var side=absf(u-.5)*2.
-  var aperture=[1.09,.83,1.19,1.16,.52][model]-.14*side
-  for j in bands+1:
-   var v=float(j)/bands
-   var b=(v-.5)*PI
-   var centre=absf(b+.074)
-   var cut=not liner and centre<aperture
-   var slot=absf(i%8-4.)
-   var lip=smoothstep(.0,.13,aperture-centre)*(1.-smoothstep(1.,2.8,slot))
-   var radial=.914 if liner else 1.-.058*lip
-   var profile=pow(maxf(0.,cos(b)),.79)
-   var x=sin(a)*profile*radial
-   var y=cos(a)*profile*radial
-   var z=sin(b)*radial
-   var tail=pow(maxf(z,0.),3.)
-   surface.set_uv(Vector2(u,v))
-   surface.add_vertex(Vector3(.5*x,.52*y-.082*z-.056*x*x,.5*z+tail*[.025,.09,0.,.024,.29][model]))
-   var vent=i%8 in [3,4] or (centre<aperture*.73 and i%8 in [2,5])
-   var brow=absf(b+1.23)<.12 and side>.12 and side<.74
-   if not liner and ((cut and vent) or brow): openings[i*(bands+1)+j]=true
- for i in divisions:
-  for j in bands:
-   var a=i*(bands+1)+j
-   if openings.has(a): continue
-   var b=a+bands+1
-   for index in [a,b,a+1,b,b+1,a+1]: surface.add_index(index)
- surface.generate_normals()
- contours[key]=surface.commit()
- return contours[key]
-
-func helmet(skull,model,trim):
- var shell=group(skull,Vector3(0,.055,.009))
- shell.rotation.x=-.055
- var paint=R.original(3,model)[0].left(6)
- var foam=ball(shell,"13161b",0,.0,0,.228,.186,.301)
- foam.mesh=shell_mesh(model,true)
- var cover=ball(shell,paint,0,.002,0,.228,.186,.301)
- cover.mesh=shell_mesh(model,false)
- paintable(cover,3)
- var band=tailored(shell,"helmet liner","12151a",[
-  [0,.54,.88,.13],[.15,.85,.996,.087],[.44,.979,.996,.04],
-  [.64,1.,1.,0],[.85,.94,.98,0],[1,.65,1.,0]],
-  Vector3(0,-.007,.014),Vector3(.218,.063,.272))
- band.rotation.x=.175
- for side in [-1,1]:
-  var rail=ball(shell,paint,side*.091,-.003,.009,.043,.027,.194)
-  rail.rotation.x=.161
-  paintable(rail,3)
-  ball(shell,trim,side*.111,-.002,.007,.004,.005,.089).rotation.x=.161
-  ball(shell,"bcc5ca",side*.053,-.017,.133,.037,.009,.009).rotation.y=side*.51
+ if e[3]==4:
+  visor.scale=Vector3(.229,.098,.224)
+  visor.position=Vector3(0,-.002,-.07)
+  visor.name="IntegratedVisor"
+  glass.set_shader_parameter("dye",Color(["415461","ae6e3c","833f4e","222633","247065"][lens]))
+ else:
+  ball(skull,frame,0,.033,-.074,.2,.009,.124)
+ helmet(skull,e[3])
+const Helmet=preload("kit/helmet.gd")
+func helmet(skull,model):
+ var shell=group(skull)
+ shell.name="Helmet"
+ var foam=box(shell,"11141b",0,0,0,1,1,1)
+ foam.mesh=Helmet.mesh(model,true)
+ var cover=box(shell,WHITE,0,0,0,1,1,1)
+ cover.mesh=Helmet.mesh(model,false)
+ var coat=ShaderMaterial.new()
+ coat.shader=preload("kit/helmet.gdshader")
+ coat.set_shader_parameter("original",Color(R.original(3,model)[0]))
+ coat.set_shader_parameter("model",model)
+ cover.material_override=coat
+ finishes[3].append(coat)
+ if model!=4:
+  for side in [-1,1]:
+   ball(shell,"879197",side*.052,.038,.127,.039,.008,.009).rotation.y=side*.51
 
 # Per-rider materials keep previews independent of the purchased finish.
 var finishes=[[],[],[],[],[]]

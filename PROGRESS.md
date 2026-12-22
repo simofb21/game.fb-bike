@@ -80,3 +80,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Ripristinati posizione, inseguimento, orientamento e campo visivo di gara del commit 2cac609. Confermati allineamento centrale e altezza con test e immagine di gara.
 - Conservate le proporzioni della Aero. Sei geometrie derivate con foderi ribassati, raccordi e sezioni diversi. Da Crono con posteriore lenticolare, trama in carbonio, forcella rossa, prolunghe e appoggi per gli avambracci. Il disco resta sulla Crono cambiando cerchio. Prezzi e statistiche invariati.
 - tools/capture.sh --models per confronti temporanei di profili e caschi. tools/test.sh con 20.606 controlli superati, tools/package-web.sh completato. I riferimenti fotografici restano fuori dal progetto.
+
+### Caschi 3D
+- Calotte distinte, aperture sagomate e inserto interno per Aero e Ventilato. Crono con coda rastremata, copertura delle orecchie e visiera integrata.
+- Godot 4.7 Compatibility, 20 616 controlli superati, pacchetto web generato. Verificate catture laterali, posteriori e in posizione da crono. Le aperture sono ritagli dello shader e le forme sono ricostruzioni procedurali.

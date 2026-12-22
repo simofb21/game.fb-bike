@@ -46,6 +46,6 @@ static func original(c,i):
   0: base=COLORS[[8,1,7,12,4,9,6,14,15,10][i]]
   1: base=["a6b0bd","505565","202531","333847","524734"][i]
   2: base=["f5f4ed","161b25","f5f4ed","a6b0bd","f5f4ed","f5f4ed"][i]
-  3: base=["263143","bcc8d2","b63723","20c498","7f94ac"][i]
+  3: base=["263143","a7abb7","b63723","f1e8d2","eeeef2"][i]
   4: base="213449" if i==0 else COLORS[i]
  return [base+"ff","baff19ff",0,EMPTY_GRID]

@@ -261,6 +261,10 @@ func scene_test():
   main.catalog(c)
   for j in R.NAMES[c].size():
    main.cycle(1)
+   if c==3:
+    var head=main.rider.body.get_node("Head")
+    check(head.has_node("IntegratedVisor")==(main.index==4),"integrated time trial shield")
+    check(main.rider.finishes[3][0].get_shader_parameter("model")==main.index,"helmet finish follows model")
    if c==0:
     check(main.rider.wheels[1].has_node("CarbonDisc")==(main.index==9),"rear disc only on time trial bike")
    check(main.index==(j+2)%R.NAMES[c].size() if c!=0 else main.index==(j+3)%10,"browse "+str(c))

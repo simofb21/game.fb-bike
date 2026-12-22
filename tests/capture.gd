@@ -166,13 +166,36 @@ func models():
   for i in range(3 if category==0 else 0,game.available.size()):
    game.select_item(i)
    game.inspect_model()
-   game.angle=PI/2 if category==0 else 2.19
+   game.angle=PI/2 if category==0 else 2.34
+   game.store_camera()
+   await process_frame
    await process_frame
    await capture("review-model%d-%d"%[category,i])
    if category==3:
-    game.angle=1.41
+    game.angle=PI/2
+    game.store_camera()
+    await process_frame
     await process_frame
     await capture("review-helmet%d"%i)
+    game.angle=.26
+    game.store_camera()
+    await process_frame
+    await process_frame
+    await capture("review-back%d"%i)
+ game.p.owned.append_array(["0-9","3-4"])
+ game.p.equip=[9,0,0,4,0]
+ game.workshop()
+ game.inspect_model()
+ game.angle=1.86
+ game.store_camera()
+ await process_frame
+ await process_frame
+ await capture("review-chrono-fit")
+ game.p.first=false
+ game.start()
+ game.set_process(false)
+ game._process(.01)
+ await capture("review-rear")
  game.queue_free()
  await process_frame
  quit()
