@@ -607,7 +607,8 @@ func set_sex(female):
  look(true)
 func look(zoom=true):
  portrait=zoom
- angle=PI if zoom else 2.56
+ if state!="look" and not (state=="glasses" and not glasses_catalog):
+  angle=PI if zoom else 2.56
  clear("look")
  preview(p.equip)
  rect(0,0,514,720)
@@ -640,7 +641,7 @@ func open_glasses(from_catalog=false):
  if not from_catalog and p.equip[3]==R.CRONO_HELMET: return
  glasses_catalog=from_catalog
  if not from_catalog: shopping=false
- angle=2.86
+ if from_catalog or state!="look": angle=2.86
  tint_preview=p.look[7]
  var initial=p.glasses
  if shopping and p.equip[3]!=R.CRONO_HELMET:

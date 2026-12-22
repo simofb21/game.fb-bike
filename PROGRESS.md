@@ -148,3 +148,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Accento #45d675 per interfaccia, dettagli 3D e inchiostro predefinito. In Officina il ColorPicker HSV di Godot gestisce colore e inchiostro con anteprima immediata. Copertura separata da 0 a 255, formato dei salvataggi invariato.
 - tools/test.sh ha superato 21.036 controlli. Verifica visiva con tools/capture.sh --review a 1280×720, inclusa la separazione fra selettore e copertura. Nessuna prova su dispositivo touch fisico.
 - tools/package-web.sh ha verificato il pacchetto Web da 10 file.
+
+## 2026-12-22 — Rotazione del ciclista
+- La configurazione mantiene l’angolo durante le modifiche, anche passando agli occhiali dal viso. All’ingresso da altri menu si usa ancora l’angolo iniziale. Lo zoom automatico per altezza e corporatura resta attivo.
+- tools/test.sh con 21.046 controlli superati, inclusi cambi consecutivi di capelli, viso, corporatura e occhiali dopo la rotazione. tools/package-web.sh ha verificato il pacchetto da 10 file. Verifica automatizzata in Godot, senza prova manuale nel browser.

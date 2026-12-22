@@ -453,6 +453,14 @@ func scene_test():
  main.set_sex(true)
  check(main.rider.female and main.rider.body.get_node("Head/Face").mesh!=default_face,"female face geometry")
  check(main.p.coins==balance and main.p.look==original_look,"switch preserves customization")
+ main.turn(1.7)
+ var face_angle=main.angle
+ for feature in [2,3,4,0,1,5,6,4]:
+  var old_value=main.p.look[feature]
+  main.modify(feature)
+  check(main.p.look[feature]!=old_value and main.angle==face_angle,"editing preserves rotation")
+ main.set_sex(false)
+ check(main.angle==face_angle,"rider switch preserves rotation")
  main.look(false)
  check(main.rider.body.has_node("Head/Helmet"),"helmet restored for full view")
  for female in [true,false]:
@@ -471,12 +479,15 @@ func scene_test():
  main.p.look=original_look
  main.look()
  var before=main.p.duplicate(true)
+ main.turn(-.6)
+ face_angle=main.angle
  main.open_glasses()
  for model in R.GLASSES.size():
   main.show_glasses(model)
   var glasses=main.rider.body.get_node("Head/Glasses")
   check(glasses.material_override.get_shader_parameter("model")==model,"preview lens shape")
  main.cycle_tint()
+ check(main.angle==face_angle,"glasses preserve face rotation")
  check(main.p==before,"preview never charges or changes rider")
  main.p.equip[3]=R.CRONO_HELMET
  main.look()
