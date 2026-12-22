@@ -18,6 +18,21 @@ func launch():
   return
  game.p.settings[1]=2
  game.quality()
+ if "--glasses" in OS.get_cmdline_user_args():
+  game.p.coins=600
+  game.open_glasses()
+  for i in game.R.GLASSES.size():
+   game.show_glasses(i)
+   await process_frame
+   await process_frame
+   await capture("review-glasses%d"%i)
+  game.p.equip[3]=game.R.CRONO_HELMET
+  game.look(true)
+  await process_frame
+  await process_frame
+  await capture("review-glasses-crono")
+  quit()
+  return
  if "--models" in OS.get_cmdline_user_args():
   await models()
   return

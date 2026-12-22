@@ -1,4 +1,5 @@
 extends "res://scripts/art.gd"
+var glasses_model=0
 var legs=[]
 var arms=[]
 var wheels=[]
@@ -453,7 +454,8 @@ func dress(e,a,kit,accent,indoor):
  for i in a[3]+1:
   ball(skull,hair,0,-.027-i*.039,.109+i*.026,.057+.029*a[4],.083,.076)
  var lens=a[7] if a.size()>7 else 0
- var frame=["d8dcde","ffbc48",WHITE,"9298a1","9fff9c"][lens]
+ var integrated=e[3]==R.CRONO_HELMET
+ var frame=["dfb459" if lens!=3 else "1a1b22","17191e","292930","f6f7fa","17171c"][glasses_model]
  for s in [-1,1]:
   ball(skull,skin,s*.086,-.013,.018,.024,.059,.034).rotation.x=.23
   ball(skull,Color(skin).darkened(.32).to_html(false),s*.096,-.012,.018,.006,.039,.021).rotation.x=.23
@@ -464,24 +466,54 @@ func dress(e,a,kit,accent,indoor):
   pipe(skull,bib,Vector3(s*.081,-.079,-.039),buckle,.009)
   pipe(skull,bib,buckle,Vector3(s*.023,-.117,-.061),.01)
   ball(skull,"42444a",s*.081,-.079,-.039,.014,.019,.016)
-  pipe(skull,frame,Vector3(s*.092,.015,-.062),Vector3(s*.09,.016,.026),.012)
- # Wraparound, mirrored shield with an upper frame.
- var visor=tailored(skull,"visor","0c3953",[
-  [0,.7,.54,-.055],[.12,.88,.68,-.022],[.58,1.,.727,0],
-  [.92,1.,.746,0],[1,.94,.73,.004]],Vector3(0,.004,-.074),Vector3(.191,.06,.154))
+  if not integrated:
+   var wire=glasses_model==0
+   var hinge=Vector3(s*.088,.015,-.068)
+   var temple=Vector3(s*.095,.018,-.019)
+   var width=.0024 if wire else (.016 if glasses_model==1 else .011)
+   pipe(skull,frame,hinge,temple,width)
+   pipe(skull,"18191d" if wire else frame,temple,Vector3(s*.092,.015,.029),.004 if wire else .007)
+   if glasses_model>=2:
+    var temple_trim=["","","8b9297","20232a","da3228"][glasses_model]
+    pipe(skull,temple_trim,hinge.lerp(temple,.27),hinge.lerp(temple,.48),width+.001)
+ var visor
+ if integrated:
+  visor=tailored(skull,"visor","0c3953",[
+   [0,.7,.54,-.055],[.12,.88,.68,-.022],[.58,1.,.727,0],
+   [.92,1.,.746,0],[1,.94,.73,.004]],Vector3(0,-.002,-.07),Vector3(.229,.098,.224))
+  visor.name="IntegratedVisor"
+ else:
+  visor=MeshInstance3D.new()
+  visor.mesh=glasses_surface()
+  visor.name="Glasses"
+  skull.add_child(visor)
  var glass=ShaderMaterial.new()
  glass.shader=preload("kit/lens.gdshader")
- glass.set_shader_parameter("dye",Color(["148cc4","ff8312","e41244","424759","04c48b"][lens]))
+ glass.set_shader_parameter("model",-1 if integrated else glasses_model)
+ glass.set_shader_parameter("rim",Color(frame))
+ glass.set_shader_parameter("original",not integrated and lens==5)
+ glass.set_shader_parameter("dye",Color("415461" if integrated else ["148cc4","ff8312","e41244","424759","04c48b","ffffff"][lens]))
  glass.set_shader_parameter("surroundings",preload("res://assets/garage.png") if indoor else preload("res://assets/tuscany.png"))
  visor.material_override=glass
- if e[3]==4:
-  visor.scale=Vector3(.229,.098,.224)
-  visor.position=Vector3(0,-.002,-.07)
-  visor.name="IntegratedVisor"
-  glass.set_shader_parameter("dye",Color(["415461","ae6e3c","833f4e","222633","247065"][lens]))
- else:
-  ball(skull,frame,0,.033,-.074,.2,.009,.124)
  helmet(skull,e[3])
+# Curved optical surface shared across riders. The lens shader cuts the outline.
+static var eyewear_mesh
+static func glasses_surface():
+ if eyewear_mesh: return eyewear_mesh
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for i in 65:
+  var x=i/32.-1.
+  for y in [-1.,1.]:
+   st.set_normal(Vector3(1.46*x,.16*y,-1).normalized())
+   st.set_uv(Vector2(x,y))
+   st.add_vertex(Vector3(.092*x,.003+.038*y,-.136+.069*x*x))
+  if i:
+   var j=2*i
+   for k in [j-2,j,j-1,j-1,j,j+1]: st.add_index(k)
+ eyewear_mesh=st.commit()
+ return eyewear_mesh
+
 const Helmet=preload("kit/helmet.gd")
 func helmet(skull,model):
  var shell=group(skull)

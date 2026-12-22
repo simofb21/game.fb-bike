@@ -115,3 +115,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ### Riavvio con porta occupata
 - Fermato il server lasciato attivo nella prova precedente. Il comando Linux riutilizza il server della stessa cartella builds, altrimenti cerca una porta libera da 8080 a 8099. Una porta diversa implica un’origine diversa per i salvataggi del browser.
 - tests/server.py superato con gioco e demo sulla stessa porta, prima su 8080 e poi su 8081 con un altro server su 8080. I processi di prova sono stati chiusi. tools/test.sh con 20.854 controlli superati, tools/package-web.sh e build demo con ZIP verificati. Prove locali su Linux.
+
+### Occhiali del ciclista
+- Cinque modelli procedurali ispirati ai riferimenti forniti, tinta originale e cinque alternative. Prezzi iniziali in FB scelti secondo l’ordine richiesto. Da vista incluso, Deka 100, Sutor 200, Icons 350, K 500. Le immagini di riferimento restano fuori dal repository.
+- Anteprima ruotabile e acquisto da Ciclista. Il casco Crono blocca le modifiche e mostra la visiera integrata. Modello e tinta tornano cambiando casco. Articoli disponibili in demo dopo il cambio del casco.
+- Godot 4.7 Compatibility, tools/test.sh con 20.894 controlli superati, tools/package-web.sh e build demo verificate. Controllate le sei catture native e il percorso touch emulato fino a Icons in Chromium. Nessuna prova fisica su telefono. Forme e riflessi sono approssimazioni grafiche.

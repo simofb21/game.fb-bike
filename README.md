@@ -28,7 +28,7 @@ Dopo la [configurazione iniziale](docs/DEVELOPMENT.md), esegui dalla radice del 
 ./build.sh --dev-demo --run
 ```
 
-Il comando tenta di aprire il browser. Se necessario, apri il link indicato nel terminale e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
+Il comando tenta di aprire il browser. Se necessario, apri il link indicato nel terminale e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Anche i cinque modelli di occhiali sono sbloccati. Per provarli monta un casco diverso dal Crono, poi apri **Ciclista → Occhiali**. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
 
 La demo salta il tutorial e usa un profilo temporaneo. Ricaricando la pagina riparti dalla configurazione iniziale. La carriera normale rimane intatta.
 
@@ -114,7 +114,23 @@ Le divise hanno sei tagli, dalla maglia estiva al body da cronometro. Il modello
 
 La prima bici è la **FB-BIKE Acciaio**. Nel Negozio puoi vedere la bici da sola. L’Officina si apre sulla vista anteriore a tre quarti del ciclista. Il pulsante **3D** ingrandisce il modello, che puoi ruotare con le frecce o trascinando. Nella vista 3D della bici, scegli **Manubrio** per esaminare leve e impugnature. **Vista intera** ripristina l’angolo precedente. Premi Esc o il pulsante in alto a sinistra per tornare alla selezione. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
 
-Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Nel negozio scorri il catalogo con la barra verticale o la rotellina. In Ciclista scegli tra cinque colori di occhiali con anteprima ravvicinata. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
+Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Nel negozio scorri il catalogo con la barra verticale o la rotellina. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
+
+### Occhiali
+
+Apri **Ciclista → Occhiali**, scegli il modello e trascina sul volto per ruotare l’anteprima. Puoi usare la tinta originale o scegliere Oceano, Ambra, Rubino, Fumo o Giada. Cambiare tinta è gratuito. Solo la conferma applica la scelta e addebita il prezzo di un modello nuovo.
+
+| Modello | Prezzo |
+| --- | ---: |
+| Da vista | Incluso |
+| Deka | 100 FB |
+| Sutor | 200 FB |
+| Icons | 350 FB |
+| K | 500 FB |
+
+![Anteprima degli occhiali Deka nel menu Ciclista](promo/glasses.png)
+
+Il casco Crono ha la visiera integrata. Per cambiare occhiali monta un altro casco in **Officina → Caschi**. Ritroverai il modello e la tinta scelti in precedenza. Puoi usare qualsiasi bici, anche la Da Crono.
 
 Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 1.000 km. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
 

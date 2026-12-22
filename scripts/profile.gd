@@ -1,8 +1,8 @@
 extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
-const LOOK_LIMITS=[5,3,4,4,3,3,3,5]
-const DEFAULT={"version":3,"designs":{},"collected":0,"last_coins":0,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,0],"settings":[0,1,7,3,7,1],"first":true}
+const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
+const DEFAULT={"version":3,"glasses":0,"designs":{},"collected":0,"last_coins":0,"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -12,6 +12,7 @@ func _init(developer_demo=OS.has_feature("dev_demo")):
  if not demo: return
  p.first=false
  p.coins=99999
+ for i in range(1,R.GLASSES.size()): p.owned.append("glasses-%d"%i)
  for c in R.NAMES.size():
   p.equip[c]=R.NAMES[c].size()-1
   for i in range(1,R.NAMES[c].size()):
@@ -30,7 +31,7 @@ func read_save():
   return
  for k in DEFAULT:
   var v=raw.get(k)
-  if k!="version" and typeof(DEFAULT[k])==TYPE_INT and typeof(v)==TYPE_FLOAT and v>=0 and v<1e15: p[k]=int(v) if k in ["runs","coins","powers","collected","last_coins"] else v
+  if k!="version" and typeof(DEFAULT[k])==TYPE_INT and typeof(v)==TYPE_FLOAT and v>=0 and v<1e15: p[k]=int(v) if k in ["runs","coins","powers","collected","last_coins","glasses"] else v
   elif typeof(v)==TYPE_BOOL and k=="first": p.first=v
   elif typeof(v)==TYPE_ARRAY and typeof(DEFAULT[k])==TYPE_ARRAY:
    if k in ["owned","awards"]:
@@ -42,6 +43,7 @@ func read_save():
      if typeof(v[i])==TYPE_FLOAT and v[i]>=0 and v[i]<limits[k][i]: p[k][i]=int(v[i])
  for i in 5:
   if not owned(i,p.equip[i]): p.equip[i]=0
+ if raw.get("glasses",0)!=p.glasses or not owns_glasses(p.glasses): p.glasses=0
  var designs=raw.get("designs")
  if typeof(designs)==TYPE_DICTIONARY:
   for c in 5:
@@ -70,6 +72,20 @@ func save():
  error=DirAccess.rename_absolute(PATH+".tmp",PATH)!=OK
 func owned(c,i):
  return i==0 or ("%d-%d"%[c,i]) in p.owned or (R.PRICES[c][i]<0 and p.total>=-1000*R.PRICES[c][i])
+func owns_glasses(i):
+ return i>=0 and i<R.GLASSES.size() and (i==0 or "glasses-%d"%i in p.owned)
+func choose_glasses(i,tint):
+ if locked or p.equip[3]==R.CRONO_HELMET: return false
+ if i<0 or i>=R.GLASSES.size() or tint<0 or tint>=LOOK_LIMITS[7]: return false
+ var cost=0 if owns_glasses(i) else R.GLASSES_PRICES[i]
+ if cost>p.coins: return false
+ var previous=p.duplicate(true)
+ if not owns_glasses(i):
+  p.coins-=cost
+  p.owned.append("glasses-%d"%i)
+ p.glasses=i
+ p.look[7]=tint
+ return commit_change(previous)
 func choose(c,i):
  if locked: return false
  var previous=p.duplicate(true)

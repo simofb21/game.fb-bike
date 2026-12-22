@@ -95,7 +95,12 @@ func preview(e):
  if rider: rider.queue_free()
  rider=Rider.new()
  add_child(rider)
- rider.setup(e,p.look,true,p.designs,state!="ride")
+ var appearance=p.look.duplicate()
+ rider.glasses_model=p.glasses
+ if state=="glasses":
+  appearance[7]=tint_preview
+  rider.glasses_model=glasses_preview
+ rider.setup(e,appearance,true,p.designs,state!="ride")
  if state in ["workshop","paint"]:
   rider.phase=-1.24 if not closeup else (-.17 if category==0 else .54)
   rider.animate(0,0,0,0,false,false)
@@ -318,6 +323,7 @@ func _input(e):
   if e.keycode==KEY_ESCAPE:
    if state=="inspect": display()
    elif state=="paint": display()
+   elif state=="glasses": look(true)
    elif state=="pause": resume()
    elif state=="ride": pause()
    elif state!="home": home()
@@ -336,7 +342,7 @@ func _input(e):
   if state=="ride" and d.length()>45:
    race.action(signi(int(d.x)) if absf(d.x)>absf(d.y) else (2 if d.y<0 else 3))
    gesture=null
-  elif state=="inspect" or (state in ["workshop","look","paint"] and gesture.x>530):
+  elif state=="inspect" or (state in ["workshop","look","paint","glasses"] and gesture.x>530):
    turn(d.x*.009/.44)
    gesture=e.position
 func _process(dt):
@@ -353,13 +359,13 @@ func _process(dt):
  if state in ["workshop","paint","inspect"]:
   store_camera()
   return
- if state=="look" and portrait:
+ if state=="glasses" or (state=="look" and portrait):
   var head=rider.body.get_node("Head").global_position
   cam.position=head+Vector3(sin(angle),.065,cos(angle))
   cam.look_at(head)
-  cam.fov=27
-  cam.h_offset=-.17
-  cam.v_offset=-.04
+  cam.fov=19 if state=="glasses" else 27
+  cam.h_offset=-.12 if state=="glasses" else -.17
+  cam.v_offset=0. if state=="glasses" else -.04
   return
  if state!="ride":
   var a=angle+.09*sin(clock*.45) if state=="home" else angle
@@ -562,14 +568,63 @@ func look(zoom=false):
   var name=t(["@skin","@face","@hair_colour","@length","@hairstyle","@height","@build"][i])
   var value=str(p.look[i]+1) if i<6 else t(["@lean","@athletic","@strong"][p.look[i]])
   button(name+"     /     "+value,47,105+63*i,420,54,modify.bind(i))
- button(t("@glasses")+"     /     "+t(["@ocean","@amber","@ruby","@smoke","@jade"][p.look[7]]),47,546,420,54,modify.bind(7))
+ if p.equip[3]==R.CRONO_HELMET:
+  var note=label("",47,542,420,68,20,"ffce57")
+  note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+  note.text=t("@change_helmet")
+ else:
+  button(t("@glasses")+"     /     "+t(R.GLASSES[p.glasses]),47,546,420,54,open_glasses)
  back()
  button("@workshop",230,628,237,57,workshop)
  rotate_buttons()
+var glasses_preview=0
+var tint_preview=0
+const TINTS=["@ocean","@amber","@ruby","@smoke","@jade","@factory_tint"]
+func open_glasses():
+ if p.equip[3]==R.CRONO_HELMET: return
+ angle=2.86
+ tint_preview=p.look[7]
+ show_glasses(p.glasses)
+func show_glasses(model):
+ if p.equip[3]==R.CRONO_HELMET: return
+ if model!=glasses_preview: tint_preview=p.look[7] if model==p.glasses else TINTS.size()-1
+ glasses_preview=model
+ clear("glasses")
+ preview(p.equip)
+ panel(514)
+ dash("@glasses",42,20,255,65,41,display_face)
+ badge(311,29)
+ for i in R.GLASSES.size():
+  var status=t("@equipped") if p.glasses==i else (t("@owned") if profile.owns_glasses(i) else "%d FB"%R.GLASSES_PRICES[i])
+  var y=103+i*65
+  var selected=i==model
+  button("",42,y,430,56,show_glasses.bind(i),selected)
+  dash(R.GLASSES[i],60,y,185,56,23,number_face,INK if selected else "ffffff")
+  dash(status,244,y,209,56,19,text_face,INK if selected else MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
+ button(t("@colour")+"    /    "+t(TINTS[tint_preview]),42,442,430,56,cycle_tint)
+ var cost=0 if profile.owns_glasses(model) else R.GLASSES_PRICES[model]
+ if profile.error: label("@save_error",42,505,465,52,17,"ff8963")
+ if cost>p.coins:
+  label(t("@shortfall")+"   %d FB"%(cost-p.coins),42,553,430,56,22,"ffce57")
+ elif cost>0:
+  button(t("@buy_equip")+"    /    %d FB"%cost,42,553,430,56,apply_glasses,true)
+ elif p.glasses!=model or p.look[7]!=tint_preview:
+  button("@apply",42,553,430,56,apply_glasses,true)
+ else: label("@equipped",42,553,430,56,22,LIME)
+ button("‹   "+t("@rider"),42,628,207,57,look.bind(true))
+ button("@workshop",264,628,208,57,workshop)
+ rotate_buttons()
+func cycle_tint():
+ tint_preview=(tint_preview+1)%TINTS.size()
+ show_glasses(glasses_preview)
+func apply_glasses():
+ profile.choose_glasses(glasses_preview,tint_preview)
+ show_glasses(glasses_preview)
 func modify(i):
+ if i<0 or i>=7: return
  p.look[i]=(p.look[i]+1)%profile.LOOK_LIMITS[i]
  profile.save()
- look(i<5 or i==7)
+ look(i<5)
 func stats():
  clear("stats")
  rect(0,0,544,720)

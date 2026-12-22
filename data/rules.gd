@@ -8,6 +8,9 @@ const SPEED=40.
 const MAX_SPEED=82.
 const FLAT_LIMIT=50.
 const MILE=[1,5,10,25,50,100,250,500,1000]
+const CRONO_HELMET=4
+const GLASSES=["@prescription","Deka","Sutor","Icons","K"]
+const GLASSES_PRICES=[0,100,200,350,500]
 const CATEGORY=["@bikes","@wheels","@shoes","@helmets","@kits"]
 const NAMES=[
 ["Acciaio","Alluminio","Endurance","Aero","Climb","Y","Ostrica","V5","SL","Da Crono"],
