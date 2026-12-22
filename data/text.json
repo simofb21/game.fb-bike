@@ -101,12 +101,12 @@
     "Collect the gold coin for the shop."
   ],
   "@bottle_guide": [
-    "Borraccia blu   +36%. A zero la corsa termina.",
-    "Blue bottle   +36%. At zero your ride ends."
+    "Borraccia blu   +20%. A zero la corsa termina.",
+    "Blue bottle   +20%. At zero your ride ends."
   ],
   "@gel_guide": [
-    "Gel rosso   +125 W. I bonus si attivano da soli.",
-    "Red gel   +125 W. Bonuses activate automatically."
+    "Gel rosso   +18% di energia e +125 W per 7 s.",
+    "Red gel   +18% energy and +125 W for 7 s."
   ],
   "@paused": [
     "Pausa",

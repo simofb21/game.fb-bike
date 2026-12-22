@@ -50,7 +50,7 @@ La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle im
 
 ## Una corsa senza traguardo
 
-Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 42 km/h a 330 W. In discesa puoi superare i 50 km/h anche senza pedalare. La barra indica la riserva disponibile.
+Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 36,3 km/h a 245 W, con la configurazione da crono di riferimento circa 40,9 km/h agli stessi watt. In discesa puoi superare i 50 km/h anche senza pedalare. Sotto il 60% di riserva perdi gradualmente potenza. A zero ti fermi. Nei primi 2,4 km il tempo simulato accelera da 1× a 1,7×. I comandi e i bonus seguono il tempo reale.
 
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.
@@ -66,8 +66,8 @@ I bonus si attivano appena li raccogli. La borraccia ricarica l'energia senza in
 
 | Bonus | Cosa cambia |
 | --- | --- |
-| Borraccia | Recuperi 36 punti di riserva su 100. |
-| Boccettino | Per 7 secondi aumenti la potenza disponibile di 125 W. Rimani vulnerabile al traffico. |
+| Borraccia | Recuperi 20 punti di riserva su 100. |
+| Boccettino | Recuperi 18 punti di riserva. Per 7 secondi aumenti la potenza disponibile di 125 W. Rimani vulnerabile al traffico. |
 | Ammiraglia | Segui la scia dell'auto di squadra per 9 secondi. Consumi meno e il percorso viene liberato. |
 | Discesa | Per 5 secondi diminuiscono la resistenza aerodinamica in discesa e il consumo della riserva. |
 | Ali | Voli per 8 secondi sopra gli ostacoli e puoi cambiare corsia per raccogliere monete in aria. |

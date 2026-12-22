@@ -4,9 +4,15 @@ const TYPES=["rival","slow","car","van","truck","moto","scooter","hole","cone","
 var stats=R.stats([0,0,0,0,0])
 var meters=0.
 var time=0.
+var ride_time=0.
+var pace=1.
+var safe_lane=0
+var missed_supply=false
+const TOP=preload("res://data/rules.gd").TOP_EQUIPMENT
+static var reference=R.stats(TOP)
 var speed=R.SPEED
 var peak=R.SPEED
-var watts=330.
+var watts=R.CRUISE_WATTS
 var energy=100.
 var drink=0.
 var coins=0
@@ -50,28 +56,38 @@ static func grade(d):
  var i=floori(sector)
  return lerpf(GRADES[i],GRADES[(i+1)%GRADES.size()],smoothstep(0.,1.,sector-i))
 
+static func progression(distance):
+ return clampf(distance/R.PROGRESSION_METERS,0.,1.)
+
+static func time_scale(distance):
+ return lerpf(1.,R.MAX_TIME_SCALE,progression(distance))
+
 func pedal(dt,slope):
  var v=speed/3.6
  var mass=70.+stats[0]
- var effort=330.+64.*smoothstep(0.,.059,slope)
- effort+=stats[5]*2.*smoothstep(.0,.04,slope)
+ # Estimated effort at the pedals. The GPX contains elevation but no power samples.
+ var effort=lerpf(R.CRUISE_WATTS,R.CLIMB_WATTS,smoothstep(0.,.07,slope))
  if power==1: effort+=R.GEL_WATTS
- if energy<15.: effort*=.76+.24*energy/15.
- # Ease off as the descent carries the bike past pedalling speed.
- watts=effort*(1.-smoothstep(47.,65.,speed)*smoothstep(.0,.035,-slope))
- var drag_area=.305-.0032*stats[1]
+ var fatigue=smoothstep(0.,60.,energy)
+ effort*=.36+.64*fatigue
+ var coast=smoothstep(42.,60.,speed)*smoothstep(0.,.035,-slope)
+ watts=effort*(1.-coast)
+ # Still air, reference time-trial setup. Equipment changes losses, not rider watts.
+ var drag_area=.235+.005*(reference[1]-stats[1])
  if power==2: drag_area*=.66
  if slope<0.:
-  drag_area*=1.-.009*stats[6]
+  drag_area*=1.+.008*(reference[6]-stats[6])
   if power==3: drag_area*=.74
  if power==4: drag_area*=.81
- var drive=watts*.975/maxf(2.,v)
- var rolling=.0042-.00007*stats[2]
+ var rolling=.0035+.0001*(reference[2]-stats[2])
  var resistance=mass*9.81*(slope+rolling)/sqrt(1.+slope*slope)+.6*drag_area*v*v
- var acceleration=(drive-resistance)/(mass+2.-.16*stats[3])
+ var efficiency=.975+.001*stats[5]*smoothstep(0.,.04,slope)
+ var acceleration=(watts*efficiency/maxf(1.,v)-resistance)/(mass+2.-.16*stats[3])
  if low>0 and slope<0 and acceleration>0: acceleration*=1.+R.TUCK_DESCENT
+ # Preserve momentum over a crest. The final reserve tapers speed even downhill.
  var limit=lerpf(R.FLAT_LIMIT,R.MAX_SPEED,smoothstep(0.,.08,-slope))
- speed=clampf(speed+acceleration*3.6*dt,0.,limit)
+ var ceiling=minf(maxf(limit,speed),R.MAX_SPEED*clampf(energy/22.,0.,1.))
+ speed=clampf(speed+acceleration*3.6*dt,0.,ceiling)
 func action(a):
  if a==1 or a==-1: lane=clampi(lane+a,-1,1)
  if a==2 and jump<=0 and low<=0 and power!=4: jump=.86
@@ -81,33 +97,39 @@ func add(k,l,d,rate=1.,air=false):
  items.append({"k":k,"l":l,"d":d,"rate":rate,"air":air})
 func generate():
  while next<meters+145:
-  var difficulty=clampf(next/1600,0,1)
-  var safe=rng.randi_range(-1,1)
-  var side=wrapi(safe+1,-1,2)
+  var difficulty=progression(next)
+  # The indicated opening moves at most one lane, including at maximum pace.
+  var safe=safe_lane
+  if rng.randf()<.58+.35*difficulty:
+   safe=0 if safe_lane!=0 else (-1 if rng.randi()%2==0 else 1)
+  var side=wrapi(safe+(1 if rng.randi()%2 else -1),-1,2)
   var kind=rng.randi_range(0,14)
   if waves<6:
    kind=[2,6,4,7,5,3][waves]
    side=[0,-1,1,0,1,-1][waves]
-   safe=wrapi(side+1,-1,2)
+   safe=[1,0,-1,-1,0,1][waves]
   elif waves%3==0: kind=rng.randi_range(2,6)
+  safe_lane=safe
   var rate=1.5 if kind in [0,2,3,4,5,6] else (.76 if kind==1 else 1.)
   add(kind,side,next,rate)
   var other=-safe-side
-  if waves==0 or waves%4==2:
+  if waves==0 or waves%7==2:
    add(21,other,next)
-  elif rng.randf()<.32+.54*difficulty:
+  elif rng.randf()<.65+.35*difficulty:
    add(rng.randi_range(7,14),other,next)
   for i in 5: add(15,safe,next-8+i*3)
-  if waves%2==0:
+  if waves%3==0:
    var roll=rng.randi_range(1,100)
    var b=0
    while b<4 and roll>R.WEIGHTS[b]:
     roll-=R.WEIGHTS[b]
     b+=1
    if b==3 and grade(next+8)>-.04: b=0
-   add(16+b,safe,next+8)
+   if missed_supply and b>1: b=0
+   missed_supply=b>1
+   add(16+b,safe,next-3)
   waves+=1
-  next+=36. if waves<6 else lerpf(46.,34.,difficulty)+rng.randf()*7
+  next+=lerpf(34.,29.,difficulty)+rng.randf()*2.
 func collect(b):
  bonuses+=1
  events.append(b)
@@ -115,6 +137,7 @@ func collect(b):
   drink=1.45
   energy=minf(100,energy+R.WATER)
   return
+ if b==1: energy=minf(100.,energy+R.GEL_ENERGY)
  if power==4 and b!=4: return
  if power in [2,4]: grace=1.
  power=b
@@ -126,13 +149,17 @@ func collect(b):
 func tick(dt):
  if end!="": return
  time+=dt
+ # Real seconds drive input and bonus expiry. Simulated seconds drive the bike.
+ pace=1. if tutorial else time_scale(meters)
+ var ride_dt=dt*pace
+ ride_time+=ride_dt
  var slope=grade(meters)
- pedal(dt,slope)
+ pedal(ride_dt,slope)
  drink=maxf(0,drink-dt)
  bump=maxf(0,bump-dt)
  peak=maxf(peak,speed)
- meters+=speed*dt/3.6
- energy=maxf(0,energy-dt*(.21+watts/315.)*(.85+stats[0]*.013-stats[2]*.019)*R.COST[power])
+ meters+=speed*ride_dt/3.6
+ energy=maxf(0,energy-ride_dt*(.46+watts/305.)*(.85+stats[0]*.013-stats[2]*.019)*R.COST[power])
  x=move_toward(x,lane*3.,dt*(10.+stats[4]*.42))
  jump=maxf(0,jump-dt)
  low=maxf(0,low-dt)
@@ -182,7 +209,10 @@ func tick(dt):
   if k in [7,8,11,12] and height>.48: continue
   if k in [13,14] and low>0: continue
   end=TYPES[k]
- if energy<=0: end="energy"
+ if energy<=0:
+  watts=0.
+  speed=0.
+  end="energy"
 func depth(o):
  var delta=o.d-meters
  return delta+(o.rate-1)*clampf(delta,-12,32)

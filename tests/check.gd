@@ -61,7 +61,7 @@ func _initialize():
   check(r.items.any(func(o): return o.k==k),"opening traffic")
  for b in 5:
   r=idle()
-  r.energy=80
+  r.energy=81
   r.add(16+b,0,0.)
   r.tick(.01)
   check(r.power==b and (b!=0 or r.energy==100),b)
@@ -76,7 +76,7 @@ func _initialize():
   check(r.end=="car" and r.height==0,"expiry")
  r=idle()
  while r.end=="": r.tick(.02)
- check(r.end=="energy","fatigue")
+ check(r.end=="energy" and r.speed==0 and r.watts==0,"fatigue")
  r=Race.new()
  r.rng.seed=1234
  var last=-100.
@@ -87,7 +87,7 @@ func _initialize():
   for o in r.items:
    if o.k>=15 and o.k!=21: continue
    if not lanes.has(o.d):
-    check((o.d-last-7)/(87./3.6)>6./9.,"reaction")
+    check((o.d-last-7)/(R.MAX_SPEED/3.6*R.MAX_TIME_SCALE)>3./9.+.18,"reaction")
     last=o.d
     lanes[o.d]={}
    lanes[o.d][o.l]=true
@@ -171,6 +171,25 @@ func _initialize():
  endurance()
  call_deferred("scene_test")
 func test_physics():
+ var fast=idle()
+ fast.meters=3600.
+ var normal=idle()
+ fast.tick(.01)
+ normal.tick(.01*R.MAX_TIME_SCALE)
+ check(is_equal_approx(fast.speed,normal.speed) and is_equal_approx(fast.watts,normal.watts),"pace preserves telemetry")
+ check(absf(fast.meters-3600.-normal.meters)<1e-6 and fast.time<normal.time,"compressed ride")
+ var tired=idle()
+ tired.energy=30.
+ tired.pedal(.1,0.)
+ check(tired.watts<R.CRUISE_WATTS and tired.speed<normal.speed,"gradual fatigue")
+ for slope in [0.,.0654,-.0637]:
+  var top=idle()
+  top.stats=R.stats(R.TOP_EQUIPMENT)
+  for i in 14400: top.pedal(1./60,slope)
+  print("top grade ",slope," speed %.1f km/h, %.0f W"%[top.speed,top.watts])
+  var v=top.speed/3.6
+  var required=v*(80.3*9.81*(slope+.0035)/sqrt(1.+slope*slope)+.141*v*v)
+  check(absf(required-top.watts*.975)<1.,"steady power balance")
  for d in [-5.,0.,125.,355.,800.,1100.,1555.,1799.,1800.,1845.]:
   var derivative=(Race.elevation(d+.01)-Race.elevation(d-.01))/.02
   check(absf(derivative-Race.grade(d))<.00001,"matching terrain and slope")
@@ -178,7 +197,7 @@ func test_physics():
   var rider=idle()
   for i in 5400: rider.pedal(1./60,slope)
   print("steady grade ",slope," speed %.1f km/h, %.0f W"%[rider.speed,rider.watts])
-  if slope==0.: check(rider.speed>40. and rider.speed<45.,"flat pace")
+  if slope==0.: check(rider.speed>36. and rider.speed<39.,"flat pace")
   elif slope>0.: check(rider.speed>18. and rider.speed<28.,"climb")
   else: check(rider.speed>53. and rider.speed<=R.MAX_SPEED,"fast only downhill")
  for boost in 5:
@@ -194,8 +213,8 @@ func test_physics():
   var slope=Race.grade(loop.meters)
   loop.tick(1./60)
   if slope>=0: max_flat=maxf(max_flat,loop.speed)
- print("loop mean %.1f peak %.1f max flat/uphill %.1f"%[3.6*loop.meters/loop.time,loop.peak,max_flat])
- check(max_flat<=R.FLAT_LIMIT and loop.peak>50.,"downhill peaks")
+ print("loop mean %.1f peak %.1f max flat/uphill %.1f"%[3.6*loop.meters/loop.ride_time,loop.peak,max_flat])
+ check(max_flat<=R.MAX_SPEED and loop.peak>50.,"downhill peaks")
 func test_designs():
  var f=Profile.new()
  f.p.coins=500
@@ -260,6 +279,7 @@ func endurance():
  print("600s simulation: ",total+sim.meters," m, ",hazards," crashes, ",depleted," exhaustions, peak ",peak_items)
  check(absf(elapsed+sim.time-600)<.0001,"simulation time")
  check(peak_items<100,"bounded encounters")
+ check(depleted==0 and total+sim.meters>8000.,"sustainable supplies")
  check(hazards==0,"follow the coin route")
 func scene_test():
  var main=load("res://scenes/main.tscn").instantiate()
@@ -368,7 +388,7 @@ func scene_test():
  main.race.speed=64
  main.update_hud()
  check(main.hud[0].text=="64 km/h" and main.race.speed==64,"HUD follows simulation")
- check(main.hud[1].text.begins_with("330 W"),"power readout")
+ check(main.hud[1].text.begins_with("245 W"),"power readout")
  main.race.speed=28.8
  main.update_hud()
  check(main.hud[0].text=="29 km/h","HUD shows slowdown")

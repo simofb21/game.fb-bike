@@ -289,7 +289,7 @@ func update_hud():
  hud[0].text="%d km/h"%round(r.speed)
  hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.meters))]
  hud[2].size.x=3.2*r.energy
- hud[2].color=Color("ff513a" if r.energy<22 else LIME)
+ hud[2].color=Color("ff513a" if r.energy<22 else ("ffbc48" if r.energy<60 else LIME))
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
  hud[4].text="Record   %d m"%maxf(r.meters,p.best)
  hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("@low_energy") if r.energy<22 else (t("@speed_bump")+"   −28%" if r.bump>0 else ""))
@@ -415,7 +415,7 @@ func draw_ride(dt,grade):
  rider.position=Vector3(r.x,r.height,0).rotated(Vector3.RIGHT,pitch)
  rider.rotation.x=pitch
  tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
- rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
+ rider.animate(dt*r.pace,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
  chase=chase.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
  # Keep a visible angle between the view and the road without dipping below it.
  var follow=pitch*(.80 if pitch>0. else .86)
