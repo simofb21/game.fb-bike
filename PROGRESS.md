@@ -197,3 +197,4 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - `tools/test.sh`: 21.152 controlli superati. `tools/package-web.sh`: archivio Web verificato, 10 file e 13,6 MB compressi.
 - Limite: il packaging locale è passato, ma il download delle release e l’esecuzione nel runtime Vercel non sono stati verificati qui.
 - Diagnosi dal log Vercel: gli script usano `.localdev/data` come `XDG_DATA_HOME`, ma il primo installer metteva i template nel percorso standard. Corretto l’installer per installare entrambi i template Web nel percorso effettivamente consultato da Godot.
+- Seconda diagnosi dal log Vercel: il preset usa anche il percorso personalizzato `res://.localdev/web_nothreads_release.zip`. L’installer ora copia il template release anche in quel percorso. Test con 21.152 controlli e packaging Web verificato.

@@ -16,5 +16,6 @@ curl --fail --location --retry 3 "${base_url}/Godot_v${version}_export_templates
 unzip -o "$work_dir/templates.tpz" 'templates/web_nothreads_debug.zip' 'templates/web_nothreads_release.zip' -d "$work_dir/templates"
 install -m 644 "$work_dir/templates/templates/web_nothreads_debug.zip" "$template_dir/web_nothreads_debug.zip"
 install -m 644 "$work_dir/templates/templates/web_nothreads_release.zip" "$template_dir/web_nothreads_release.zip"
+install -m 644 "$work_dir/templates/templates/web_nothreads_release.zip" .localdev/web_nothreads_release.zip
 
 bash tools/package-web.sh
