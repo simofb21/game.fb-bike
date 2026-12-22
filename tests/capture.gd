@@ -6,7 +6,7 @@ func capture(id):
  await RenderingServer.frame_post_draw
  var img=root.get_texture().get_image()
  print(id," ",img.get_size())
- img.save_png(("/tmp/" if id=="drawing" or id.begins_with("slope") or id.begins_with("traffic") else "res://promo/")+id+".png")
+ img.save_png(("/tmp/" if id.begins_with("review-") or id=="drawing" or id.begins_with("slope") or id.begins_with("traffic") else "res://promo/")+id+".png")
 func launch():
  game=preload("res://scenes/main.tscn").instantiate()
  root.add_child(game)
@@ -18,6 +18,9 @@ func launch():
   return
  game.p.settings[1]=2
  game.quality()
+ if "--review" in OS.get_cmdline_user_args():
+  await review()
+  return
  game.home()
  await create_timer(1.).timeout
  await process_frame
@@ -87,5 +90,28 @@ func benchmark():
  print("Native ",RenderingServer.get_video_adapter_name()," frames ",count," ms ",Time.get_ticks_msec()-start," size ",root.size," focused ",root.has_focus())
  game.queue_free()
  await process_frame
+ await process_frame
+ quit()
+
+func review():
+ game.shop()
+ for category in [0,2,3]:
+  game.catalog(category)
+  await process_frame
+  await process_frame
+  await capture("review-shop"+str(category))
+ game.p.first=false
+ game.start()
+ game.set_process(false)
+ game.race.next=200.
+ game.cam.position=Vector3(0,2.46,4.55)
+ game.cam.fov=67
+ for row in [[7,8,16],[17,19,20],[18,15,7]]:
+  game.race.items.clear()
+  for lane in 3:
+   game.race.add(row[lane],lane-1,4.)
+  game._process(.001)
+  await capture("review-road"+str(row[0]))
+ game.queue_free()
  await process_frame
  quit()

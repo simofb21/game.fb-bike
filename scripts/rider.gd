@@ -57,23 +57,39 @@ func setup(e,a,detail=true,designs={}):
     cable=end
   pipe(self,SILVER,top,top.lerp(saddle,.16),width+.008)
   pipe(self,DARK,head,head.lerp(Vector3(0,.905,-.49),.31),width+.01)
- for i in [-1,1]:
-  pipe(self,DARK,Vector3(.096,.31+i*.09,.06),Vector3(.096,.34+i*.04,.54),.012)
- for j in 5:
-  var ring=Vector3(.068+j*.007,.34,.54)
-  pipe(self,SILVER,ring,ring+Vector3(.008,0,0),.14-j*.017)
- pipe(self,DARK,Vector3(.09,.34,.54),Vector3(.09,.23,.51),.031)
- var bidon=crank.lerp(head,.41)+Vector3(0,.029,.078)
- pipe(self,WHITE,bidon,bidon+Vector3(0,.16,.051),.074)
- pipe(self,accent,bidon+Vector3(0,.16,.051),bidon+Vector3(0,.19,.061),.049)
- var decal=Label3D.new()
- decal.text="FB-BIKE"
- decal.font_size=38
- decal.pixel_size=.00068
- decal.outline_size=2
- decal.position=crank.lerp(head,.55)+Vector3(width*.54,0,0)
- decal.rotation=Vector3(0,PI/2,.84)
- add_child(decal)
+ var sprocket=Vector3(.093,.34,.54)
+ var guide=sprocket+Vector3(0,-.074,.022)
+ var tension=guide+Vector3(0,-.071,-.065)
+ var chain=[Vector3(.093,.4,.06),sprocket+Vector3(0,.045,0),guide+Vector3(0,0,.019),tension-Vector3(0,.019,0),Vector3(.093,.22,.06)]
+ for i in chain.size()-1:
+  pipe(self,"404650",chain[i],chain[i+1],.01)
+  if detail: pipe(self,SILVER,chain[i]+Vector3.RIGHT*.004,chain[i+1]+Vector3.RIGHT*.004,.004)
+ for j in 7:
+  var ring=Vector3(.068+j*.005,.34,.54)
+  pipe(self,SILVER if j%2==0 else DARK,ring,ring+Vector3(.005,0,0),.14-j*.015)
+ for pulley in [guide,tension]:
+  pipe(self,DARK,pulley-Vector3.RIGHT*.009,pulley+Vector3.RIGHT*.009,.046)
+  ball(self,SILVER,pulley.x+.01,pulley.y,pulley.z,.009,.014,.014)
+ pipe(self,DARK,sprocket,guide,.024)
+ pipe(self,"3b414d",guide,tension,.018)
+ var axis=(head-crank).normalized()
+ var bidon=crank.lerp(head,.35)+Vector3(0,-axis.z,axis.y)*(.053+width*.65)
+ pipe(self,WHITE,bidon,bidon+axis*.154,.073)
+ pipe(self,DARK,bidon+axis*.14,bidon+axis*.155,.075)
+ pipe(self,accent,bidon+axis*.155,bidon+axis*.177,.058)
+ pipe(self,DARK,bidon+axis*.177,bidon+axis*.19,.021)
+ for side in [-1,1]:
+  pipe(self,DARK,bidon+Vector3.RIGHT*.039*side,bidon+Vector3.RIGHT*.039*side+axis*.103,.008)
+  var decal=Label3D.new()
+  decal.text="FB-BIKE"
+  decal.font_size=42
+  decal.pixel_size=.00078
+  decal.outline_size=4
+  decal.modulate=Color(DARK if Color(frame).get_luminance()>.55 else WHITE)
+  decal.outline_modulate=Color(WHITE if decal.modulate==Color(DARK) else DARK)
+  decal.position=crank.lerp(head,.61)+Vector3(width*.52*side,0,0)
+  decal.rotation=Vector3(0,side*PI/2,side*atan2(axis.y,-axis.z))
+  add_child(decal)
  var bar=Vector3(0,.905,-.49)
  pipe(self,DARK,head,bar,.04)
  box(self,DARK,0,.905,-.49,.42,.032,.03)
@@ -107,10 +123,21 @@ func setup(e,a,detail=true,designs={}):
    [1,.62,1.17,.16]],Vector3(0,.008,-.021),Vector3(.108,.096,.106)),2)
   ball(shoe,DARK,0,-.041,-.036,.109,.029,.27)
   box(shoe,SILVER,0,-.056,-.043,.067,.012,.056)
-  ball(shoe,accent if e[2]==2 else DARK,0,.002,.068,.089,.073,.031)
+  var trim=accent if e[2]==2 else ("8794a2" if e[2]==1 else DARK)
+  tailored(shoe,"heel",DARK,[
+   [0,.83,.62,0],[.32,1.,.73,0],[.72,.92,.61,.06],[1,.77,.44,.12]],
+   Vector3(0,-.009,.045),Vector3(.099,.059,.11))
   for j in (5 if e[2]==4 else 2):
    var z=-.04-j*(.012 if e[2]==4 else .033)
-   box(shoe,DARK if e[2]!=1 else WHITE,0,.046+(z+.04)*.51,z,.084,.007,.006 if e[2]==4 else .018).rotation.x=-.47
+   var y=.049+(z+.04)*.51
+   var strap=.005 if e[2]==4 else .017
+   box(shoe,trim,0,y,z,.073,.007,strap).rotation.x=-.47
+   for side in [-1,1]:
+    pipe(shoe,trim,Vector3(side*.035,y,z),Vector3(side*.051,.002,z+.011),.005,strap/.005)
+  if detail:
+   for side in [-1,1]:
+    pipe(shoe,trim,Vector3(side*.048,-.023,.052),Vector3(side*.054,.008,-.011),.007)
+    pipe(shoe,trim,Vector3(side*.054,.008,-.011),Vector3(side*.053,-.015,-.029),.007)
   if e[2]==5: ball(shoe,SILVER,s*.046,.026,-.027,.023,.032,.032)
   if detail:
    for j in 4:
@@ -265,9 +292,9 @@ func dress(e,a,kit,accent):
   ball(skull,"643932",s*.011,-.048,-.122,.008,.004,.006)
   ball(skull,skin,s*.086,-.013,.018,.026,.057,.032)
   ball(skull,"80412e",s*.098,-.012,.02,.004,.03,.013)
-  pipe(skull,bib,Vector3(s*.088,.045,-.049),Vector3(s*.067,-.079,-.036),.009)
-  pipe(skull,bib,Vector3(s*.087,.032,.066),Vector3(s*.067,-.079,-.036),.009)
-  pipe(skull,bib,Vector3(s*.067,-.079,-.036),Vector3(s*.036,-.1,-.061),.01)
+  pipe(skull,bib,Vector3(s*.088,.045,-.049),Vector3(s*.081,-.079,-.036),.009)
+  pipe(skull,bib,Vector3(s*.095,.032,.054),Vector3(s*.081,-.079,-.036),.009)
+  pipe(skull,bib,Vector3(s*.081,-.079,-.036),Vector3(s*.036,-.1,-.061),.01)
   pipe(skull,frame,Vector3(s*.092,.015,-.062),Vector3(s*.09,.016,.026),.012)
  # Wraparound, mirrored shield with an upper frame.
  var visor=tailored(skull,"visor","0c3953",[

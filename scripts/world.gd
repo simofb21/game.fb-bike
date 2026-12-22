@@ -179,21 +179,31 @@ func model(k):
    for j in 28:
     var angle=j*TAU/28.
     var radius=local.randf_range(.8,1.14)
-    rings.append(Vector3(cos(angle)*.99,0,sin(angle)*.69)*radius)
+    rings.append(Vector3(cos(angle)*.99,0,sin(angle)*.91)*radius)
    var st=SurfaceTool.new()
    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+   var widths=[1.09,1.,.91,.79,.64,0.]
+   var heights=[.016,.039,.083,.045,.02,.02]
    for j in 28:
     var a=rings[j]
     var b=rings[(j+1)%28]
     for layer in 5:
-     var scale_a=[1.09,1.,.89,.78,.62][layer]
-     var scale_b=[1.,.89,.78,.62,0.][layer]
-     var h1=[.016,.039,.079,.047,.021][layer]
-     var h2=[.039,.079,.047,.021,.021][layer]
-     var shade=Color(["414044","92877b","54483e","282326","0c0e13"][layer]).darkened(local.randf()*.29)
-     for v in [a*scale_a+Vector3.UP*h1,b*scale_a+Vector3.UP*h1,b*scale_b+Vector3.UP*h2,a*scale_a+Vector3.UP*h1,b*scale_b+Vector3.UP*h2,a*scale_b+Vector3.UP*h2]:
-      st.set_color(shade)
-      st.add_vertex(v)
+     var shade=Color(["353639","988c7c","50483e","201e20","08090b"][layer])
+     if layer<4:
+      shade=shade.darkened(local.randf()*.31)
+      if layer>=2 and a.z>0: shade=shade.darkened(.65)
+     var outer_a=a*widths[layer]+Vector3.UP*heights[layer]
+     var outer_b=b*widths[layer]+Vector3.UP*heights[layer]
+     var inner_a=a*widths[layer+1]+Vector3.UP*heights[layer+1]
+     var inner_b=b*widths[layer+1]+Vector3.UP*heights[layer+1]
+     st.set_color(shade)
+     st.add_vertex(outer_a)
+     st.add_vertex(outer_b)
+     st.add_vertex(inner_b)
+     if layer<4:
+      st.add_vertex(outer_a)
+      st.add_vertex(inner_b)
+      st.add_vertex(inner_a)
     if j%2==0:
      var rim=a*1.03
      var chip=local.randf_range(.047,.14)
@@ -207,9 +217,9 @@ func model(k):
    var pothole=MeshInstance3D.new()
    var mat=StandardMaterial3D.new()
    mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+   mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
    mat.vertex_color_use_as_albedo=true
    mat.vertex_color_is_srgb=true
-   st.generate_normals()
    pothole.mesh=st.commit()
    pothole.material_override=mat
    g.add_child(pothole)
@@ -265,9 +275,10 @@ func model(k):
     for s in [-1,1]:
      box(g,"fffaad",s*.034,s*.056,.199,.085,.185,.029).rotation.z=-.49
   18:
-   g.queue_free()
-   g=vehicle(2,LIME)
-   g.scale=Vector3.ONE*.37
+   var car=vehicle(2,LIME)
+   car.reparent(g,false)
+   car.scale=Vector3.ONE*.29
+   car.position.y=-.23
   19,20:
    for s in [-1,1]:
     if k==19:
@@ -276,9 +287,9 @@ func model(k):
     else:
      for j in 5:
       ball(g,WHITE if j%2==0 else "afeaff",s*(.33-j*.032),.21-j*.111,0,.148,.82-j*.087,.124).rotation.z=-s*(.84+j*.099)
-  # A luminous ring keeps pickups legible against traffic.
+ # A luminous ring keeps pickups legible against traffic.
  if k in [16,17,18,19,20]:
-  var halo=hoop(g,["36eaff","ff5939",LIME,"ceff36","a6eeff"][k-16],Vector3(0,0,-.12),1.86 if k==18 else .635,.029 if k!=18 else .08)
+  var halo=hoop(g,["36eaff","ff5939",LIME,"ceff36","a6eeff"][k-16],Vector3(0,0,-.12),.665,.041)
   halo.rotation.y=PI/2
   halo.material_override=halo.material_override.duplicate()
   halo.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -109,10 +109,11 @@ func _initialize():
  check(g.p.look[7]==3 and g.p.look[1]==2 and g.p.equip[0]==1 and g.p.coins==218 and g.owned(4,6),"persist")
  check(g.p.collected==18 and g.p.last_coins==18,"career pickups")
  var file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
- file.store_string('{"version":1,"coins":120,"owned":["0-1"],"awards":["1 km"]}')
+ file.store_string('{"version":1,"look":[3,2,1,3,1,2,0],"coins":120,"owned":["0-1"],"awards":["1 km"]}')
  file.close()
  g=Profile.new()
  g.read_save()
+ check(g.p.look==[3,2,1,3,1,2,0,0],"legacy rider retains appearance")
  check(g.p.collected==1520 and g.p.coins==120,"migrate collected coins")
  g.choose(2,1)
  g=Profile.new()
@@ -258,6 +259,9 @@ func scene_test():
  main.race.speed=64
  main.update_hud()
  check(main.hud[0].text=="40 km/h" and main.race.speed==64,"HUD speed cap")
+ main.race.speed=28.8
+ main.update_hud()
+ check(main.hud[0].text=="29 km/h","HUD shows slowdown")
  main.race.speed=40
  for k in 22:
   var n=main.world.model(k)

@@ -39,3 +39,10 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Rivisti trasmissione, freni, cavi, guanti, viso, casco e scarpe. Buche con cinque fasce di profondità simulata, bordi spezzati e crepe ramificate. Nuovi dettagli su coni, barriere, tronchi e bonus.
 - Il limite di 40 km/h riguarda il tachimetro in corsa. Velocità reale, distanza e record restano invariati. La buca resta una superficie sopra la strada e le collisioni sono invariate.
 - Godot 4.7 Compatibility, tools/test.sh con 20.516 controlli e zero errori. tools/package-web.sh completato senza errori al secondo passaggio con socket locale disponibile. Chromium con touch emulato e rotellina, tests/browser.cjs --workshop completato. Verificate visivamente la selezione Da Crono 10/10 e le lenti Ambra. Nessuna misura su telefono fisico o verifica visiva di ogni ostacolo.
+
+## 2026-12-22 — Confronto grafico e prove di gara
+
+- Tre passaggi con tools/test.sh e tools/capture.sh --review. Sei viste temporanee a 1280×720 per confrontare negozio, buche e bonus senza modificare le immagini promozionali.
+- Migliorati cambio posteriore, catena, borraccia, marchio su entrambi i lati, cinturini e tallone delle scarpe e cinghie del casco. Fondo della buca più scuro, ombra sul bordo e ammiraglia centrata nel bonus. Collisioni invariate.
+- Godot 4.7 Compatibility. Due passaggi da 20.516 controlli e uno da 20.518, zero errori. Aggiunti test di migrazione dell'aspetto e rallentamento sotto i 40 km/h. Pacchetto Web verificato con tools/package-web.sh.
+- Test di gara Chromium completato senza errori rilevati dallo script. Solo 1,38 callback RAF/s a 960×540 con rendering software. Benchmark nativo a 1280×720 con qualità media, 508 frame in 10,014 s (50,7 fps). Prove diverse, non rappresentative di un telefono fisico.
