@@ -1,18 +1,40 @@
-# fb-bike-game
+# FB-BIKE
 
-**Quanto lontano riesci a pedalare con una sola riserva di energia?** In questo endless runner ciclistico 3D attraversi la campagna su una strada a tre corsie. La bici avanza da sola. Tu scegli la traiettoria, eviti il traffico e decidi quando vale la pena spostarti per una borraccia o una fila di monete.
+**Quanto lontano riesci a pedalare con una sola riserva di energia?** In questo gioco di ciclismo 3D per browser parti a 40 km/h su una strada a tre corsie. Schiva il traffico, sfrutta le discese e scegli quando rischiare un cambio di corsia per una borraccia o una fila di monete.
 
-![Una corsa in terza persona sulle strade di fb-bike-game](promo/ride.png)
+[Avvio locale](#avvio-locale) · [Comandi](#comandi) · [Bonus](#cinque-bonus-da-riconoscere-al-volo) · [Bici e officina](#costruisci-la-tua-bici) · [Guida per sviluppatori](docs/DEVELOPMENT.md)
 
-## Il cruscotto
+![Corsa in terza persona sulle strade di FB-BIKE](promo/ride.png)
 
-La lancetta indica la velocità massima raggiunta. Il contachilometri somma le distanze di tutte le corse. Accanto trovi il record su una singola corsa, le partite disputate e le monete raccolte in carriera e nell’ultima uscita. Il saldo in alto comprende anche i premi e diminuisce con gli acquisti. La barra indica il progresso verso il prossimo traguardo.
+## Avvio locale
 
-![Cruscotto di fb-bike-game](promo/home.png)
+La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android** con WebAssembly e WebGL 2. Su Android gioca in orizzontale. La build è stata generata e verificata su Linux. Le prove sugli altri sistemi e le misure delle prestazioni su telefono sono ancora in corso.
+
+| Per giocare | Procedura |
+| --- | --- |
+| Nel browser da Linux | [Prepara Godot 4.7 e i template](docs/DEVELOPMENT.md), poi esegui `./tools/package-web.sh` e `./tools/serve-web.sh` dalla radice del progetto. |
+| Nel browser da Windows | Segui la [procedura PowerShell](docs/DEVELOPMENT.md#build-web-e-avvio-locale-su-windows-e-linux) per esportare il gioco e avviare il server. La procedura è da collaudare. |
+| Direttamente da Godot | Importa `project.godot` in Godot 4.7 e premi **F5**. |
+
+Con il server attivo, apri [http://127.0.0.1:8080/web/](http://127.0.0.1:8080/web/) sullo stesso computer. Per giocare da un telefono, la build deve essere ospitata su un server raggiungibile dal dispositivo.
+
+**Salvataggi** — I progressi restano nel profilo locale del browser o dell’app. Cancellare i dati del sito può eliminare il salvataggio. Si gioca in singolo, senza account, pubblicità o acquisti con denaro reale.
+
+## Comandi
+
+| Azione | Tastiera e mouse | Touch |
+| --- | --- | --- |
+| Sinistra e destra | A e D oppure ← e → | Scorri di lato |
+| Salto | W, ↑ o spazio | Scorri verso l'alto |
+| Posizione aerodinamica | S o ↓ | Scorri verso il basso |
+| Pausa | Esc | Tocca il pulsante di pausa |
+| Ruota la bici in officina | Trascina con il mouse | Trascina sul modello |
+
+La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle impostazioni, dove trovi anche italiano e inglese, tre livelli di qualità grafica, vibrazioni della telecamera e controlli audio.
 
 ## Una corsa senza traguardo
 
-Parti a **40 km/h**. Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 42 km/h a 330 W. In discesa puoi superare i 50 km/h anche senza pedalare. La barra indica la riserva disponibile.
+Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 42 km/h a 330 W. In discesa puoi superare i 50 km/h anche senza pedalare. La barra indica la riserva disponibile.
 
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.
@@ -34,6 +56,12 @@ I bonus si attivano appena li raccogli. La borraccia ricarica l'energia senza in
 | Discesa | Per 5 secondi diminuiscono la resistenza aerodinamica in discesa e il consumo della riserva. |
 | Ali | Voli per 8 secondi sopra gli ostacoli e puoi cambiare corsia per raccogliere monete in aria. |
 
+## Il cruscotto
+
+La lancetta indica la velocità massima raggiunta. Il contachilometri somma le distanze di tutte le corse. Accanto trovi il record su una singola corsa, le partite disputate e le monete raccolte in carriera e nell’ultima uscita. Il saldo in alto comprende anche i premi e diminuisce con gli acquisti. La barra indica il progresso verso il prossimo traguardo.
+
+![Cruscotto di fb-bike-game](promo/home.png)
+
 ## Costruisci la tua bici
 
 Nel **Negozio** scegli una categoria e seleziona un articolo per vedere il prezzo, il dettaglio 3D e il confronto con la tua configurazione. Il pulsante “Acquista e monta” spende le FB Coins e applica il pezzo. Gli articoli con una distanza in km si sbloccano gratis.
@@ -45,6 +73,9 @@ Nel **Negozio** scegli una categoria e seleziona un articolo per vedere il prezz
 Qui trovi solo gli articoli che possiedi. Puoi montarli liberamente, ruotare il modello e passare dal dettaglio alla vista intera.
 
 ![Bicicletta e attrezzatura in Officina](promo/garage.png)
+
+<details>
+<summary>Colori, grafiche e prezzi delle personalizzazioni</summary>
 
 Con **Personalizza** scegli il colore di telaio, cerchi, scarpe, casco e divisa. Regola rosso, verde, blu e copertura da 0 a 255. Il valore A indica quanta vernice si sovrappone al colore di fabbrica. Puoi anche scegliere un inchiostro diverso per le grafiche. Prova fasce, scacchi o zigzag, oppure disegna un motivo su una griglia 8×8. Tocca una casella per accenderla o cancellarla. Trascina per dipingere più caselle.
 
@@ -59,36 +90,17 @@ Il prezzo è visibile prima della conferma. **Originale** prepara il ripristino 
 
 ![Anteprima di un motivo a scacchi sulla divisa](promo/paint.png)
 
+</details>
+
 ### Scegli in base alle prestazioni
 
 Le divise hanno sei tagli, dalla maglia estiva al body da cronometro. Il modello determina vestibilità, aerodinamica ed efficienza. Puoi cambiarne colore e grafica senza alterare questi valori.
 
-La prima bici è la **FB-BIKE Acciaio**. Nel Negozio puoi vedere la bici da sola. L’Officina si apre sulla vista anteriore a tre quarti del ciclista. Il pulsante **3D** ingrandisce il modello, che puoi ruotare con le frecce o trascinando. Premi Esc o il pulsante in alto a sinistra per tornare alla selezione. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
+La prima bici è la **FB-BIKE Acciaio**. Nel Negozio puoi vedere la bici da sola. L’Officina si apre sulla vista anteriore a tre quarti del ciclista. Il pulsante **3D** ingrandisce il modello, che puoi ruotare con le frecce o trascinando. Nella vista 3D della bici, scegli **Manubrio** per esaminare leve e impugnature. **Vista intera** ripristina l’angolo precedente. Premi Esc o il pulsante in alto a sinistra per tornare alla selezione. In officina puoi ruotare il modello e confrontare peso, aerodinamica, efficienza, accelerazione, agilità e prestazioni in salita e in discesa. La Climb dà il meglio sulle rampe, mentre la Da Crono favorisce la velocità a scapito dell'agilità.
 
 Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 caschi e 20 divise**. Nel negozio scorri il catalogo con la barra verticale o la rotellina. In Ciclista scegli tra cinque colori di occhiali con anteprima ravvicinata. Puoi cambiare gratuitamente aspetto, altezza e corporatura del ciclista. Le caratteristiche fisiche non alterano le prestazioni.
 
 Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 1.000 km. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
-
-## Comandi
-
-| Azione | Tastiera | Touch |
-| --- | --- | --- |
-| Sinistra e destra | A e D oppure ← e → | Scorri di lato |
-| Salto | W, ↑ o spazio | Scorri verso l'alto |
-| Posizione aerodinamica | S o ↓ | Scorri verso il basso |
-| Pausa | Esc | Tocca il pulsante di pausa |
-| Ruota la bici in officina | Trascina con il mouse | Trascina sul modello |
-
-La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle impostazioni, dove trovi anche italiano e inglese, tre livelli di qualità grafica, vibrazioni della telecamera e controlli audio.
-
-## Come giocare
-
-Il gioco è pensato per il browser su Windows, macOS, Linux e Android. Una sola build Web serve tutte e quattro le piattaforme. Servono WebAssembly e WebGL 2. Su smartphone usa l’orientamento orizzontale. La verifica sui dispositivi reali è ancora in corso.
-
-- **Browser locale** — Dopo la [build da Linux o Windows](docs/DEVELOPMENT.md), avvia il server locale e apri [il gioco](http://127.0.0.1:8080/web/) sullo stesso computer.
-- **Avvio diretto dai sorgenti** — Apri `project.godot` con Godot 4.7 e premi F5.
-
-I progressi restano sul dispositivo, nel profilo locale dell'app o del browser. Cancellare i dati del sito può eliminare il salvataggio. Il gioco è per un solo giocatore, senza account, pubblicità o acquisti con denaro reale.
 
 ## Il progetto
 

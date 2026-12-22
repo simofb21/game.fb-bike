@@ -93,3 +93,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Destinazione principale Web su Windows, macOS, Linux e Android. Build Web e avvio locale da Linux e Windows. Documentata la procedura PowerShell da collaudare. Il solo preset disponibile è Web.
 - La validazione su Linux non copre gli altri sistemi. Restano da verificare avvio, input, salvataggi e prestazioni nei browser sui dispositivi di destinazione.
 - Su Linux tools/test.sh ha superato 20.716 controlli e tools/package-web.sh ha generato e verificato lo ZIP.
+
+### README su GitHub
+- Indice, avvio locale, comandi e vista Manubrio. Verificati in locale i riferimenti ai file, le ancore e cinque immagini PNG. Nessun nuovo collaudo multipiattaforma.
+- tools/test.sh con 20.716 controlli superati e tools/package-web.sh con ZIP verificato.
