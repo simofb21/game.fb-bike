@@ -477,9 +477,9 @@ func dress(e,a,kit,accent,indoor):
   var behind=Vector3(jaw*.072,-.046,.024)
   pipe(skull,bib,Vector3(jaw*.079,.032,.053),behind,.008)
   pipe(skull,bib,behind,joint,.008)
-  var buckle=Vector3(jaw*.054,-.093,-.042)
+  var buckle=Vector3(jaw*.056,-.087 if female else -.09,-.042)
   pipe(skull,bib,joint,buckle,.009)
-  pipe(skull,bib,buckle,Vector3(jaw*.02,-.114,-.049),.01)
+  pipe(skull,bib,buckle,Vector3(jaw*.02,-.102 if female else -.108,-.052),.01)
   ball(skull,"42444a",joint.x,joint.y,joint.z,.014,.017,.014)
   if not integrated:
    var wire=glasses_model==0

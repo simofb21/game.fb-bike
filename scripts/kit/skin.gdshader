@@ -17,7 +17,7 @@ float noise_at(vec2 p){
 }
 void vertex(){
  face=VERTEX*1000.;
- if(female) face.y=UV.y;
+ face.y=UV.y;
 }
 void fragment(){
  vec2 p=vec2(abs(face.x),face.y);
@@ -32,10 +32,12 @@ void fragment(){
  tint*=1.-front*.12*mound(p,vec2(13.,1.),vec2(6.,12.));
  tint+=front*vec3(.034,.024,.021)*mound(p,vec2(.0,-29.),vec2(5.,16.));
  tint*=1.-.13*mound(p,vec2(48.,-49.),vec2(16.,13.));
- tint*=1.-.16*mound(p,vec2(0.,-82.),vec2(21.,5.));
+ tint*=1.-front*.13*mound(p,vec2(0.,-82.),vec2(19.,5.5));
  tint*=1.-.17*mound(p,vec2(0.,-46.),vec2(14.,4.));
  tint*=1.-.86*front*mound(p,vec2(9.,-43.+.13*(p.x-9.)),vec2(3.5,1.35));
  tint+=vec3(.035,-.009,-.005)*mound(p,vec2(43.,-24.),vec2(18.,13.));
+ // Soft shadow under the jaw and beside the chin.
+ tint*=1.-.085*mound(p,vec2(34.,-99.),vec2(15.,14.))-.16*smoothstep(103.,116.,-p.y);
  float seam=-69.+1.4*exp(-pow(abs(p.x-6.)/5.,2.))+.004*p.x*p.x;
  if(female){
   seam+=.006*p.x*p.x;
@@ -55,14 +57,14 @@ void fragment(){
  tint*=1.-front*mouth*.63*exp(-h*h/1.1);
  tint*=1.-front*.38*mound(p,vec2(21.,-68.),vec2(3.5,2.4));
  // A feathered beard line across the jaw, with shorter hair above the lip.
- float beard=smoothstep(-4.,11.,-p.y-88.+p.x*.86);
+ float beard=smoothstep(-7.,14.,-p.y-87.+p.x*.81);
  beard=max(beard,mound(p,vec2(14.,-59.),vec2(15.,7.)));
  beard=max(beard,.8*mound(p,vec2(24.,-72.),vec2(8.,15.)));
  beard=max(beard,.72*mound(p,vec2(0.,-81.),vec2(9.,5.)));
  beard*=(1.-smoothstep(-26.,6.,face.z))*(1.-smoothstep(-36.,-24.,p.y));
  if(!female){
   float stubble=noise_at(floor(vec2(face.x*2.35+face.z*1.1,(face.y-.32*p.x)*1.23)));
-  tint=mix(tint,hair*.64,beard*(1.-lip)*(.46+detail*(stubble-.5)*.56));
+  tint=mix(tint,hair*.64,beard*(1.-lip)*(.36+detail*(stubble-.5)*.22));
  }
  vec2 e=vec2(p.x-31.,p.y-.045*(p.x-31.));
  float upper=3.6-.022*e.x*e.x;
@@ -107,7 +109,7 @@ void fragment(){
   tint=mix(tint,hair*(.62+.29*grain+.41*strands),mask);
  }
  float pore=noise_at(floor(face.xy+face.z*.3));
- if(female) detail*=.26;
+ detail*=female?.26:.42;
  ALBEDO=tint*(1.+detail*(.12*(grain-.5)+.047*(pore-.5)));
  ROUGHNESS=mix(.63,.24,eye);
  SPECULAR=.27;

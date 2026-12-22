@@ -169,3 +169,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Il primo piano costruisce solo busto e testa. Sul Web limita la risoluzione 3D del ritratto, disabilita ombre e MSAA nel primo piano e riduce i ridisegni nel configuratore. L’interfaccia mantiene la propria risoluzione. La qualità scelta viene ripristinata all’uscita.
 - Firefox, profilo temporaneo e demo originale con ritardi visibili fra clic ravvicinati. Nessun blocco permanente riprodotto. Demo rigenerata tramite build.sh --dev-demo --run con apertura separata in Firefox. Verificati cambio personaggio, lunghezza capelli, vista intera e menu su finestra ampia. Non verificato il profilo Firefox personale.
 - tools/test.sh con 21.067 controlli superati. tools/package-web.sh e pacchetto demo verificati. tests/browser.cjs --faces superato in Chromium con input touch sia normale sia --dev-demo, inclusi controlli sui pixel di selezione e capelli.
+
+## 2026-12-22 — Profilo del mento
+- Rimodellata la mandibola dei due volti, con base del mento più larga e arrotondata, passaggio più morbido sotto le labbra e ombra verso il collo. Attenuata la grana della barba e adattati i cinturini.
+- tools/test.sh con 21.067 controlli superati. tools/package-web.sh ha verificato il pacchetto Web. Controllo grafico Godot 4.7 Compatibility con tools/capture.sh --faces e --models, viste frontali, laterali e di tre quarti. Resa stilizzata, verificata a 1280×720 su desktop.

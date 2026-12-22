@@ -3,9 +3,10 @@ extends RefCounted
 # Horizontal sections in mm, measured from the eye line. Each section gives
 # height, half breadth, depth at the front and back, and depth at the temples.
 const SECTIONS=[
- [-116.,1.,-79.,-77.,-78.],[-115.,12.,-87.,-63.,-75.],
- [-111.,23.,-94.,-40.,-62.],[-104.,33.,-94.,-22.,-52.],
- [-94.,46.,-94.,-3.,-37.],[-83.,55.,-94.,11.,-23.],
+ [-116.,0.,-76.,-76.,-76.],[-115.,15.,-85.,-62.,-74.],
+ [-113.,24.,-90.,-48.,-68.],[-109.,34.,-94.,-33.,-57.],
+ [-103.,44.,-96.,-18.,-43.],[-96.,52.,-96.,-6.,-31.],
+ [-88.,57.,-96.5,5.,-22.],[-79.,60.,-98.,15.,-17.],
  [-69.,62.,-100.,26.,-12.],[-51.,66.,-101.,55.,-6.],
  [-35.,69.,-98.,78.,-3.],
  [-17.,71.,-97.,93.,-1.],[0.,71.,-96.,99.,0.],
@@ -42,7 +43,7 @@ static func relief(x,y,female):
  z+=6.6*bump(x,y+61.,30.,18.)
  z+=(1.45 if female else 1.)*(2.7*bump(x,lip-3.,18.,4.)+3.5*bump(x,lip+3.4,17.,4.7))
  z-=1.4*bump(x-21.,lip,4.,3.)+1.*bump(x,lip,17.,1.)
- z+=2.3*bump(x,y+98.,21.,12.)-1.6*bump(x,y+82.,16.,4.)
+ z+=2.6*bump(x,y+98.,25.,12.)-.8*bump(x,y+82.,19.,5.)
  return z
 
 static func mesh(female):
@@ -58,7 +59,7 @@ static func mesh(female):
   var b=SECTIONS[i]
   var c=SECTIONS[i+1]
   var d=SECTIONS[mini(i+2,SECTIONS.size()-1)]
-  var steps=ceili((c[0]-b[0])/(1.35 if b[0]>=-82 and b[0]<16 else 4.))
+  var steps=ceili((c[0]-b[0])/(1.35 if b[0]<16 else 4.))
   for k in range(steps+int(i==SECTIONS.size()-2)):
    var ring=[]
    for j in 5: ring.append(cubic_interpolate(b[j],c[j],a[j],d[j],float(k)/steps))
@@ -66,7 +67,7 @@ static func mesh(female):
    var jaw=1.-smoothstep(-105.,-16.,y)
    var width=ring[1]*(1.-(.023+.056*jaw if female else 0.))
    if female:
-    width-=3.7*exp(-pow((y+66.)/24.,2.))
+    width*=1.-.065*exp(-pow((y+77.)/25.,2.))
    for j in COUNT:
     var angle=PI*(float(j)/FRONT-.5) if j<FRONT else PI*(.5+float(j-FRONT)/(COUNT-FRONT))
     var x=width*sin(angle)
@@ -80,11 +81,12 @@ static func mesh(female):
     else:
      z-=(ring[3]-ring[4])*cos(angle)
     # The jaw turns under the ear rather than extending horizontally.
-    var under=smoothstep(-87.,-24.,z)*(1.-smoothstep(-104.,-51.,y))
-    var height=y+under*12.
+    var lower=1.-smoothstep(-116.,-68.,y)
+    var under=smoothstep(-76.,-12.,z)*(1.-smoothstep(-100.,-51.,y))
+    # Shorten the lower face without moving the mouth or the eye line.
+    var height=y+under*9.+lower*(13. if female else 7.)
     if female:
-     height+=11.*(1.-smoothstep(-117.,-56.,y))
-     z+=4.*(1.-smoothstep(-106.,-77.,y))*(1.-smoothstep(-90.,-40.,z))
+     z+=3.*lower*(1.-smoothstep(-90.,-40.,z))
     st.set_uv(Vector2(x,y))
     st.add_vertex(Vector3(x,height,z)*.001)
     if row:
