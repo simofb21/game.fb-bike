@@ -273,6 +273,8 @@ func home():
  if profile.error: label("@save_error",650,98)
 func language():
  p.settings[0]=1-p.settings[0]
+ if OS.has_feature("web"):
+  JavaScriptBridge.eval("localStorage.setItem('fb-bike-language', '%s')"%["it","en"][p.settings[0]])
  profile.save()
  home()
 func start():

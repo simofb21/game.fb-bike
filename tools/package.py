@@ -6,6 +6,20 @@ parser.add_argument('--dev-demo', action='store_true')
 demo=parser.parse_args().dev_demo
 base=Path('builds/demo' if demo else 'builds/web')
 out=base.parent/('fb-bike-demo.zip' if demo else 'fb-bike-game.zip')
+page=base/'index.html'
+html=page.read_text(encoding='utf-8')
+marker='const GODOT_THREADS_ENABLED = false;'
+if html.count(marker)!=1:
+    raise RuntimeError("Avvio Godot non riconosciuto nel template Web")
+startup='''const savedLanguage = localStorage.getItem('fb-bike-language');
+const loadingLabel = document.createElement('div');
+loadingLabel.id = 'loading-label';
+loadingLabel.textContent = savedLanguage === 'en' ? 'Loading…' : 'Caricamento…';
+loadingLabel.style.cssText = 'position:absolute;bottom:14%;color:#f5f4ed;font:600 19px system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 2px 8px #000';
+document.getElementById('status').appendChild(loadingLabel);
+'''
+if startup not in html:
+    page.write_text(html.replace(marker,startup+marker),encoding='utf-8')
 if demo:
     # Configure the exported launcher before Godot constructs its Engine.
     page=base/'index.html'
