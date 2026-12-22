@@ -323,7 +323,7 @@ func _input(e):
    race.action(signi(int(d.x)) if absf(d.x)>absf(d.y) else (2 if d.y<0 else 3))
    gesture=null
   elif state=="inspect" or (state in ["workshop","look","paint"] and gesture.x>530):
-   angle+=d.x*.009
+   turn(d.x*.009/.44)
    gesture=e.position
 func _process(dt):
  if not rider: return
@@ -381,6 +381,8 @@ var catalog_scroll: ScrollContainer
 var portrait=false
 var available=[]
 var closeup=true
+var bar_view=false
+var bar_angle=2.15
 func workshop():
  shopping=false
  catalog(0)
@@ -433,6 +435,14 @@ func toggle_detail():
  else: display()
 func store_camera():
  rider.cyclist.visible=not (category==0 and closeup)
+ if state=="inspect" and bar_view:
+  var focus=Vector3(0,.866,-.586) if index==9 else Vector3(0,.87,-.511)
+  cam.fov=43 if index==9 else 38
+  cam.position=focus+Vector3(.67*sin(bar_angle),.74,.67*cos(bar_angle))
+  cam.look_at(focus)
+  cam.h_offset=0.
+  cam.v_offset=0.
+  return
  var span=3.43
  var target=Vector3(0,.79,0)
  if closeup:
@@ -446,8 +456,11 @@ func store_camera():
  cam.look_at(target)
  cam.h_offset=0. if expanded else -span*.354
  cam.v_offset=0. if expanded else -span*.136
-func inspect_model():
+func inspect_model(bars=false):
  clear("inspect")
+ bar_view=bars
+ if category==0:
+  button("@full_view" if bars else "@handlebar",1014,22,244,58,inspect_model.bind(not bars))
  button("‹   "+t("@shop" if shopping else "@workshop"),22,22,222,58,display)
  for i in 2:
   var x=24+i*1164
@@ -521,7 +534,9 @@ func rotate_buttons():
  icon("rotate",874,640,31)
  button("‹",749,628,80,56,turn.bind(-1))
  button("›",952,628,80,56,turn.bind(1))
-func turn(d): angle+=d*.44
+func turn(d):
+ if state=="inspect" and bar_view: bar_angle+=d*.44
+ else: angle+=d*.44
 func look(zoom=false):
  portrait=zoom
  if zoom: angle=2.79

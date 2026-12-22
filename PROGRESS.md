@@ -84,3 +84,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ### Caschi 3D
 - Calotte distinte, aperture sagomate e inserto interno per Aero e Ventilato. Crono con coda rastremata, copertura delle orecchie e visiera integrata.
 - Godot 4.7 Compatibility, 20 616 controlli superati, pacchetto web generato. Verificate catture laterali, posteriori e in posizione da crono. Le aperture sono ritagli dello shader e le forme sono ricostruzioni procedurali.
+
+### Manubrio 3D
+- Piega stradale continua, leve, coprileve e nastro procedurale. La Crono conserva le prolunghe. Vista Manubrio in 3D con rotazione indipendente e ritorno alla vista intera.
+- Corretto il taglio della leva nella cattura iniziale. Verificate immagini native con e senza ciclista e inquadratura della piega stradale su 16 angoli. Godot 4.7 Compatibility, tools/test.sh con 20.716 controlli superati, tools/package-web.sh con ZIP verificato. Socket dell'editor bloccato nella sandbox durante l'export. Nessuna prova della nuova vista su browser o telefono.

@@ -150,10 +150,10 @@ func setup(e,a,detail=true,designs={},indoor=false):
   for z in [-.54,.54]:
    box(self,DARK,-.057,.403,z+.032,.031,.064,.042).rotation.x=.47
   for s in ([] if aero else [-1,1]):
-   var cable=Vector3(.19*s,.9,-.53)
+   var cable=Vector3(.204*s,.89,-.54)
    for j in 8:
     var t=(j+1)/8.
-    var end=Vector3(.19*s,.9,-.53).lerp(joint.lerp(crank,.067),t)+Vector3(0,-.076,-.084)*sin(t*PI)
+    var end=Vector3(.204*s,.89,-.54).lerp(joint.lerp(crank,.067),t)+Vector3(0,-.076,-.084)*sin(t*PI)
     pipe(self,"26282d",cable,end,.005)
     cable=end
   if not aero: pipe(self,SILVER,top,top.lerp(saddle,.16),width+.008)
@@ -197,10 +197,13 @@ func setup(e,a,detail=true,designs={},indoor=false):
   decal.position=crank.lerp(joint,.513 if aero else .61)+Vector3(width*.484*side,0,0)
   decal.rotation=Vector3(0,side*PI/2,side*atan2(axis.y,-axis.z))
   add_child(decal)
- var bar=Vector3(0,.785,-.467) if tt else Vector3(0,.905,-.49)
- pipe(self,DARK,Vector3(0,bar.y,head.z+.016) if detail else head,bar,.037)
- pipe(self,DARK,bar-Vector3.RIGHT*.206,bar+Vector3.RIGHT*.206,.031)
- pipe(self,"30353c",bar-Vector3.RIGHT*.024,bar+Vector3.RIGHT*.024,.046)
+ if tt:
+  var bar=Vector3(0,.785,-.467)
+  pipe(self,DARK,Vector3(0,bar.y,head.z+.016) if detail else head,bar,.037)
+  pipe(self,DARK,bar-Vector3.RIGHT*.206,bar+Vector3.RIGHT*.206,.031)
+  pipe(self,"30353c",bar-Vector3.RIGHT*.024,bar+Vector3.RIGHT*.024,.046)
+ else:
+  preload("kit/cockpit.gd").build(self,head,detail)
  skin=["da9671","b87450","955639","673921","412419"][a[0]]
  size_factor=.94+a[5]*.06
  build=[.9,1.,1.16][a[6]]
@@ -209,23 +212,6 @@ func setup(e,a,detail=true,designs={},indoor=false):
  for s in [-1,1]:
   var hand=Vector3(s*.088,.971,-.729) if tt else Vector3(s*.207,.9,-.53)
   if tt: extensions(s,hand)
-  else:
-   pipe(self,DARK,Vector3(s*.2,.905,-.49),hand,.037)
-   pipe(self,DARK,hand,hand+Vector3(0,-.055,0),.031)
-   var hood=hand+Vector3(0,.018,-.036)
-   ball(self,DARK,hood.x,hood.y,hood.z,.04,.075,.05).rotation.x=.45
-   var lever=hand+Vector3(0,-.082,-.081)
-   pipe(self,"393b41",hood,lever,.016)
-   pipe(self,DARK,lever,hand+Vector3(0,-.119,-.092),.012)
-   var drop=hand+Vector3(0,-.11,0)
-   var previous=hand+Vector3(0,-.055,0)
-   for j in 9:
-    var angle=(j+1)*PI/9
-    var point=drop+Vector3(0,.055*cos(angle),-.055*sin(angle))
-    pipe(self,"252934" if j%2 else DARK,previous,point,.031)
-    previous=point
-   pipe(self,DARK,previous,previous+Vector3(0,-.012,.104),.032)
-   pipe(self,"565e68",previous+Vector3(0,-.012,.104),previous+Vector3(0,-.012,.111),.033)
   ball(cyclist,skin,hand.x,hand.y+.019,hand.z,.082,.052,.098).rotation.x=.28
   ball(cyclist,skin,hand.x-.031*s,hand.y+.002,hand.z-.005,.024,.044,.052).rotation.x=.34
   ball(cyclist,kit,hand.x,hand.y+.036,hand.z+.018,.081,.033,.074).rotation.x=.36

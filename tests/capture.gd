@@ -161,6 +161,15 @@ func review():
 
 func models():
  game.shop()
+ game.select_item(3)
+ game.inspect_model(true)
+ await process_frame
+ await capture("review-bars")
+ game.closeup=false
+ game.store_camera()
+ await process_frame
+ await capture("review-grip")
+ game.shop()
  for category in [0,3]:
   game.catalog(category)
   for i in range(3 if category==0 else 0,game.available.size()):

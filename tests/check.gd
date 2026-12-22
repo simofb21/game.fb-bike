@@ -272,6 +272,16 @@ func scene_test():
  main.workshop()
  main.inspect_model()
  check(main.rider.cyclist.visible and not main.closeup,"front three-quarter workshop")
+ var full_angle=main.angle
+ main.inspect_model(true)
+ for step in 16:
+  main.turn(TAU/16./.44)
+  main.store_camera()
+  for side in [-1,1]:
+   for point in [Vector3(side*.228,.747,-.432),Vector3(side*.22,.786,-.611),Vector3(side*.203,.956,-.597)]:
+    check(main.cam.is_position_in_frustum(point),"handlebar fits during rotation")
+ main.inspect_model()
+ check(not main.bar_view and main.angle==full_angle,"restore full view angle")
  var selected=main.index
  for j in 16:
   main.turn(PI/8.)
