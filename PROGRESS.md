@@ -173,3 +173,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## 2026-12-22 — Profilo del mento
 - Rimodellata la mandibola dei due volti, con base del mento più larga e arrotondata, passaggio più morbido sotto le labbra e ombra verso il collo. Attenuata la grana della barba e adattati i cinturini.
 - tools/test.sh con 21.067 controlli superati. tools/package-web.sh ha verificato il pacchetto Web. Controllo grafico Godot 4.7 Compatibility con tools/capture.sh --faces e --models, viste frontali, laterali e di tre quarti. Resa stilizzata, verificata a 1280×720 su desktop.
+
+## 2026-12-22 — Avvio della demo Web
+- Simulando IndexedDB senza risposta in Chromium, la demo precedente attendeva l’apertura del database. La demo impacchettata ora usa solo memoria temporanea e offre un pulsante di ricarica dopo 20 s di attesa. Nessuna modifica alla persistenza della carriera normale.
+- Ridotto il carico 3D del menu Web in qualità automatica e della configurazione Ciclista. Firefox con profilo temporaneo ha raggiunto il menu e consentito modifiche anche a finestra grande. In precedenza una prova aveva mostrato il menu fermo. Nessuna conferma della causa sul profilo personale.
+- tools/test.sh con 21.067 controlli superati, tools/package-web.sh e build.sh --dev-demo --run verificati. Chromium --faces --dev-demo superato con IndexedDB sospeso dopo la modifica del caricatore. Verifica finale in Firefox su demo rigenerata.

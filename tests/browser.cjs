@@ -21,8 +21,18 @@ const server=http.createServer((req,res)=>{
  page.on('request',req=>{if(/^https?:/.test(req.url())&&!req.url().startsWith('http://127.0.0.1:')) errors.push(req.url())});
  const wait=ms=>page.waitForTimeout(ms)
  const shot=async n=>{await wait(1050);await page.screenshot({timeout:90000,path:'/tmp/'+n+'.png'});console.log(n)}
+ if(demo){
+  // A temporary demo must boot even if the browser never opens IndexedDB.
+  await page.addInitScript(()=>{
+   window.storageRequests=0;
+   IDBFactory.prototype.open=()=>{window.storageRequests++;return {}};
+  });
+ }
  await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
- await wait(5500);
+ await page.waitForFunction(()=>window.storageRequests>0 || !document.querySelector('#status'),null,{timeout:60000});
+ if(demo && await page.evaluate(()=>window.storageRequests))throw Error('Demo blocked waiting for IndexedDB');
+ await page.waitForSelector('#status',{state:'detached',timeout:60000});
+ await wait(1300);
  if(demo && !process.argv.includes('--faces')){
   await shot('demo-home');
   await page.touchscreen.tap(89,490);
