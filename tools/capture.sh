@@ -8,7 +8,7 @@ fi
 if [[ "${1:-}" == "--home" ]]; then
   exec .localdev/godot --resolution 960x540 --script tests/capture.gd -- --home
 fi
-if [[ "${1:-}" == "--glasses" || "${1:-}" == "--bench" || "${1:-}" == "--review" || "${1:-}" == "--models" ]]; then
+if [[ "${1:-}" == "--slopes" || "${1:-}" == "--glasses" || "${1:-}" == "--bench" || "${1:-}" == "--review" || "${1:-}" == "--models" ]]; then
   exec .localdev/godot --resolution 1280x720 --script tests/capture.gd -- "$1"
 fi
 exec .localdev/godot --resolution 1600x900 --script tests/capture.gd

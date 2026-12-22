@@ -120,3 +120,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Cinque modelli procedurali ispirati ai riferimenti forniti, tinta originale e cinque alternative. Prezzi iniziali in FB scelti secondo l’ordine richiesto. Da vista incluso, Deka 100, Sutor 200, Icons 350, K 500. Le immagini di riferimento restano fuori dal repository.
 - Anteprima ruotabile e acquisto da Ciclista. Il casco Crono blocca le modifiche e mostra la visiera integrata. Modello e tinta tornano cambiando casco. Articoli disponibili in demo dopo il cambio del casco.
 - Godot 4.7 Compatibility, tools/test.sh con 20.894 controlli superati, tools/package-web.sh e build demo verificate. Controllate le sei catture native e il percorso touch emulato fino a Icons in Chromium. Nessuna prova fisica su telefono. Forme e riflessi sono approssimazioni grafiche.
+
+### Pendenze visibili
+- Rotazione comune di strada, ciclista, traffico e scenario con risposta progressiva fino a 75° visivi al ±10%. La camera segue parte della rotazione per mantenere visibili corsie e ostacoli. Profilo fisico, potenza e velocità invariati.
+- tools/capture.sh --slopes per cinque campioni reali e due estremi simulati. Il circuito attuale va da −8,64% a +8,33%. Controllati il fondale e la posizione del ciclista, inclusi salto e volo nei test automatici.
+- Godot 4.7 Compatibility, tools/test.sh con 20.956 controlli superati, tools/package-web.sh e build demo verificate. Verifica visiva nativa, senza dispositivo mobile.

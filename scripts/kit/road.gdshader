@@ -1,10 +1,11 @@
 shader_type spatial;
 uniform sampler2D gravel : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float distance_offset;
+uniform vec3 road_axis=vec3(0.,0.,1.);
 varying vec2 road;
 void vertex(){
  // Local coordinates preserve lane widths on curves. Travel follows the recycled slabs.
- road=vec2(VERTEX.x*11.4,(MODEL_MATRIX*vec4(VERTEX,1.)).z-distance_offset);
+ road=vec2(VERTEX.x*11.4,dot((MODEL_MATRIX*vec4(VERTEX,1.)).xyz,road_axis)-distance_offset);
 }
 void fragment(){
  vec2 p=road;

@@ -340,6 +340,28 @@ func scene_test():
  check(main.cam.position.is_equal_approx(Vector3(0,2.46,4.55)) and main.cam.fov==67,"original rear camera")
  main._process(.01)
  check(is_zero_approx(main.cam.position.x) and is_zero_approx(main.cam.rotation.y),"straight rear sight line")
+ check(is_equal_approx(rad_to_deg(main.road_pitch(.1)),75.),"steep visual grade")
+ check(is_equal_approx(main.road_pitch(-.1),-main.road_pitch(.1)),"symmetric grade")
+ for d in [0.,200.,600.,1200.,1500.]:
+  main.race.meters=d
+  var grade=Race.grade(d)
+  main.draw_ride(.16,grade)
+  main.update_hud()
+  var tangent=Vector3(0,grade,-1).normalized()
+  check((main.world.basis*tangent).is_equal_approx(-main.rider.basis.z),"bike follows road pitch")
+  check(main.hud[1].text.ends_with("%+d%%"%roundi(100*grade)),"grade matches road")
+  check(main.world.to_local(main.cam.position).y>0,"camera above road")
+ for slope in [-.1,0.,.1]:
+  main.race.meters=0.
+  for h in [0.,1.,4.5]:
+   main.race.height=h
+   main.draw_ride(.16,slope)
+   check(main.cam.is_position_in_frustum(main.rider.position),"wheels in view %s %s"%[slope,h])
+   check(main.cam.is_position_in_frustum(main.rider.body.get_node("Head").global_position),"head in view %s %s"%[slope,h])
+   for lane in [-3.,0.,3.]:
+    check(main.cam.is_position_in_frustum(main.world.to_global(Vector3(lane,.5,-18))),"approaching lanes visible")
+ main.race.height=0.
+ main.draw_ride(.16,0.)
  main.race.speed=64
  main.update_hud()
  check(main.hud[0].text=="64 km/h" and main.race.speed==64,"HUD follows simulation")

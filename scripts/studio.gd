@@ -1,4 +1,5 @@
 extends Node
+var road_light=Basis.from_euler(Vector3(-46,-38,0)*PI/180.)
 var back=MeshInstance3D.new()
 var surface=ShaderMaterial.new()
 var lamp=OmniLight3D.new()
@@ -21,9 +22,14 @@ func setup(game):
  void vertex(){POSITION=vec4(VERTEX.xy,-.99999,1.);}
  void fragment(){
  vec2 uv=vec2(UV.x,1.-UV.y);
- if(!studio)uv=vec2(uv.x*.93+.035,uv.y*1.25+offset_y);
+ if(!studio){
+  // Keep the valley in frame as the downhill vanishing point drops.
+  float start=min(offset_y,.55);
+  float span=mix(1.25,.62,smoothstep(.335,.55,start));
+  uv=vec2(uv.x*.93+.035,uv.y*span+start);
+ }
  vec3 base=texture(plate,uv).rgb;
- ALBEDO=studio ? base : mix(base,vec3(.55,.69,.76),smoothstep(.59,.82,uv.y)*.86);
+ ALBEDO=studio ? base : mix(base,vec3(.55,.69,.76),smoothstep(.59,.98,uv.y)*.78);
  }"""
  back.material_override=surface
  game.add_child(lamp)
@@ -57,4 +63,5 @@ func show_scene(game,showroom):
  env.ambient_light_energy=.23 if home else (.31 if showroom else .30)
  lamp.light_energy=1.18 if home else .78
  game.sun.light_energy=.52 if home else .64
- game.sun.rotation_degrees=Vector3(-41,45,0) if showroom else Vector3(-46,-38,0)
+ if showroom: game.sun.rotation_degrees=Vector3(-41,45,0)
+ else: game.sun.basis=game.world.basis*road_light

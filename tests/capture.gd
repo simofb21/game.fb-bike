@@ -18,6 +18,22 @@ func launch():
   return
  game.p.settings[1]=2
  game.quality()
+ if "--slopes" in OS.get_cmdline_user_args():
+  game.p.first=false
+  game.start()
+  game.set_process(false)
+  for sample in [[0,0.],[200,.0269],[600,-.0257],[1200,.0833],[1500,-.0864],[0,.1],[0,-.1]]:
+   game.race.meters=sample[0]
+   game.race.items.clear()
+   game.race.add(4,1,sample[0]+22.)
+   game.race.add(15,-1,sample[0]+12.)
+   game.draw_ride(.016,sample[1])
+   game.update_hud()
+   game.hud[1].text="330 W   %+d%%"%roundi(100*sample[1])
+   await process_frame
+   await capture("slope-%+d"%roundi(100*sample[1]))
+  quit()
+  return
  if "--glasses" in OS.get_cmdline_user_args():
   game.p.coins=600
   game.open_glasses()

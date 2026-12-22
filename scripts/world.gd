@@ -118,6 +118,9 @@ func warning_sign(seg):
  box(seg,DARK,5.6,2.12,-5.87,.073,.075,.04)
 func point(d,origin,x=0.):
  return Vector3(Race.center(d)-Race.center(origin)+x,Race.elevation(d)-Race.elevation(origin),origin-d)
+func set_tilt(angle):
+ rotation.x=angle
+ asphalt.set_shader_parameter("road_axis",basis.z)
 func road(m):
  asphalt.set_shader_parameter("distance_offset",fposmod(m,280.))
  var first=floori(m/20)-1
@@ -132,7 +135,7 @@ func road(m):
   var level=leaves if near else distant_leaves
   if trees.mesh!=level: trees.mesh=level
   seg.position=point(d,m)
-  seg.rotation.x=Race.grade(d)
+  seg.rotation.x=atan(Race.grade(d))
   for j in 4:
    var slab=seg.get_child(j)
    var z=d+j*5-7.5
@@ -505,7 +508,8 @@ func draw(r,dt):
   var n=active[o]
   n.visible=true
   n.position=point(r.meters+z,r.meters,o.l*3)
-  n.rotation=Vector3(Race.grade(r.meters+z),PI if o.rate>1 else 0.,0)
+  n.rotation=Vector3(atan(Race.grade(r.meters+z)),0.,0.)
+  if o.rate>1: n.rotate_object_local(Vector3.UP,PI)
   if k<2: n.animate(dt,17,0.,0.,false,false)
   if k>=15 and k!=21:
    n.position.y+=(5.3 if o.air else .94)+.12*sin(4*r.time+o.d)
@@ -514,7 +518,7 @@ func draw(r,dt):
  if team.visible:
   var d=10+24*(1-smoothstep(0,1.3,minf(r.left,9-r.left)))
   team.position=point(r.meters+d,r.meters,r.x)
-  team.rotation.x=Race.grade(r.meters+d)
+  team.rotation.x=atan(Race.grade(r.meters+d))
 func batch(segment):
  var groups={}
  var originals=segment.get_children().slice(4)

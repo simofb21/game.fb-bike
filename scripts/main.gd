@@ -23,6 +23,7 @@ var category=0
 var index=0
 var gesture=null
 var tuck=0.
+var chase=Vector3(0,2.46,4.55)
 var news=[]
 var fallen=0.
 var clock=0.
@@ -258,7 +259,9 @@ func start():
  preview(p.equip)
  tuck=0
  fallen=0
- cam.position=Vector3(0,2.46,4.55)
+ chase=Vector3(0,2.46,4.55)
+ cam.position=chase
+ world.set_tilt(0.)
  cam.fov=67
  build_hud()
 func build_hud():
@@ -376,26 +379,45 @@ func _process(dt):
   cam.v_offset=-.12 if state=="home" else 0
   return
  if OS.has_feature("web"): adapt_ride(dt)
- studio.surface.set_shader_parameter("offset_y",.335-Race.grade(race.meters)*.84+race.height*.014)
  cam.h_offset=0
  var r=race
  dt=minf(dt,.25)
  var parts=ceili(dt*90)
  for i in parts: r.tick(dt/parts)
- world.draw(r,dt)
- rider.position=Vector3(r.x,r.height,0)
- rider.rotation.x=Race.grade(r.meters)
- tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
- rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
- cam.position=cam.position.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
- cam.fov=lerpf(cam.fov,63+r.speed*.105+(3 if r.power else 0),dt*2)
- cam.look_at(Vector3(cam.position.x*.72,1.01+r.height*.64+Race.grade(r.meters)*9,-5))
- cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
+ draw_ride(dt,Race.grade(r.meters))
  update_hud()
  if r.end!="":
   clear("fall")
   sound.effect("impact",.68)
   if r.end=="energy": finish()
+
+# Exaggerate the grade only in the renderer. The route and pedal model use rise/run.
+static func road_pitch(grade):
+ var fraction=clampf(grade/.1,-1.,1.)
+ return deg_to_rad(75.)*fraction*(.45+.55*absf(fraction))
+
+func draw_ride(dt,grade):
+ var r=race
+ var pitch=road_pitch(grade)
+ # The mesh already contains the physical profile. Rotate around the contact patch.
+ world.set_tilt(pitch-atan(Race.grade(r.meters)))
+ world.draw(r,dt)
+ rider.position=Vector3(r.x,r.height,0).rotated(Vector3.RIGHT,pitch)
+ rider.rotation.x=pitch
+ tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
+ rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
+ chase=chase.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
+ # Keep a visible angle between the view and the road without dipping below it.
+ var follow=pitch*(.80 if pitch>0. else .86)
+ var pivot=Vector3.UP*(1.01+r.height*.64)
+ var anchor=pivot.rotated(Vector3.RIGHT,pitch)
+ cam.position=anchor+(chase-pivot).rotated(Vector3.RIGHT,follow)
+ cam.fov=lerpf(cam.fov,63+r.speed*.105+(3 if r.power else 0),dt*2)
+ cam.look_at(anchor+Vector3(chase.x*.72,0,-5).rotated(Vector3.RIGHT,follow))
+ cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
+ studio.surface.set_shader_parameter("offset_y",.335-.26*follow+r.height*.014)
+ sun.basis=world.basis*studio.road_light
+
 const DETAIL_ANGLES=[PI/2,1.55,1.91,2.48,2.51]
 var catalog_scroll: ScrollContainer
 var portrait=false
