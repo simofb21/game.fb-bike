@@ -18,6 +18,7 @@ func frame_tube(colour,start,end,diameter,depth,kind):
   "fork":[[0,.65,1,0],[.09,.58,1.27,-.11],[.36,.63,1.5,-.17],[.8,.87,1.31,-.07],[1,1.,1.,0]],
   "down":[[0,1.14,1.,0],[.09,1.,.96,0],[.35,.93,1.,0],[.78,.92,1.,0],[.933,1.01,1.,0],[1,1.17,1.04,0]],
   "top":[[0,1.1,1.,0],[.16,.85,.85,0],[.54,.8,.86,-.056],[.9,.926,.992,0],[1,1.19,1.14,0]],
+  "blade":[[0,.91,.92,0],[.12,.88,1.,0],[.53,.84,.83,-.044],[.81,.94,.93,0],[1,1.08,1.13,0]],
   "seat":[[0,1.,1.,0],[.4,.91,1.,0],[.86,1.,1.15,0],[1,1.19,1.17,0]]
  }[kind])
  var axis=(end-start).normalized()
@@ -25,39 +26,104 @@ func frame_tube(colour,start,end,diameter,depth,kind):
  n.transform=Transform3D(Basis(axis.cross(forward)*diameter,axis*start.distance_to(end),forward*depth),(start+end)*.5)
  paintable(n,0)
 
+# Seat height, saddle setback, head height, head setback, seat junction,
+# stay drop, tube width, down tube depth, top tube depth and fork depth.
+const ROAD_FRAMES={
+ 3:[.945,.253,.83,-.35,.235,.155,.077,.077*1.12,.027,.059],
+ 4:[.954,.257,.834,-.355,.285,.158,.057,.068,.023,.049],
+ 5:[.943,.248,.822,-.366,.249,.267,.068,.079,.031,.056],
+ 6:[.949,.25,.826,-.344,.222,.193,.072,.089,.03,.067],
+ 7:[.951,.249,.804,-.353,.225,.229,.075,.096,.029,.068],
+ 8:[.957,.26,.822,-.351,.224,.19,.063,.078,.024,.054],
+ 9:[.969,.16,.769,-.366,.304,.544,.079,.105,.019,.082]
+}
+
+func extensions(side,hand):
+ var base=Vector3(side*.096,.785,-.467)
+ pipe(self,DARK,base,Vector3(side*.096,.875,-.473),.045)
+ ball(self,"22252c",side*.096,.885,-.478,.103,.044,.116)
+ var grip=hand+Vector3(0,.01,.062)
+ pipe(self,"555354",base+Vector3(0,.083,0),grip,.027)
+ pipe(self,DARK,grip,hand+Vector3(0,.018,-.015),.032)
+ var brake=Vector3(side*.205,.748,-.657)
+ pipe(self,DARK,Vector3(side*.205,.785,-.467),brake,.029)
+ pipe(self,DARK,brake,brake+Vector3(0,-.041,-.015),.024)
+ pipe(self,"48474c",brake+Vector3(0,-.041,-.015),brake+Vector3(0,-.055,.052),.012)
+
+func dropped_stay(frame,axle,end,model):
+ var side=signf(axle.x)
+ if model in [5,7,9]:
+  var bend=Vector3(side*.046,end.y,.368 if model==9 else .317)
+  frame_tube(frame,axle,bend,.026,.046 if model==9 else .029,"down")
+  frame_tube(frame,bend,end,.026,.033 if model==9 else .024,"blade")
+  paintable(ball(self,frame,bend.x,bend.y,bend.z,.027,.03,.037),0)
+  for j in 3:
+   var at=bend.lerp(axle,.08+.068*j)
+   box(self,["0ca16f",WHITE,"c72332"][j],at.x+.014*side,at.y,at.z,.003,.012,.038).rotation.x=.64
+ else:
+  frame_tube(frame,axle,end,.023,.021 if model in [4,8] else .031,"top")
+
 func setup(e,a,detail=true,designs={},indoor=false):
  cyclist=group(self)
  var b=e[0]
- var aero=b==3
+ var aero=ROAD_FRAMES.has(b)
+ var geo=ROAD_FRAMES.get(b,[])
  cut=R.KITS[e[4]][0]
  tt=b==9
  var kit="213449" if e[4]==0 else R.COLORS[e[4]]
  var accent=[LIME,"2148bf","ef3634",WHITE][e[4]%4]
  var frame=R.original(0,b)[0].left(6)
- var width=[.028,.04,.05,.077,.034,.079,.062,.058,.032,.084][b]
- var saddle=Vector3(0,.945 if aero else .92,.253 if aero else (.09 if tt else .19))
+ var width=geo[6] if aero else [.028,.04,.05][b]
+ var saddle=Vector3(0,geo[0],geo[1]) if aero else Vector3(0,.92,.19)
  var crank=Vector3(0,.31,.06)
- var head=Vector3(0,.83,-.35) if aero else Vector3(0,.84-b*.006,-.4)
+ var head=Vector3(0,geo[2],geo[3]) if aero else Vector3(0,.84-b*.006,-.4)
  var crown=head.lerp(Vector3(0,.34,-.54),.305 if aero else .24)
- var top=saddle.lerp(crank,[.12,.19,.3,.235,.2,.55,.37,.24,.14,.08][b])
+ var top=saddle.lerp(crank,geo[4] if aero else [.12,.19,.3][b])
+ var stay=top.lerp(crank,geo[5]) if aero else top
  for side in [-1,1]:
   var hub=Vector3(0,.34,.54*side)
-  wheels.append(wheel(self,hub.z,e[1],detail,aero))
+  wheels.append(wheel(self,hub.z,e[1],detail,aero,tt and side>0))
   paintable(wheels.back().get_child(1),1)
   for j in [-1,1]:
    var axle=hub+Vector3(j*.057,0,0)
    if side>0:
     paintable(pipe(self,frame,axle,crank,.033 if aero else .022,1.28 if aero else 1.),0)
-    paintable(pipe(self,frame,axle,top.lerp(crank,.155) if aero else top,.019),0)
+    if b>3: dropped_stay(frame,axle,stay,b)
+    else: paintable(pipe(self,frame,axle,stay,.019),0)
    else:
-    frame_tube(frame,axle,crown+Vector3(j*.024,0,0),.043 if aero else .032,.059 if aero else .036+width*.25,"fork")
+    frame_tube(frame,axle,crown+Vector3(j*.024,0,0),.043 if aero else .032,geo[9] if aero else .036+width*.25,"fork")
+    if tt:
+     var lower=crown+Vector3(j*.024,0,0)
+     pipe(self,"c12029",axle,axle.lerp(lower,.385),.039,1.96)
     if detail: pipe(self,DARK,axle,axle+Vector3(j*.014,0,0),.034)
  pipe(self,DARK,saddle,top,.036 if aero else .029,1.34 if aero else 1.)
- if aero: pipe(self,"16191e",top,crank,.044,1.28)
+ if b>3:
+  var post_width=.052 if tt else .043
+  var post_depth=[.047,.063,.071,.074,.047,.093][b-4]
+  frame_tube(frame,top,crank,post_width,post_depth,"blade")
+  var collar=top.lerp(saddle,.064)
+  pipe(self,"272832",top,collar,post_width+.002,post_depth/post_width)
+  if b in [6,7,8]:
+   var stripe=WHITE if b==7 else "282a2d"
+   var line=top.lerp(crank,.21)
+   pipe(self,stripe,line,line.lerp(crank,.026),post_width*.98,post_depth/post_width)
+  if tt:
+   pipe(self,"1a1b20",saddle,top,.048,1.54)
+   var bridge=crank.lerp(head.lerp(crown,.68),(stay.y-crank.y)/(head.lerp(crown,.68).y-crank.y))
+   frame_tube(frame,stay,bridge,.048,.025,"blade")
+   var fairing=tailored(self,"aero storage","25272c",[
+    [0,.9,1.31,0],[.24,1.,1.62,-.09],[.86,1.,2.74,-.21],[1,.98,2.88,-.25]],
+    Vector3(0,stay.y-.061,.028),Vector3(.058,.111,.072))
+   paintable(fairing,0)
+  if b==5: frame_tube(frame,stay,head.lerp(top,.61)-Vector3.UP*.006,.034,.033,"top")
+ elif aero: pipe(self,"16191e",top,crank,.044,1.28)
  else: frame_tube(frame,top,crank,width,width*1.14,"seat")
  var joint=head.lerp(crown,.68)
- frame_tube(frame,crank,joint,width,width*(1.12 if aero else 1.39),"down")
- frame_tube(frame,top,head if b!=5 else joint.lerp(crank,.42),.038 if aero else width,.027 if aero else width*.82,"top")
+ frame_tube(frame,crank,joint,width,geo[7] if aero else width*1.39,"down")
+ if b>3:
+  var gusset=head.lerp(top,.095 if not tt else .145)
+  frame_tube(frame,joint,gusset-Vector3.UP*.011,width*.71,.047 if not tt else .055,"blade")
+ frame_tube(frame,top,head,.038 if aero else width,geo[8] if aero else width*.82,"top")
  paintable(pipe(self,frame,crown,head,maxf(.046,width*.93),1.42 if aero else 1.),0)
  paintable(ball(self,frame,crown.x,crown.y,crown.z,.082,.043,.054),0)
  pipe(self,DARK,crank-Vector3.RIGHT*.042,crank+Vector3.RIGHT*.042,.066)
@@ -91,7 +157,7 @@ func setup(e,a,detail=true,designs={},indoor=false):
     pipe(self,"26282d",cable,end,.005)
     cable=end
   if not aero: pipe(self,SILVER,top,top.lerp(saddle,.16),width+.008)
-  var stem=head+Vector3(0,.905-head.y,.016)
+  var stem=head+Vector3(0,(.785 if tt else .905)-head.y,.016)
   pipe(self,DARK,head,stem,.036)
   for spacer in 3:
    var p=head.lerp(stem,.12+.12*spacer)
@@ -131,8 +197,8 @@ func setup(e,a,detail=true,designs={},indoor=false):
   decal.position=crank.lerp(joint,.513 if aero else .61)+Vector3(width*.484*side,0,0)
   decal.rotation=Vector3(0,side*PI/2,side*atan2(axis.y,-axis.z))
   add_child(decal)
- var bar=Vector3(0,.905,-.49)
- pipe(self,DARK,Vector3(0,.905,head.z+.016) if detail else head,bar,.037)
+ var bar=Vector3(0,.785,-.467) if tt else Vector3(0,.905,-.49)
+ pipe(self,DARK,Vector3(0,bar.y,head.z+.016) if detail else head,bar,.037)
  pipe(self,DARK,bar-Vector3.RIGHT*.206,bar+Vector3.RIGHT*.206,.031)
  pipe(self,"30353c",bar-Vector3.RIGHT*.024,bar+Vector3.RIGHT*.024,.046)
  skin=["da9671","b87450","955639","673921","412419"][a[0]]
@@ -141,33 +207,35 @@ func setup(e,a,detail=true,designs={},indoor=false):
  body=group(cyclist)
  dress(e,a,kit,accent,indoor)
  for s in [-1,1]:
-  var hand=Vector3(s*(.11 if tt else .207),.9,-.68 if tt else -.53)
-  pipe(self,DARK,Vector3(s*.2,.905,-.49),hand,.037)
-  pipe(self,DARK,hand,hand+Vector3(0,-.055,0),.031)
-  var hood=hand+Vector3(0,.018,-.036)
-  ball(self,DARK,hood.x,hood.y,hood.z,.04,.075,.05).rotation.x=.45
-  ball(cyclist,skin,hand.x,.919,hand.z,.082,.052,.098).rotation.x=.28
-  ball(cyclist,skin,hand.x-.031*s,.902,hand.z-.005,.024,.044,.052).rotation.x=.34
-  ball(cyclist,kit,hand.x,.936,hand.z+.018,.081,.033,.074).rotation.x=.36
+  var hand=Vector3(s*.088,.971,-.729) if tt else Vector3(s*.207,.9,-.53)
+  if tt: extensions(s,hand)
+  else:
+   pipe(self,DARK,Vector3(s*.2,.905,-.49),hand,.037)
+   pipe(self,DARK,hand,hand+Vector3(0,-.055,0),.031)
+   var hood=hand+Vector3(0,.018,-.036)
+   ball(self,DARK,hood.x,hood.y,hood.z,.04,.075,.05).rotation.x=.45
+   var lever=hand+Vector3(0,-.082,-.081)
+   pipe(self,"393b41",hood,lever,.016)
+   pipe(self,DARK,lever,hand+Vector3(0,-.119,-.092),.012)
+   var drop=hand+Vector3(0,-.11,0)
+   var previous=hand+Vector3(0,-.055,0)
+   for j in 9:
+    var angle=(j+1)*PI/9
+    var point=drop+Vector3(0,.055*cos(angle),-.055*sin(angle))
+    pipe(self,"252934" if j%2 else DARK,previous,point,.031)
+    previous=point
+   pipe(self,DARK,previous,previous+Vector3(0,-.012,.104),.032)
+   pipe(self,"565e68",previous+Vector3(0,-.012,.104),previous+Vector3(0,-.012,.111),.033)
+  ball(cyclist,skin,hand.x,hand.y+.019,hand.z,.082,.052,.098).rotation.x=.28
+  ball(cyclist,skin,hand.x-.031*s,hand.y+.002,hand.z-.005,.024,.044,.052).rotation.x=.34
+  ball(cyclist,kit,hand.x,hand.y+.036,hand.z+.018,.081,.033,.074).rotation.x=.36
   for finger in 4:
    var tip=hand+Vector3((finger-1.5)*.016,-.018,-.048+.003*absf(finger-1.5))
-   ball(cyclist,skin,tip.x,.905,tip.z,.015,.048,.021).rotation.x=-.26
-   ball(cyclist,skin,tip.x,.885,tip.z+.009,.014,.017,.027).rotation.x=.47
-  var lever=hand+Vector3(0,-.082,-.081)
-  pipe(self,"393b41",hood,lever,.016)
-  pipe(self,DARK,lever,hand+Vector3(0,-.119,-.092),.012)
+   ball(cyclist,skin,tip.x,hand.y+.005,tip.z,.015,.048,.021).rotation.x=-.26
+   ball(cyclist,skin,tip.x,hand.y-.015,tip.z+.009,.014,.017,.027).rotation.x=.47
   var winter=cut==3
   arms.append([s,hand,make_limb(false,kit,accent,winter)])
   finishes[4].append(arms.back()[2])
-  var drop=hand+Vector3(0,-.11,0)
-  var previous=hand+Vector3(0,-.055,0)
-  for j in 9:
-   var angle=(j+1)*PI/9
-   var point=drop+Vector3(0,.055*cos(angle),-.055*sin(angle))
-   pipe(self,"252934" if j%2 else DARK,previous,point,.031)
-   previous=point
-  pipe(self,DARK,previous,previous+Vector3(0,-.012,.104),.032)
-  pipe(self,"565e68",previous+Vector3(0,-.012,.104),previous+Vector3(0,-.012,.111),.033)
   var shoe=group(cyclist)
   var upper=[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]]
   paintable(tailored(shoe,"upper",upper,[
@@ -244,6 +312,7 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
   var arm=arms[i]
   var shoulder=body.transform*Vector3(.148*s*build,.423,.004)
   var elbow=(shoulder+arm[1])*.5+Vector3(s*.033,-.027,.049+tuck*.11)
+  if tt: elbow=Vector3(s*.096,.926,-.458)
   pose(arm[2],shoulder,elbow,arm[1])
 
 # Rings run from hip or shoulder to the distal joint in local +Y.

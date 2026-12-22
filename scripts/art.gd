@@ -58,7 +58,7 @@ func pipe(p,c,a,b,w,f=1.):
  var n=shape(p,2,c,a,Vector3.ONE)
  rod(n,a,b,w,f)
  return n
-func wheel(p,z,index,detail,aero=false):
+func wheel(p,z,index,detail,aero=false,disc=false):
  var g=group(p,Vector3(0,.34,z))
  var rim=shape(g,4,"191a1c",Vector3.ZERO,Vector3.ONE)
  rim.rotation.z=PI/2
@@ -71,7 +71,18 @@ func wheel(p,z,index,detail,aero=false):
  inner.rotation.z=PI/2
  inner.scale.y=.027/depth
  pipe(g,SILVER,Vector3(-.07,0,0),Vector3(.07,0,0),.04)
- var spokes=24 if detail else 8
+ if disc:
+  var shield=ball(g,"191b22",0,0,0,.062,.609,.609)
+  shield.name="CarbonDisc"
+  if not meshes.has("disc"):
+   var lens=SphereMesh.new()
+   lens.radial_segments=24
+   lens.rings=46
+   meshes["disc"]=lens
+  shield.mesh=meshes["disc"]
+  shield.material_override=ShaderMaterial.new()
+  shield.material_override.shader=preload("kit/disc.gdshader")
+ var spokes=0 if disc else (24 if detail else 8)
  for i in spokes:
   var angle=i*TAU/spokes
   var flange=angle+(.58 if i%4<2 else -.58)
@@ -81,7 +92,7 @@ func wheel(p,z,index,detail,aero=false):
   hoop(g,"655442" if index in [0,4] and not aero else "414449",Vector3.ZERO,.328,.016).scale.y=2.24
   for s in [-1,1]:
    pipe(g,"3e454c",Vector3(s*.024,0,0),Vector3(s*.032,0,0),.056)
-  if depth>.048:
+  if depth>.048 and not disc:
    for s in [-1,1]:
     for j in 3:
      var a=j*TAU/3+.28

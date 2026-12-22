@@ -239,8 +239,8 @@ func start():
  preview(p.equip)
  tuck=0
  fallen=0
- cam.position=Vector3(-1.26,1.73,2.18)
- cam.fov=62
+ cam.position=Vector3(0,2.46,4.55)
+ cam.fov=67
  build_hud()
 func build_hud():
  rect(24,22,360,87)
@@ -367,14 +367,9 @@ func _process(dt):
  rider.rotation.x=Race.grade(r.meters)
  tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
  rider.animate(dt,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
- # Track the tangent of the road so the rider stays to the right of
- # the sight line even on bends. Follow lateral movement without frame lag.
- var bend=Race.center(r.meters+5.)-Race.center(r.meters)
- var side=-.99-bend*.42
- var cam_height=lerpf(cam.position.y,1.73+r.height*.86,1.-exp(-dt*9.))
- cam.position=Vector3(r.x*.94+side,cam_height,2.18)
- cam.fov=lerpf(cam.fov,59+r.speed*.075+(3 if r.power else 0),1.-exp(-dt*2.))
- cam.look_at(Vector3(r.x*.68+bend,.44+r.height*.74+Race.grade(r.meters)*7.18,-5))
+ cam.position=cam.position.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
+ cam.fov=lerpf(cam.fov,63+r.speed*.105+(3 if r.power else 0),dt*2)
+ cam.look_at(Vector3(cam.position.x*.72,1.01+r.height*.64+Race.grade(r.meters)*9,-5))
  cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
  update_hud()
  if r.end!="":

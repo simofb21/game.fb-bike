@@ -74,3 +74,9 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Godot 4.7 Compatibility. tools/test.sh con 20.594 controlli superati, inclusi 16 angoli di rotazione. tools/package-web.sh completato. Benchmark nativo a qualità media, 570 frame in 10,005 s a 1280×720.
 - Due tentativi Chromium interrotti durante la cattura. La diagnostica ha rilevato rallentamenti in lettura delle immagini. Ultimi test di gara e officina in Chromium completati senza errori rilevati dallo script. Controllato il ritorno dal 3D alla decima bici. Timeout delle catture portato a 90 s.
 - In Web a qualità media, sei frame consecutivi sopra 95 ms riducono temporaneamente risoluzione 3D, ombre e vegetazione in gara. Al rientro nel menu si ripristina la qualità selezionata. Chromium software a 960×540 da 0,85 a 1,58 callback RAF/s, ancora insufficiente. Mancano misure su telefono e browser con accelerazione hardware.
+
+## 2026-12-22 — Ripristino della visuale posteriore e gamma dopo Aero
+
+- Ripristinati posizione, inseguimento, orientamento e campo visivo di gara del commit 2cac609. Confermati allineamento centrale e altezza con test e immagine di gara.
+- Conservate le proporzioni della Aero. Sei geometrie derivate con foderi ribassati, raccordi e sezioni diversi. Da Crono con posteriore lenticolare, trama in carbonio, forcella rossa, prolunghe e appoggi per gli avambracci. Il disco resta sulla Crono cambiando cerchio. Prezzi e statistiche invariati.
+- tools/capture.sh --models per confronti temporanei di profili e caschi. tools/test.sh con 20.606 controlli superati, tools/package-web.sh completato. I riferimenti fotografici restano fuori dal progetto.

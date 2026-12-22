@@ -261,6 +261,8 @@ func scene_test():
   main.catalog(c)
   for j in R.NAMES[c].size():
    main.cycle(1)
+   if c==0:
+    check(main.rider.wheels[1].has_node("CarbonDisc")==(main.index==9),"rear disc only on time trial bike")
    check(main.index==(j+2)%R.NAMES[c].size() if c!=0 else main.index==(j+3)%10,"browse "+str(c))
    await process_frame
  main.workshop()
@@ -294,6 +296,9 @@ func scene_test():
  check(main.p.coins==25 and main.state=="workshop","paint payment")
  main.start()
  check(main.rider.finishes[0][0].get_shader_parameter("motif")==4,"drawing on road")
+ check(main.cam.position.is_equal_approx(Vector3(0,2.46,4.55)) and main.cam.fov==67,"original rear camera")
+ main._process(.01)
+ check(is_zero_approx(main.cam.position.x) and is_zero_approx(main.cam.rotation.y),"straight rear sight line")
  main.race.speed=64
  main.update_hud()
  check(main.hud[0].text=="64 km/h" and main.race.speed==64,"HUD follows simulation")

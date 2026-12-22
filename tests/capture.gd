@@ -18,6 +18,9 @@ func launch():
   return
  game.p.settings[1]=2
  game.quality()
+ if "--models" in OS.get_cmdline_user_args():
+  await models()
+  return
  if "--review" in OS.get_cmdline_user_args():
   await review()
   return
@@ -152,6 +155,24 @@ func review():
   await capture("review-lane"+str(lane))
   game.race.jump=0.
   game.race.height=0.
+ game.queue_free()
+ await process_frame
+ quit()
+
+func models():
+ game.shop()
+ for category in [0,3]:
+  game.catalog(category)
+  for i in range(3 if category==0 else 0,game.available.size()):
+   game.select_item(i)
+   game.inspect_model()
+   game.angle=PI/2 if category==0 else 2.19
+   await process_frame
+   await capture("review-model%d-%d"%[category,i])
+   if category==3:
+    game.angle=1.41
+    await process_frame
+    await capture("review-helmet%d"%i)
  game.queue_free()
  await process_frame
  quit()
