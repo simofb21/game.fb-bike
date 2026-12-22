@@ -12,8 +12,11 @@ for opt in "$@"; do
     *) echo "Opzione sconosciuta: $opt (vedi --help)" >&2; exit 2 ;;
   esac
 done
+if [[ ! -x .localdev/godot || ! -f .localdev/web_nothreads_release.zip ]]; then
+  echo "Mancano Godot 4.7 eseguibile o il template Web in .localdev. Segui docs/DEVELOPMENT.md." >&2
+  exit 1
+fi
 tools/package-web.sh "${args[@]}"
 if "$run"; then
-  echo "Apri http://127.0.0.1:8080/$target/ (Ctrl+C per fermare il server)"
-  exec tools/serve-web.sh
+  exec tools/serve-web.sh "$target" --open
 fi

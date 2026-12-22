@@ -107,3 +107,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Ubuntu Sans variabile locale per titoli, valori e comandi della home. Quadrante con ghiera, contachilometri incassato e tacche graduate. Inquadratura a tre quarti, luce calda e ombre di contatto sulle ruote. Lo sfondo resta bidimensionale e il ciclista è un modello procedurale.
 - Controllate catture native IT/EN a 960×540 e aggiornata promo/home.png a 1600×900. Chromium demo a 960×540, verificate home e apertura Officina. Nessun dispositivo mobile fisico provato.
 - Godot 4.7 Compatibility, tools/test.sh con 20.854 controlli superati. tools/package-web.sh e build demo completati, licenza verificata in entrambi gli ZIP. Avvisi sui socket dell’editor in sandbox.
+
+### Avvio locale della build
+- Su Linux --run verifica i prerequisiti locali, avvia il server e tenta di aprire il browser sulla versione scelta. Il server segnala la porta occupata e disabilita la cache HTTP. Verificato il messaggio al secondo avvio.
+- tools/test.sh con 20.854 controlli e tools/package-web.sh completati. Chromium ha caricato entrambe le versioni dal server locale. Dopo la modifica, ./build.sh --run ha aperto il browser con risposte HTTP 200 per HTML, JS, WASM e PCK. Nella sandbox la creazione del socket è negata, test di avvio eseguito fuori dalla sandbox. Causa del problema originario sul dispositivo del giocatore non confermata.

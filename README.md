@@ -12,7 +12,7 @@ La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android
 
 | Per giocare | Procedura |
 | --- | --- |
-| Nel browser da Linux | [Prepara Godot 4.7 e i template](docs/DEVELOPMENT.md), poi esegui `./tools/package-web.sh` e `./tools/serve-web.sh` dalla radice del progetto. |
+| Nel browser da Linux | [Prepara Godot 4.7 e i template](docs/DEVELOPMENT.md), poi esegui `./build.sh --run` dalla radice del progetto. |
 | Nel browser da Windows | Segui la [procedura PowerShell](docs/DEVELOPMENT.md#build-web-e-avvio-locale-su-windows-e-linux) per esportare il gioco e avviare il server. La procedura è da collaudare. |
 | Direttamente da Godot | Importa `project.godot` in Godot 4.7 e premi **F5**. |
 
@@ -28,7 +28,7 @@ Dopo la [configurazione iniziale](docs/DEVELOPMENT.md), esegui dalla radice del 
 ./build.sh --dev-demo --run
 ```
 
-Apri [la demo locale](http://127.0.0.1:8080/demo/) e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
+Il comando tenta di aprire il browser. Se necessario, apri [la demo locale](http://127.0.0.1:8080/demo/) e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
 
 La demo salta il tutorial e usa un profilo temporaneo. Ricaricando la pagina riparti dalla configurazione iniziale. La carriera normale rimane intatta.
 
