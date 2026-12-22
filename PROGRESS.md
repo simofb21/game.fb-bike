@@ -111,3 +111,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ### Avvio locale della build
 - Su Linux --run verifica i prerequisiti locali, avvia il server e tenta di aprire il browser sulla versione scelta. Il server segnala la porta occupata e disabilita la cache HTTP. Verificato il messaggio al secondo avvio.
 - tools/test.sh con 20.854 controlli e tools/package-web.sh completati. Chromium ha caricato entrambe le versioni dal server locale. Dopo la modifica, ./build.sh --run ha aperto il browser con risposte HTTP 200 per HTML, JS, WASM e PCK. Nella sandbox la creazione del socket è negata, test di avvio eseguito fuori dalla sandbox. Causa del problema originario sul dispositivo del giocatore non confermata.
+
+### Riavvio con porta occupata
+- Fermato il server lasciato attivo nella prova precedente. Il comando Linux riutilizza il server della stessa cartella builds, altrimenti cerca una porta libera da 8080 a 8099. Una porta diversa implica un’origine diversa per i salvataggi del browser.
+- tests/server.py superato con gioco e demo sulla stessa porta, prima su 8080 e poi su 8081 con un altro server su 8080. I processi di prova sono stati chiusi. tools/test.sh con 20.854 controlli superati, tools/package-web.sh e build demo con ZIP verificati. Prove locali su Linux.

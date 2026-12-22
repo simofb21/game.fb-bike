@@ -16,7 +16,7 @@ La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android
 | Nel browser da Windows | Segui la [procedura PowerShell](docs/DEVELOPMENT.md#build-web-e-avvio-locale-su-windows-e-linux) per esportare il gioco e avviare il server. La procedura è da collaudare. |
 | Direttamente da Godot | Importa `project.godot` in Godot 4.7 e premi **F5**. |
 
-Con il server attivo, apri [http://127.0.0.1:8080/web/](http://127.0.0.1:8080/web/) sullo stesso computer. Per giocare da un telefono, la build deve essere ospitata su un server raggiungibile dal dispositivo.
+Con il server attivo, apri sullo stesso computer il link mostrato nel terminale. Su Linux `--run` riutilizza il server di questo progetto o cerca una porta libera dalla 8080 alla 8099. Se cambia la porta, il browser usa un archivio di salvataggi separato. Per giocare da un telefono, la build deve essere ospitata su un server raggiungibile dal dispositivo.
 
 **Salvataggi** — I progressi restano nel profilo locale del browser o dell’app. Cancellare i dati del sito può eliminare il salvataggio. Si gioca in singolo, senza account, pubblicità o acquisti con denaro reale.
 
@@ -28,12 +28,12 @@ Dopo la [configurazione iniziale](docs/DEVELOPMENT.md), esegui dalla radice del 
 ./build.sh --dev-demo --run
 ```
 
-Il comando tenta di aprire il browser. Se necessario, apri [la demo locale](http://127.0.0.1:8080/demo/) e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
+Il comando tenta di aprire il browser. Se necessario, apri il link indicato nel terminale e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
 
 La demo salta il tutorial e usa un profilo temporaneo. Ricaricando la pagina riparti dalla configurazione iniziale. La carriera normale rimane intatta.
 
 - `./build.sh --dev-demo` genera solo la build e lo ZIP `builds/fb-bike-demo.zip`.
-- `Ctrl+C` arresta il server. Con `./build.sh --run` torni alla [versione normale](http://127.0.0.1:8080/web/).
+- `Ctrl+C` arresta il server. Con `./build.sh --run` torni alla versione normale anche mentre la demo è aperta.
 - Su Windows segui le [istruzioni PowerShell](docs/DEVELOPMENT.md#demo-su-windows).
 
 ## Comandi
