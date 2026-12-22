@@ -51,6 +51,8 @@ func _ready():
  env.background_mode=Environment.BG_SKY
  env.sky=Sky.new()
  var sky=ProceduralSkyMaterial.new()
+ sky.sky_energy_multiplier=.59
+ sky.ground_energy_multiplier=.38
  sky.sky_top_color=Color("175996")
  sky.sky_curve=.36
  sky.sky_horizon_color=Color("b1d5e9")
@@ -68,7 +70,7 @@ func _ready():
  cam.far=440
  sun.rotation_degrees=Vector3(-46,-38,0)
  sun.light_color=Color("fff0d6")
- sun.light_energy=.77
+ sun.light_energy=.64
  sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
  sun.directional_shadow_max_distance=39
  add_child(studio)

@@ -8,77 +8,116 @@ var rng=RandomNumberGenerator.new()
 var asphalt
 var quality=1
 var landscape
+var foliage
 var leaves
+var verge
 var team
 
 func setup():
  asphalt=ShaderMaterial.new()
- asphalt.shader=Shader.new()
- asphalt.shader.code="""shader_type spatial;
- varying vec3 pos;
- void vertex(){pos=VERTEX;}
- void fragment(){
- float grit=fract(sin(dot(floor(pos.xz*85.),vec2(12.9898,78.233)))*43758.54);
- float track=abs(fract(pos.x/3.)-.5);
- ALBEDO=vec3(.112,.118,.128)+(grit-.5)*.043*(1.-smoothstep(2.,42.,-VERTEX.z))-.017*smoothstep(.22,.26,track);
- ROUGHNESS=.92;
- }"""
+ asphalt.shader=preload("kit/road.gdshader")
+ var grain=FastNoiseLite.new()
+ grain.seed=8707
+ grain.frequency=.29
+ grain.fractal_octaves=3
+ var image=grain.get_seamless_image(512,512)
+ image.generate_mipmaps()
+ asphalt.set_shader_parameter("gravel",ImageTexture.create_from_image(image))
  rng.seed=528
  leaves=canopy()
+ verge=grass()
  for i in 14:
   var seg=group(self)
   segments.append(seg)
   for j in 4:
    var slab=group(seg)
-   box(slab,"595959",0,-.093,0,10,.18,5.04).material_override=asphalt
-   for s in [-1,1]:
-    box(slab,WHITE,s*4.53,.002,0,.115,.008,5.03)
-    box(slab,"e2dfce",s*1.5,.003,0,.11,.008,2.4)
-    box(slab,"b8a689",s*5.25,-.11,0,1.1,.16,5.1)
+   box(slab,"595959",0,-.093,0,11.4,.18,5.01).material_override=asphalt
   for s in [-1,1]:
+   for j in 3:
+    var tuft=ball(seg,["948344","887539","a59550"][j],s*(6.09+j*.71),-.08,-.2,1.,1.,1.)
+    tuft.mesh=verge
+    tuft.rotation.y=PI if (i+j)%2 else 0.
    for j in 14:
     var bush_x=rng.randf_range(6.7,9.1)*s
     if rng.randf()<.52:
      ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2).mesh=leaves
-   var field=["adab52","c0a444","81934c","97a64a","b59747","899746"][rng.randi()%6]
+   var field=["998653","b9a065","738048","8b8b4b","988552","899357"][rng.randi()%6]
    box(seg,field,s*38,-.55,0,65,.4,22)
-   for j in 8:
-    box(seg,"9b893e",s*(11+j*1.3),-.293,0,.33,.13,20)
+   if (i+s)%3==0:
+    for row in 6:
+     var x=s*(10.3+row*2.35)
+     for post in 5:
+      box(seg,"776549",x,.34,post*4.8-9.6,.096,1.52,.096)
+     for vine in 9:
+      ball(seg,"6f792f",x,.62,vine*2.2-8.8,.89,1.27,2.77).mesh=leaves
    for j in 6:
     var tree=group(seg,Vector3(s*rng.randf_range(6.7,30),-.41,rng.randf_range(-10,10)))
     var h=rng.randf_range(3.,8.)
-    pipe(tree,"624734",Vector3.ZERO,Vector3.UP*h*.62,.32)
+    pipe(tree,"584439",Vector3.ZERO,Vector3.UP*h*.62,.19+h*.019)
     if j%2:
-     ball(tree,"304c29",0,h*.62,0,1.46,h,1.45).mesh=leaves
+     for tier in 3:
+      var size=1.48-.39*tier
+      ball(tree,"374732",0,h*(.42+.226*tier),0,size,h*.513,size).mesh=leaves
     else:
-     for k in 4:
-      ball(tree,["516b2b","617c36","465f28","698436"][k],sin(k*2)*1.1,h*.67+rng.randf(),cos(k*2),3.7,3.8,3.4).mesh=leaves
+     for k in 5:
+      var end=Vector3(sin(k*2.4)*1.23,h*(.57+.061*k),cos(k*2.4)*1.28)
+      pipe(tree,"49382a",Vector3.UP*h*.285,end,.139)
+      ball(tree,["49512a","646e3a","464e2b","697442","78804a"][k],end.x,end.y,end.z,3.38,2.77,3.04).mesh=leaves
    if (i+s)%5==0:
     var farm=group(seg,Vector3(26*s,0,0))
     box(farm,"e8ce9a",0,2,0,8,5,11)
+    box(farm,"a58a69",0,.05,0,8.15,.85,11.12)
+    box(farm,"654a35",0,4.41,0,8.68,.19,11.61)
     for k in [-1,1]:
      box(farm,"9e4832",2.15*k,5,0,4.7,.32,11.8).rotation.z=-k*.29
+     for j in 24:
+      box(farm,"8c4838",2.15*k,5.165,j*.49-5.67,4.69,.046,.09).rotation.z=-k*.29
      for z in [-4,0,4]:
-      for y in [1,3.3]: box(farm,"394638",4*k,y,z,.1,1.34,1.43)
+      for y in [1.18,3.24]:
+       var window=group(farm,Vector3(4*k,y,z))
+       window.rotation.y=k*PI/2
+       farmhouse_window(window)
+     for x in [-2,2]:
+      var window=group(farm,Vector3(x,3.24,5.5*k))
+      window.rotation.y=PI if k<0 else 0
+      farmhouse_window(window)
+     box(farm,"49372b",0,.9,5.51*k,1.59,2.48,.13)
     box(farm,"cfb393",2,5.5,3,.75,2,.75)
+    box(farm,"74412e",2,6.53,3,.97,.18,.97)
    for z in [-8,0,8]:
     box(seg,WHITE,5.23*s,.32,z,.13,.93,.15)
     box(seg,"b23429",5.23*s,.68,z,.14,.15,.16)
-   if i%3==0: box(seg,SILVER,5.23*s,.48,0,.13,.24,19.8)
-  pipe(seg,SILVER,Vector3(5.6,0,-6),Vector3(5.6,2.3,-6),.077)
-  for k in 2:
-   pipe(seg,"b9342a" if not k else WHITE,Vector3(5.6,2.3,-6+k*.04),Vector3(5.6,2.3,-5.95+k*.04),.83-k*.17)
-  box(seg,DARK,5.6,2.36,-5.87,.069,.29,.04)
-  box(seg,DARK,5.6,2.12,-5.87,.073,.075,.04)
+   if i%3==0:
+    for edge in [-1,1]:
+     box(seg,"888e90",5.23*s,.49+edge*.074,0,.055,.16,20.).rotation.z=edge*s*.48
+     box(seg,"c1c6c6",5.18*s,.49+edge*.15,0,.065,.028,20.)
+    for j in 5:
+     box(seg,"656665",s*5.31,.24,j*4-8,.09,.63,.1)
+  if i%4==0: warning_sign(seg)
   batch(seg)
  team=vehicle(2,LIME)
  for s in [-1,1]:
   box(team,DARK,s*.46,1.59,0,.06,.12,2.5)
   for j in [-1,1]: wheel(team,j*.54,1,false).position=Vector3(s*.46,1.98,j*.54)
  team.visible=false
+func farmhouse_window(w):
+ box(w,"e1d5b9",0,0,.03,1.23,1.57,.14)
+ box(w,"283333",0,0,.11,1.05,1.39,.06)
+ box(w,"ae946b",0,0,.15,.057,1.4,.04)
+ box(w,"c5b696",0,-.8,.12,1.35,.1,.33)
+ for side in [-1,1]:
+  box(w,"394435",side*.84,0,.09,.49,1.45,.12).rotation.y=-side*.16
+
+func warning_sign(seg):
+ pipe(seg,SILVER,Vector3(5.6,0,-6),Vector3(5.6,2.3,-6),.077)
+ for k in 2:
+  pipe(seg,"b9342a" if not k else WHITE,Vector3(5.6,2.3,-6+k*.04),Vector3(5.6,2.3,-5.95+k*.04),.83-k*.17)
+ box(seg,DARK,5.6,2.36,-5.87,.069,.29,.04)
+ box(seg,DARK,5.6,2.12,-5.87,.073,.075,.04)
 func point(d,origin,x=0.):
  return Vector3(Race.center(d)-Race.center(origin)+x,Race.elevation(d)-Race.elevation(origin),origin-d)
 func road(m):
+ asphalt.set_shader_parameter("distance_offset",fposmod(m,280.))
  var first=floori(m/20)-1
  for i in 14:
   var d=(first+i)*20.
@@ -91,6 +130,50 @@ func road(m):
    var z=d+j*5-7.5
    var delta=point(z+2.5,d)-point(z-2.5,d)
    slab.transform=Transform3D(Basis(Vector3.RIGHT,-seg.rotation.x),Vector3.ZERO)*Transform3D(Basis(Vector3.RIGHT,Vector3.UP,-delta/5),point(z,d))
+# Successive sections run from the front bumper to the tailgate.
+func bodywork(g,colour,sections,glass=false):
+ var surface=SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var perimeter=[[-.82,0],[.82,0],[.97,.07],[1.,.32],[.992,.69],[.945,.83],[.84,.96],[.58,1.],[-.58,1.],[-.84,.96],[-.945,.83],[-.992,.69],[-1.,.32],[-.97,.07]]
+ var count=perimeter.size()
+ for section in sections:
+  for corner in perimeter:
+   var taper=1.-(.16*corner[1] if glass else 0.)
+   surface.add_vertex(Vector3(corner[0]*section[1]*taper,lerpf(section[2],section[3],corner[1]),section[0]))
+ for j in sections.size()-1:
+  for i in count:
+   var a=j*count+i
+   var b=j*count+(i+1)%count
+   for index in [a,a+count,b,b,a+count,b+count]: surface.add_index(index)
+ for i in range(1,count-1):
+  var end=(sections.size()-1)*count
+  for index in [0,i,i+1,end,end+i+1,end+i]: surface.add_index(index)
+ surface.generate_normals()
+ var part=box(g,colour,0,0,0,1,1,1)
+ part.mesh=surface.commit()
+ var finish=part.material_override.duplicate()
+ finish.metallic=.61 if glass else .34
+ finish.roughness=.13 if glass else .27
+ finish.clearcoat_enabled=true
+ finish.clearcoat=.67
+ part.material_override=finish
+
+func saloon(g,c):
+ bodywork(g,c,[[-2.,.77,.32,.78],[-1.95,.87,.24,.84],[-1.68,.936,.23,.92],[-1.16,.94,.22,1.02],[-.6,.918,.22,1.03],[.82,.926,.22,1.068],[1.41,.94,.23,1.065],[1.87,.915,.28,1.02],[2.,.822,.34,.95]])
+ bodywork(g,"22303a",[[-1.18,.844,.88,1.01],[-.54,.858,.902,1.449],[-.37,.858,.918,1.517],[.65,.855,.94,1.52],[.96,.859,.94,1.449],[1.51,.85,.94,1.012]],true)
+ bodywork(g,c,[[-.55,.59,1.424,1.47],[-.32,.68,1.466,1.539],[.61,.68,1.477,1.55],[.97,.63,1.421,1.485]])
+ for side in [-1,1]:
+  for z in [-.47,.62]:
+   box(g,SILVER,side*.927,.861,z,.022,.035,.175)
+  pipe(g,c,Vector3(side*.812,1.,-1.17),Vector3(side*.625,1.466,-.51),.066)
+  pipe(g,c,Vector3(side*.81,1.,1.45),Vector3(side*.65,1.46,.86),.128)
+  box(g,DARK,side*.914,.295,0,.051,.098,2.44)
+  box(g,"932323",side*.689,.41,1.978,.245,.05,.039)
+ box(g,DARK,0,.349,1.985,1.52,.126,.052)
+ box(g,"e5e3d9",0,.626,2.011,.473,.132,.029)
+ box(g,"ab2019",0,1.447,1.003,.43,.034,.045)
+ box(g,SILVER,0,.814,2.007,.152,.048,.028)
+
 func vehicle(k,c):
  var g=group(self)
  var big=k in [4,14]
@@ -104,19 +187,15 @@ func vehicle(k,c):
    box(g,LIME,0,1.56,2.99,2.2,.12,.08)
    box(g,WHITE,s*.17,1.92,3.03,.47,.105,.05).rotation.z=s*.67
  else:
-  box(g,c,0,.62,0,w,.78,length)
-  box(g,"253446",0,1.19,.1,w*.92,.57,length*.65)
-  box(g,c,0,1.5,.1,w*.94,.11,length*.66)
+  if k==2:
+   saloon(g,c)
+  else:
+   box(g,c,0,.62,0,w,.78,length)
+   box(g,"253446",0,1.19,.1,w*.92,.57,length*.65)
+   box(g,c,0,1.5,.1,w*.94,.11,length*.66)
   for s in [-1,1]:
    box(g,c,s*.44*w,1.23,.23,.09,.64,.12)
-   box(g,c,s*w*.54,1.12,-.97,.23,.13,.23)
-  if k==2:
-   for s in [-1,1]:
-    box(g,"253446",0,1.18,s*1.40,1.66,.08,.91).rotation.x=s*.72
-    box(g,c,0,.955,s*1.64,1.84,.13,.69).rotation.x=s*.09
-    for j in [-1,1]:
-     box(g,c,j*.82,1.17,s*1.39,.075,.09,.91).rotation.x=s*.72
-     box(g,SILVER,j*.932,.89,s*.62,.03,.044,.23)
+   ball(g,c,s*w*.54,1.12,-.97,.23,.13,.23)
   if k==4:
    box(g,c,0,1.6,-2.16,w,2.4,1.69)
    box(g,"1b3249",0,2.03,-3.02,1.96,.81,.048)
@@ -127,24 +206,68 @@ func vehicle(k,c):
     box(g,"1b3249",j*1.11,2.03,-2.27,.033,.81,1.17)
     box(g,"ffaf23",j*.87,2.72,-3.04,.26,.087,.024)
    h=3.35
-  if k in [3,4]: box(g,c,0,h*.5+.23,.81,w,h-.28,length-1.6)
   if k in [3,4]:
+   var rear=length*.5
+   var paint="a9a69d" if big else c
+   var bottom=.68 if big else .4
+   var height=h-bottom
+   var centre=bottom+height*.5
+   box(g,paint,0,centre,.8,w,height,length-1.6)
+   box(g,"34393b",0,centre,rear+.01,w-.08,height-.09,.04)
+   box(g,"303337",0,.358,rear, w-.07,.182,.2)
+   box(g,"b7b7ab",0,.573,rear+.125,.451,.114,.019)
    for j in [-1,1]:
-    box(g,"353b41",j*.44,1.56,length*.5+.03,.043,1.47,.047)
-    box(g,SILVER,j*.57,1.28,length*.5+.05,.21,.059,.047)
-    box(g,"ffae20",j*w*.506,.78,.85,.035,.086,length-1.74)
-   box(g,SILVER,0,h+.075,.81,w,.086,length-1.53)
+    box(g,paint,j*w*.236,centre,rear+.041,w*.455,height-.18,.04)
+    box(g,"454941",j*.32,centre,rear+.078,.057,height-.16,.047)
+    box(g,SILVER,j*.32,centre,rear+.103,.032,height-.17,.031)
+    box(g,DARK,j*.43,1.18,rear+.119,.22,.059,.047)
+    box(g,"dd981d",j*w*.506,.78,.85,.035,.086,length-1.74)
+    for t in [.19,.51,.86]:
+     box(g,"646869",j*w*.446,bottom+height*t,rear+.09,.163,.061,.061)
+    if big:
+     for line in 12:
+      box(g,"85827c",j*w*.5,.92+line*.195,.82,.035,.043,4.32)
+    else:
+     box(g,"26363e",j*.53,1.71,rear+.073,.623,.639,.026)
+   box(g,SILVER,0,h,.8,w,.076,length-1.54)
   for s in [-1,1]:
    box(g,"fff3bd",s*.31*w,.81,-length*.5,.48,.19,.06)
-   box(g,"df251a",s*.31*w,.81,length*.5,.48,.19,.06)
+   var lamp=Vector3(s*.341*w,.793 if k==2 else .557,length*.5+.066)
+   box(g,"372329",lamp.x,lamp.y,lamp.z,.413,.176,.059)
+   box(g,"a31017",lamp.x,lamp.y,lamp.z+.034,.384,.142,.042)
+   box(g,"ff6451",lamp.x,lamp.y+.04,lamp.z+.061,.346,.024,.016)
+   box(g,"f5c080",lamp.x+.105*s,lamp.y-.031,lamp.z+.061,.116,.037,.018)
   box(g,DARK,0,.54,-length*.5,.82,.33,.06)
   box(g,WHITE,0,.42,-length*.5-.04,.46,.12,.035)
  for s in [-1,1]:
   for j in [-1,1]:
    var v=Vector3(s*w*.47,.344,j*length*.33)
    pipe(g,DARK,v-Vector3.RIGHT*.14,v+Vector3.RIGHT*.14,.69)
-   pipe(g,SILVER,v-Vector3.RIGHT*.15,v+Vector3.RIGHT*.15,.38)
+   pipe(g,SILVER,v-Vector3.RIGHT*.15,v+Vector3.RIGHT*.15,.437)
+   var hub=v+Vector3.RIGHT*.157*s
+   pipe(g,DARK,hub,hub+Vector3.RIGHT*.01*s,.38)
+   for spoke in 5:
+    var angle=spoke*TAU/5
+    pipe(g,SILVER,hub,hub+Vector3(0,.202*sin(angle),.202*cos(angle)),.046)
+   ball(g,SILVER,hub.x,hub.y,hub.z,.08,.113,.113)
  return g
+var stone
+func stone_mesh():
+ if stone: return stone
+ var source=SphereMesh.new()
+ source.radial_segments=7
+ source.rings=4
+ var data=source.get_mesh_arrays()
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ st.set_smooth_group(-1)
+ for index in data[Mesh.ARRAY_INDEX]:
+  var vertex=data[Mesh.ARRAY_VERTEX][index]
+  st.add_vertex(vertex*(1.+.27*sin(vertex.x*24+vertex.z*7+vertex.y*14)))
+ st.generate_normals()
+ stone=st.commit()
+ return stone
+
 func model(k):
  if k<2:
   var n=Rider.new()
@@ -155,7 +278,19 @@ func model(k):
  var g=group(self)
  match k:
   5,6:
-   for s in [-1,1]: wheel(g,s*.64,2,false)
+   for s in [-1,1]:
+    var tyre=wheel(g,s*.64,2,false)
+    tyre.scale.x=3.3
+    pipe(g,"293139",Vector3(.108*s,.34,.64),Vector3(.108*s,.46,0),.096)
+    pipe(g,SILVER,Vector3(.108*s,.34,-.64),Vector3(.108*s,1.,-.44),.061)
+    ball(g,"e9912a",.19*s,.693,.739,.083,.061,.068)
+   ball(g,DARK,0,.911,.159,.512,.129,.892)
+   box(g,"252526",0,.672,.722,.342,.312,.082).rotation.x=.18
+   box(g,"d6d3bc",0,.619,.78,.246,.112,.033)
+   ball(g,"a5161c",0,.804,.697,.336,.131,.218)
+   box(g,"ff563e",0,.808,.804,.23,.034,.014)
+   pipe(g,"596269",Vector3(.216,.337,.11),Vector3(.216,.474,.724),.127)
+   pipe(g,DARK,Vector3(.216,.474,.724),Vector3(.216,.48,.747),.092)
    var enamel="d93127" if k==5 else "2c91a9"
    ball(g,enamel,0,.64,0,.57,.66,1.41)
    ball(g,enamel,0,.77,-.53,.61,.89,.41)
@@ -167,7 +302,12 @@ func model(k):
     pipe(g,DARK,Vector3(side*.24,.91,0),Vector3(side*.24,.37,-.16),.172)
     ball(g,"fd9321",side*.24,.79,-.67,.106,.08,.09)
    ball(g,DARK,0,1.15,.1,.56,.82,.49)
-   ball(g,WHITE,0,1.66,0,.38,.43,.43)
+   ball(g,"9c9b93",0,1.66,0,.35,.389,.405)
+   ball(g,DARK,0,1.565,.021,.344,.165,.367)
+   box(g,"aaa798",0,1.314,.323,.334,.041,.039)
+   for side in [-1,1]:
+    ball(g,"474d52",side*.209,1.346,.077,.155,.209,.266)
+    ball(g,DARK,side*.243,.378,-.168,.147,.129,.305)
    ball(g,"173049",0,1.67,-.143,.36,.19,.23)
    ball(g,"fffabc",0,.85,-.735,.32,.27,.25)
    for s in [-1,1]: pipe(g,DARK,Vector3(.23*s,1.36,0),Vector3(.31*s,.94,-.5),.135)
@@ -207,7 +347,9 @@ func model(k):
     if j%2==0:
      var rim=a*1.03
      var chip=local.randf_range(.047,.14)
-     box(g,"655e58",rim.x,.038,rim.z,chip,.062,chip*.63).rotation.y=j
+     var rubble=ball(g,"655e58",rim.x,.038,rim.z,chip,.062,chip*.63)
+     rubble.mesh=stone_mesh()
+     rubble.rotation.y=j
      if j%4==0:
       var bend=rim*1.17+Vector3.UP*.022
       var twist=Vector3(-rim.z,0,rim.x)*.14
@@ -245,15 +387,19 @@ func model(k):
     ball(g,"ffbf19",s*1.05,y+.265,0,.17,.17,.14)
    if k==10: box(g,"edb632",0,.35,0,2.4,.69,.66)
   11:
-   for j in 5: ball(g,"796757",j*.3-.6,.13,sin(j)*.25,.48,.39,.43)
+   for j in 9:
+    var rock=ball(g,["736557","655a4a","524d48"][j%3],j*.166-.66,.062,sin(j)*.25,.46,.292+.147*sin(j*7),.437)
+    rock.rotation=Vector3(.32*j,1.67*j,.93*j)
+    rock.mesh=stone_mesh()
   12:
    pipe(g,"734129",Vector3(-1,.21,0),Vector3(1,.21,0),.42)
    for s in [-1,1]:
     pipe(g,"d39a61",Vector3(s,.21,0),Vector3(s*1.015,.21,0),.36)
     hoop(g,"a96b43",Vector3(s*1.016,.21,0),.115,.012)
-   for j in 7:
-    var at=Vector3(0,.21+.2*sin(j*.47),.2*cos(j*.47))
-    pipe(g,"512f22",at-Vector3(.96,0,0),at+Vector3(.94,0,0),.039)
+   for j in 16:
+    var at=Vector3(0,.21+.201*sin(j*.39),.201*cos(j*.39))
+    pipe(g,["512f22","6b4025","845638"][j%3],at-Vector3(.96,0,0),at+Vector3(.94,0,0),.023+.019*absf(sin(j)))
+   pipe(g,"5a3c24",Vector3(-.4,.344,0),Vector3(-.52,.539,-.112),.106)
   15:
    pipe(g,"ffab08",Vector3(0,0,-.055),Vector3(0,0,.055),.61)
    for s in [-1,1]:
@@ -330,7 +476,9 @@ func batch(segment):
   for part in parts:
    if not groups.has(part.mesh): groups[part.mesh]=[]
    groups[part.mesh].append(part)
- var mat=landscape_material()
+ if not landscape:
+  landscape=landscape_material(false)
+  foliage=landscape_material(true)
  for mesh in groups:
   var mm=MultiMesh.new()
   mm.transform_format=MultiMesh.TRANSFORM_3D
@@ -340,38 +488,69 @@ func batch(segment):
   for i in mm.instance_count:
    var part=groups[mesh][i]
    mm.set_instance_transform(i,segment.global_transform.affine_inverse()*part.global_transform)
-   mm.set_instance_color(i,part.material_override.albedo_color.darkened(.24))
+   mm.set_instance_color(i,part.material_override.albedo_color.darkened(.13))
   var node=MultiMeshInstance3D.new()
   node.multimesh=mm
-  node.material_override=mat
+  node.material_override=foliage if mesh==leaves or mesh==verge else landscape
   segment.add_child(node)
  for root in originals: root.free()
 
-func landscape_material():
- if landscape: return landscape
- landscape=StandardMaterial3D.new()
- landscape.vertex_color_use_as_albedo=true
- landscape.vertex_color_is_srgb=true
- return landscape
+func landscape_material(is_foliage):
+ var mat=ShaderMaterial.new()
+ mat.shader=preload("kit/countryside.gdshader")
+ mat.set_shader_parameter("grain",asphalt.get_shader_parameter("gravel"))
+ mat.set_shader_parameter("foliage",is_foliage)
+ return mat
 
+# Shared geometry for irregular crowns. Vertex colour bakes in canopy occlusion.
 func canopy():
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var seedling=RandomNumberGenerator.new()
+ seedling.seed=294
  var base=SphereMesh.new()
- base.radial_segments=14
- base.rings=10
+ base.radial_segments=12
+ base.rings=7
  var arrays=base.get_mesh_arrays()
- var vertices=arrays[Mesh.ARRAY_VERTEX]
- var normals=arrays[Mesh.ARRAY_NORMAL]
- var colours=PackedColorArray()
- for i in vertices.size():
-  var v=vertices[i]
+ for index in arrays[Mesh.ARRAY_INDEX]:
+  var v=arrays[Mesh.ARRAY_VERTEX][index]
   var n=sin(v.x*37+v.z*22)*sin(v.y*32+v.x*19)
-  vertices[i]=v*(1.+.18*n)
-  normals[i]=(v+Vector3(n*.16,n*.09,-n*.15)).normalized()
-  colours.append(Color.WHITE*(.83+.17*n+.25*v.y))
-  colours[i].a=1.
- arrays[Mesh.ARRAY_VERTEX]=vertices
- arrays[Mesh.ARRAY_NORMAL]=normals
- arrays[Mesh.ARRAY_COLOR]=colours
- var crown=ArrayMesh.new()
- crown.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
- return crown
+  st.set_normal(v.normalized())
+  st.set_uv(Vector2.ZERO)
+  st.set_color(Color.WHITE.darkened(.45-.45*v.y))
+  st.add_vertex(v*(.81+.16*n))
+ for j in 164:
+  var y=seedling.randf_range(-1.,1.)
+  var a=j*2.39996
+  var axis=Vector3(cos(a)*sqrt(1-y*y),y,sin(a)*sqrt(1-y*y))
+  var across=Vector3(-sin(a),0,cos(a))
+  var up=axis.cross(across)
+  var centre=axis*seedling.randf_range(.33,.51)
+  var extent=seedling.randf_range(.073,.181)
+  var tone=seedling.randf_range(.64,.95)+y*.22
+  for corner in [Vector2(-1,-1),Vector2(1,-1),Vector2(0,1.3)]:
+   var offset=(across*corner.x+up*corner.y)*extent
+   st.set_color(Color(tone,tone,tone,1))
+   st.set_uv(Vector2(.7,0))
+   st.set_normal((axis+offset*2.).normalized())
+   st.add_vertex(centre+offset)
+ return st.commit()
+
+func grass():
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var gen=RandomNumberGenerator.new()
+ gen.seed=19
+ for j in 1150:
+  var z=gen.randf_range(-10,10)
+  var root=Vector3(gen.randf_range(-.39,.39),0,z)
+  var height=gen.randf_range(.12,.43)*(.83+.29*sin(z*1.8))
+  var span=Vector3(gen.randf_range(.014,.048),0,.017)
+  st.set_normal(Vector3(.18,.93,.32).normalized())
+  st.set_uv(Vector2.ZERO)
+  st.set_color(Color(.33,.37,.31))
+  st.add_vertex(root-span)
+  st.add_vertex(root+span)
+  st.set_color(Color.WHITE)
+  st.add_vertex(root+Vector3(gen.randf_range(-.13,.14),height,.08))
+ return st.commit()

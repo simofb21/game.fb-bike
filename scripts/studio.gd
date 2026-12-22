@@ -29,7 +29,7 @@ func setup(game):
  game.add_child(lamp)
  lamp.position=Vector3(-1,2.4,-1.7)
  lamp.light_color=Color("ffcc91")
- lamp.light_energy=1.5
+ lamp.light_energy=.78
  lamp.omni_range=4
  game.add_child(shade)
  shade.mesh=PlaneMesh.new()
@@ -52,5 +52,5 @@ func show_scene(game,showroom):
  surface.set_shader_parameter("studio",showroom)
  var env=game.cam.environment
  env.fog_enabled=not showroom
- env.ambient_light_energy=.48 if showroom else .36
+ env.ambient_light_energy=.31 if showroom else .30
  game.sun.rotation_degrees=Vector3(-41,45,0) if showroom else Vector3(-46,-38,0)

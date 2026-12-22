@@ -106,7 +106,7 @@ func review():
  game.race.next=200.
  game.cam.position=Vector3(0,2.46,4.55)
  game.cam.fov=67
- for row in [[7,8,16],[17,19,20],[18,15,7]]:
+ for row in [[7,8,16],[17,19,20],[18,15,7],[2,3,4],[5,11,12]]:
   game.race.items.clear()
   for lane in 3:
    game.race.add(row[lane],lane-1,4.)

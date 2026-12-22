@@ -46,3 +46,10 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Migliorati cambio posteriore, catena, borraccia, marchio su entrambi i lati, cinturini e tallone delle scarpe e cinghie del casco. Fondo della buca più scuro, ombra sul bordo e ammiraglia centrata nel bonus. Collisioni invariate.
 - Godot 4.7 Compatibility. Due passaggi da 20.516 controlli e uno da 20.518, zero errori. Aggiunti test di migrazione dell'aspetto e rallentamento sotto i 40 km/h. Pacchetto Web verificato con tools/package-web.sh.
 - Test di gara Chromium completato senza errori rilevati dallo script. Solo 1,38 callback RAF/s a 960×540 con rendering software. Benchmark nativo a 1280×720 con qualità media, 508 frame in 10,014 s (50,7 fps). Prove diverse, non rappresentative di un telefono fisico.
+
+## 2026-12-22 — Strada, paesaggio e traffico
+
+- Materiale continuo per asfalto, tracce, vernice e ghiaia. Coordinate ancorate al percorso, texture di rumore locale con mipmap. Eliminati sei blocchi per tratto di cinque metri.
+- Chiome irregolari con rami e fogliame, erba, filari, casali, guardrail e segnaletica. Carrozzeria della berlina a sezioni, fanali, portelloni, dettagli moto, rocce e tronchi. Regolata la luce.
+- Quattro passaggi di tools/test.sh con 20.518 controlli superati per passaggio. Esaminate anche le due nuove inquadrature di traffico e ostacoli in tools/capture.sh --review. Il test dispone gli ostacoli per confronto e non rappresenta una sequenza di gioco. Prova nativa media a 1280×720 con 584 frame in 10,006 s. Paesaggio lontano ancora su fondale, profondità delle buche simulata.
+- tools/package-web.sh completato, archivio locale verificato. Nessuna risorsa remota aggiunta.
