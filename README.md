@@ -28,7 +28,7 @@ Dopo la [configurazione iniziale](docs/DEVELOPMENT.md), esegui dalla radice del 
 ./build.sh --dev-demo --run
 ```
 
-Il comando tenta di aprire il browser. Se necessario, apri il link indicato nel terminale e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 46 articoli, comprese le divise premio. Anche i cinque modelli di occhiali sono sbloccati. Per provarli monta un casco diverso dal Crono, poi apri **Ciclista → Occhiali**. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
+Il comando tenta di aprire il browser. Se necessario, apri il link indicato nel terminale e cerca **DEV DEMO** nel menu. In Officina trovi tutti i 51 articoli, comprese le divise premio e i cinque modelli di occhiali. Per provarli monta un casco diverso dal Crono, poi apri **Officina → Occhiali**. Parti con la Da Crono, ruote Vertice, scarpe Rotella, casco da cronometro, divisa FB-BIKE Factory Racing e **99.999 FB** per le personalizzazioni.
 
 La demo salta il tutorial e usa un profilo temporaneo. Ricaricando la pagina riparti dalla configurazione iniziale. La carriera normale rimane intatta.
 
@@ -118,7 +118,7 @@ Il catalogo comprende **10 biciclette, 5 set di ruote, 6 paia di scarpe, 5 casch
 
 ### Occhiali
 
-Apri **Negozio → Occhiali** (sesta icona) oppure **Ciclista → Occhiali**, scegli il modello e trascina sul volto per ruotare l’anteprima. Puoi usare la tinta originale o scegliere Oceano, Ambra, Rubino, Fumo o Giada. Cambiare tinta è gratuito. Solo la conferma applica la scelta e addebita il prezzo di un modello nuovo.
+Apri **Officina → Occhiali** (sesta icona), scegli un modello posseduto e trascina sul volto per ruotare l’anteprima. Puoi usare la tinta originale o scegliere Oceano, Ambra, Rubino, Fumo o Giada. Cambiare tinta è gratuito. Solo la conferma applica la scelta e addebita il prezzo di un modello nuovo.
 
 | Modello | Prezzo |
 | --- | ---: |
@@ -130,7 +130,7 @@ Apri **Negozio → Occhiali** (sesta icona) oppure **Ciclista → Occhiali**, sc
 
 ![Anteprima degli occhiali Deka nel Negozio](promo/glasses.png)
 
-Gli acquisti sono condivisi tra Negozio e Ciclista. Il casco Crono ha la visiera integrata. Nel Negozio i cinque modelli rimangono visibili e il pulsante **Caschi** apre direttamente i caschi posseduti. Per cambiare occhiali monta un altro casco in **Officina → Caschi**. Ritroverai il modello e la tinta scelti in precedenza. Puoi usare qualsiasi bici, anche la Da Crono.
+Per acquistare altri modelli passa a **Negozio → Occhiali**. Trovi le stesse scelte anche in **Ciclista → Occhiali**. Il casco Crono ha la visiera integrata. In Officina e nel Negozio il pulsante **Caschi** apre direttamente i caschi posseduti. Per cambiare occhiali monta un altro casco in **Officina → Caschi**. Ritroverai il modello e la tinta scelti in precedenza. Puoi usare qualsiasi bici, anche la Da Crono.
 
 Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 1.000 km. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
 

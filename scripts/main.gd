@@ -326,7 +326,7 @@ func _input(e):
   if e.keycode==KEY_ESCAPE:
    if state=="inspect": display()
    elif state=="paint": display()
-   elif state=="glasses" and not shopping: look(true)
+   elif state=="glasses" and not glasses_catalog: look(true)
    elif state=="pause": resume()
    elif state=="ride": pause()
    elif state!="home": home()
@@ -435,10 +435,10 @@ func toggle_store():
  shopping=not shopping
  catalog(category)
 func catalog(c):
- if c==R.CATEGORY.size() and shopping:
+ category=c
+ if c==R.CATEGORY.size():
   open_glasses(true)
   return
- category=c
  available=[]
  for i in R.NAMES[c].size():
   if shopping or profile.owned(c,i): available.append(i)
@@ -516,9 +516,9 @@ func inspect_model(bars=false):
 func catalog_header(selected):
  title(t("@shop" if shopping else "@workshop").to_upper(),30,18,35)
  badge(318,18)
- var step=77 if shopping else 92
+ var step=77
  var icons=["bike","wheel","shoe","helmet","kit","glasses"]
- for i in R.CATEGORY.size()+int(shopping):
+ for i in icons.size():
   var x=29+i*step
   var tab=button("",x,85,step-8,57,catalog.bind(i),selected==i)
   tab.tooltip_text=t(R.CATEGORY[i] if i<R.CATEGORY.size() else "@glasses")
@@ -614,9 +614,11 @@ func helmet_notice(y):
  var note=label("",47,y,420,68,20,"ffce57")
  note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  note.text=t("@change_helmet")
-func open_glasses(from_shop=false):
- if not from_shop and p.equip[3]==R.CRONO_HELMET: return
- shopping=from_shop
+var glasses_catalog=false
+func open_glasses(from_catalog=false):
+ if not from_catalog and p.equip[3]==R.CRONO_HELMET: return
+ glasses_catalog=from_catalog
+ if not from_catalog: shopping=false
  angle=2.86
  tint_preview=p.look[7]
  var initial=p.glasses
@@ -629,28 +631,32 @@ func open_glasses(from_shop=false):
  show_glasses(initial)
 func show_glasses(model):
  var blocked=p.equip[3]==R.CRONO_HELMET
- if blocked and not shopping: return
+ if blocked and not glasses_catalog: return
+ if glasses_catalog and not shopping and not profile.owns_glasses(model): return
  if model!=glasses_preview: tint_preview=p.look[7] if model==p.glasses else TINTS.size()-1
  glasses_preview=model
  clear("glasses")
  preview(p.equip)
  panel(514)
- if shopping:
+ if glasses_catalog:
   catalog_header(R.CATEGORY.size())
   label(t("@glasses").to_upper(),32,148,300,36,18,LIME)
  else:
   dash("@glasses",42,20,255,65,41,display_face)
   badge(311,29)
+ var row=0
  for i in R.GLASSES.size():
+  if glasses_catalog and not shopping and not profile.owns_glasses(i): continue
   var status=t("@equipped") if p.glasses==i and not blocked else (t("@owned") if profile.owns_glasses(i) else "%d FB"%R.GLASSES_PRICES[i])
-  var y=186+i*58 if shopping else 103+i*65
+  var y=186+row*58 if glasses_catalog else 103+row*65
+  row+=1
   var selected=i==model and not blocked
   button("",42,y,430,53,show_glasses.bind(i),selected).disabled=blocked
   dash(R.GLASSES[i],60,y,185,56,23,number_face,INK if selected else "ffffff")
   dash(status,244,y,209,56,19,text_face,INK if selected else MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
- if shopping:
+ if glasses_catalog:
   button("‹   Menu",28,628,190,61,home)
-  button("@workshop",230,628,252,61,workshop)
+  button("@workshop" if shopping else "@shop",230,628,252,61,toggle_store)
  else:
   button("‹   "+t("@rider"),42,628,207,57,look.bind(true))
   button("@workshop",264,628,208,57,workshop)
@@ -659,7 +665,7 @@ func show_glasses(model):
   helmet_notice(472)
   button("@helmets",42,553,430,56,open_owned_helmets,true)
   return
- button(t("@colour")+"    /    "+t(TINTS[tint_preview]),42,482 if shopping else 442,430,56,cycle_tint)
+ button(t("@colour")+"    /    "+t(TINTS[tint_preview]),42,482 if glasses_catalog else 442,430,56,cycle_tint)
  var cost=0 if profile.owns_glasses(model) else R.GLASSES_PRICES[model]
  if profile.error: label("@save_error",535,24,690,49,21,"ff8963")
  if cost>p.coins:

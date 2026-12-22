@@ -39,6 +39,10 @@ func launch():
   await process_frame
   await process_frame
   await capture("review-shop-tabs")
+  game.workshop()
+  await process_frame
+  await process_frame
+  await capture("review-garage-tabs")
   game.p.coins=600
   game.open_glasses()
   for i in game.R.GLASSES.size():

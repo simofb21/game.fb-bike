@@ -27,6 +27,11 @@ const server=http.createServer((req,res)=>{
   await shot('demo-home');
   await page.touchscreen.tap(89,490);
   await shot('demo-workshop');
+  for(const [x,y,name] of [[448,112,'visor'],[235,580,'helmets'],[150,230,'classic'],
+      [680,660,'equipped'],[448,112,'frames'],[150,390,'icons'],[250,510,'tint'],[240,580,'applied']]){
+   await page.touchscreen.tap(Math.round(x*.75),Math.round(y*.75));
+   await shot('demo-'+name);
+  }
   if(errors.length)throw Error(errors.join('\n').slice(0,800));
   return;
  }

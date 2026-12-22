@@ -129,3 +129,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ### Occhiali nel Negozio
 - Sesta scheda con cinque modelli, anteprima, tinte e acquisto condiviso con Ciclista. Con casco Crono i modelli restano elencati, con avviso e collegamento ai caschi posseduti. Aggiornate le immagini del README.
 - tools/test.sh con 20.972 controlli superati, tools/package-web.sh e build demo verificate. Controllate le due varianti native e in Chromium il passaggio da Negozio a Occhiali, Icons e Divise con touch emulato. Non provato su telefono fisico.
+
+### Occhiali in Officina
+- Sesta scheda per equipaggiare i modelli posseduti, ruotare l’anteprima e cambiare tinta gratis. Il passaggio tra Negozio e Officina mantiene la categoria. Con la visiera Crono il pulsante Caschi apre la selezione del casco.
+- Godot 4.7 Compatibility, tools/test.sh con 20.985 controlli superati, tools/package-web.sh e build demo verificate. In Chromium con touch emulato, passaggio da Crono a Classico e conferma di Icons Oceano dall’Officina a saldo invariato. Nessun telefono fisico provato.
