@@ -284,6 +284,8 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
  if portrait: body.rotation.x=-.14
  # Cancel torso stretch before rotating the skull so height cannot shear the face.
  var head_angle=-body.rotation.x*(1. if portrait else .77)
+ # Extend the neck in the tuck so the head stays above the shoulders.
+ if not portrait: body.get_node("Head").position.z=-.052+tuck*(.046 if tt else .026)
  body.get_node("Head").basis=Basis.from_scale(Vector3(1.,1./size_factor,1.))*Basis(Vector3.RIGHT,head_angle)
  for i in 2:
   var leg=legs[i]
@@ -461,7 +463,9 @@ func dress(e,a,kit,accent,indoor):
   var jaw=s*face.scale.x*(.94 if female else 1.)
   var joint=Vector3(jaw*.072,-.056,-.031)
   pipe(skull,bib,Vector3(s*.083,.045,-.04),joint,.008)
-  pipe(skull,bib,Vector3(s*.088,.032,.052),joint,.008)
+  var behind=Vector3(jaw*.072,-.046,.024)
+  pipe(skull,bib,Vector3(jaw*.079,.032,.053),behind,.008)
+  pipe(skull,bib,behind,joint,.008)
   var buckle=Vector3(jaw*.054,-.093,-.042)
   pipe(skull,bib,joint,buckle,.009)
   pipe(skull,bib,buckle,Vector3(jaw*.02,-.114,-.049),.01)
@@ -495,7 +499,9 @@ func dress(e,a,kit,accent,indoor):
  glass.set_shader_parameter("dye",Color("415461" if integrated else ["148cc4","ff8312","e41244","424759","04c48b","ffffff"][lens]))
  glass.set_shader_parameter("surroundings",preload("res://assets/garage.png") if indoor else preload("res://assets/tuscany.png"))
  visor.material_override=glass
- helmet(skull,e[3])
+ var fit=face.scale.x*(.977 if female else 1.)
+ if integrated: visor.scale*=Vector3(.88*fit,.89,.91)
+ helmet(skull,e[3],fit)
 # Curved optical surface shared across riders. The lens shader cuts the outline.
 static var eyewear_mesh
 static func glasses_surface():
@@ -515,9 +521,10 @@ static func glasses_surface():
  return eyewear_mesh
 
 const Helmet=preload("kit/helmet.gd")
-func helmet(skull,model):
+func helmet(skull,model,fit):
  var shell=group(skull)
  shell.name="Helmet"
+ shell.scale=Vector3(.825*fit,.855,.87)
  var foam=box(shell,"11141b",0,0,0,1,1,1)
  foam.mesh=Helmet.mesh(model,true)
  var cover=box(shell,WHITE,0,0,0,1,1,1)
@@ -528,9 +535,13 @@ func helmet(skull,model):
  coat.set_shader_parameter("model",model)
  cover.material_override=coat
  finishes[3].append(coat)
- if model!=4:
+ if model!=R.CRONO_HELMET:
+  # Retention cradle follows the skull just below the shell.
   for side in [-1,1]:
-   ball(shell,"879197",side*.052,.038,.127,.039,.008,.009).rotation.y=side*.51
+   pipe(shell,"202630",Vector3(side*.072,.014,.082),Vector3(side*.046,-.016,.12),.011)
+   pipe(shell,"202630",Vector3(side*.046,-.016,.12),Vector3(0,-.019,.134),.011)
+  ball(shell,"10151d",0,-.019,.134,.036,.034,.013)
+  ball(shell,"68727b",0,-.019,.14,.023,.022,.005)
 
 # Per-rider materials keep previews independent of the purchased finish.
 var finishes=[[],[],[],[],[]]

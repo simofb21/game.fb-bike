@@ -326,7 +326,18 @@ func scene_test():
    main.cycle(1)
    if c==3:
     var head=main.rider.body.get_node("Head")
+    var shell=head.get_node("Helmet")
+    var bounds=shell.get_child(1).mesh.get_aabb()
+    var breadth=bounds.size.x*shell.scale.x
+    var skull=head.get_node("Face")
+    var ratio=breadth/(skull.mesh.get_aabb().size.x*skull.scale.x)
+    check(ratio>1.16 and ratio<1.42,"helmet width relative to skull")
+    check(bounds.end.z*shell.scale.z<(.18 if main.index==4 else .145),"compact rear overhang")
     check(head.has_node("IntegratedVisor")==(main.index==4),"integrated time trial shield")
+    if main.index==R.CRONO_HELMET:
+     var shield=head.get_node("IntegratedVisor")
+     var span=shield.mesh.get_aabb().size.x*shield.scale.x
+     check(span>breadth*.85 and span<breadth*1.1,"visor fits helmet")
     check(main.rider.finishes[3][0].get_shader_parameter("model")==main.index,"helmet finish follows model")
    if c==0:
     check(main.rider.wheels[1].has_node("CarbonDisc")==(main.index==9),"rear disc only on time trial bike")
@@ -489,6 +500,14 @@ func scene_test():
  check(main.angle==face_angle,"rider switch preserves rotation")
  main.look(false)
  check(main.rider.body.has_node("Head/Helmet"),"helmet restored for full view")
+ var old_width=main.p.look[1]
+ var widths=[]
+ for width in 3:
+  main.p.look[1]=width
+  main.look(false)
+  widths.append(main.rider.body.get_node("Head/Helmet").scale.x)
+ check(widths[0]<widths[1] and widths[1]<widths[2],"helmet follows face width")
+ main.p.look[1]=old_width
  for female in [true,false]:
   main.set_sex(female)
   for bike in [0,9]:

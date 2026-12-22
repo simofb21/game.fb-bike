@@ -10,7 +10,7 @@ float port(vec2 p,vec2 origin,vec2 size,float rake){
  q.x+=rake*q.y;
  return length(q);
 }
-float vents(vec2 uv){
+float crown_vents(vec2 uv){
  float x=abs(uv.x*2.-1.);
  float y=uv.y;
  vec2 p=vec2(x,y);
@@ -21,8 +21,7 @@ float vents(vec2 uv){
  float lateral=port(p,vec2(.786,.326),vec2(.078,.167),.94);
  if(model==1){
   float brow=port(p,vec2(.19,.132),vec2(.086,.119),.78);
-  float tail=port(p,vec2(.448,.919),vec2(.125,.076),-.58);
-  return min(lateral,min(brow,tail));
+  return min(lateral,brow);
  }
  float arch=sin(3.14159*y);
  float a=port(p,vec2(.151+.037*arch,.475),vec2(.092,.447),.23);
@@ -31,6 +30,14 @@ float vents(vec2 uv){
  float count=model==0?3.:4.;
  float track=abs(fract(x*count+.11*sin(6.*y))-.5);
  return min(lateral,length(vec2(track/.203,(y-.46)/(model==0?.33:.413))));
+}
+float vents(vec2 uv){
+ float x=abs(uv.x*2.-1.);
+ vec2 p=vec2(x,uv.y);
+ float outlet=port(p,vec2(.34,.89),vec2(.18,.059),-.26);
+ if(model==1) outlet=port(p,vec2(.37,.88),vec2(.135,.07),-.56);
+ if(model==4) outlet=port(p,vec2(.32,.844),vec2(.115,.062),-.44);
+ return min(outlet,crown_vents(uv));
 }
 void vertex(){
  float d=vents(UV);

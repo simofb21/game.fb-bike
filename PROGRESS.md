@@ -160,3 +160,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## 2026-12-22 — Ritratto della ciclista
 - Nuovo profilo di mandibola, mento, zigomi e naso. Occhi castani, palpebre e labbra rivisti. Ciocche ondulate 3D nelle lunghezze 3 e 4 in primo piano, raccolte con casco. Riferimento fotografico escluso dal progetto.
 - Godot 4.7 Compatibility, tools/capture.sh --faces con viste frontale, di tre quarti e laterale a 1280×720. tools/test.sh con 21.054 controlli superati e tools/package-web.sh con 10 file verificati. Resa stilizzata, senza simulazione fisica delle ciocche. Verifica visiva sul desktop.
+
+## 2026-12-22 — Proporzioni dei caschi
+- Ridotti larghezza, altezza e sbalzo posteriore dei cinque modelli. Larghezza adattata al viso, profilo Crono accorciato, visiera ridimensionata, cinturini dietro le orecchie e regolazione sulla nuca per i caschi stradali. Testa leggermente sollevata in posizione raccolta, collisioni invariate.
+- tools/test.sh con 21.066 controlli superati, inclusi rapporto casco/testa, tre larghezze e ingombro della visiera. tools/package-web.sh ha verificato 10 file. Controllo grafico desktop con tools/capture.sh --models a 1280×720, inclusa la visuale posteriore in gara. Non sono state esaminate visivamente tutte le combinazioni di volto e accessori.
