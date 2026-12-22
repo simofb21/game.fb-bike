@@ -55,7 +55,7 @@ Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.
 - **Salta** per evitare buche, coni, detriti e tronchi.
-- **Abbassati** per passare sotto le barriere sospese e i rimorchi con il passaggio segnalato. I camion normali vanno evitati. Se ti chini in discesa, acceleri lo 0,01% più rapidamente.
+- **Abbassati** per passare sotto le barriere sospese e i rimorchi con il passaggio segnalato. Sulla **Da Crono** resti automaticamente piegato senza premere S e puoi comunque saltare. I camion normali vanno evitati. Se ti chini in discesa, acceleri lo 0,01% più rapidamente.
 - **Controlla la riserva** mentre raccogli le monete dorate. Una collisione o l'esaurimento dell'energia chiudono la corsa.
 
 Il risultato è la distanza percorsa. Nella schermata finale trovi il tuo record, la velocità massima e le monete guadagnate.

@@ -257,9 +257,9 @@ func start():
  clear("ride")
  race=Race.new()
  race.tutorial=p.first
- race.stats=R.stats(p.equip)
+ race.equip(p.equip)
  preview(p.equip)
- tuck=0
+ tuck=1. if race.tucked else 0.
  fallen=0
  chase=Vector3(0,2.46,4.55)
  cam.position=chase
@@ -414,7 +414,7 @@ func draw_ride(dt,grade):
  world.draw(r,dt)
  rider.position=Vector3(r.x,r.height,0).rotated(Vector3.RIGHT,pitch)
  rider.rotation.x=pitch
- tuck=move_toward(tuck,1. if r.low>.08 else 0.,dt*10)
+ tuck=move_toward(tuck,1. if r.tucked else 0.,dt*10)
  rider.animate(dt*r.pace,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
  chase=chase.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
  # Keep a visible angle between the view and the road without dipping below it.

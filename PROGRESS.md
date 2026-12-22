@@ -152,3 +152,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## 2026-12-22 — Rotazione del ciclista
 - La configurazione mantiene l’angolo durante le modifiche, anche passando agli occhiali dal viso. All’ingresso da altri menu si usa ancora l’angolo iniziale. Lo zoom automatico per altezza e corporatura resta attivo.
 - tools/test.sh con 21.046 controlli superati, inclusi cambi consecutivi di capelli, viso, corporatura e occhiali dopo la rotazione. tools/package-web.sh ha verificato il pacchetto da 10 file. Verifica automatizzata in Godot, senza prova manuale nel browser.
+
+## 2026-12-22 — Postura della Da Crono
+- In corsa la bici Da Crono mantiene la posizione raccolta per animazione, discesa e passaggio sotto barriere e rimorchi con varco. Il salto rimane disponibile. Sulle altre bici la postura si attiva manualmente.
+- tools/test.sh con 21.052 controlli superati, inclusi ostacoli dopo la durata normale di S, camion, salto e cambio bici. tools/package-web.sh ha verificato il pacchetto da 10 file. Test automatici in Godot, senza prova manuale nel browser.

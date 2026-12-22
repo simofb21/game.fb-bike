@@ -34,6 +34,19 @@ func _initialize():
    r.tick(.01)
    var safe=(action==2 and k in [7,8,11,12]) or (action==3 and k in [13,14])
    check((r.end=="")==safe,[k,action])
+ var chrono=idle()
+ chrono.equip([R.CRONO_BIKE,0,0,0,0])
+ for k in [13,14]:
+  for i in 150: chrono.tick(.01)
+  chrono.add(k,0,chrono.meters)
+  chrono.tick(.01)
+  check(chrono.tucked and chrono.end=="","automatic tuck under "+Race.TYPES[k])
+ chrono.action(3)
+ chrono.action(2)
+ check(chrono.jump>0 and chrono.tucked,"time trial bike can still jump")
+ chrono.add(4,0,chrono.meters)
+ chrono.tick(.01)
+ check(chrono.end=="truck","ordinary trucks still block the time trial bike")
  for d in [0.,300.,800.]:
   var standard=idle()
   var tucked=idle()
@@ -415,7 +428,14 @@ func scene_test():
  main.race.add(4,1,main.race.meters)
  for i in 20: main._process(.08)
  check(main.state=="over","over")
+ var previous_bike=main.p.equip[0]
+ main.p.equip[0]=R.CRONO_BIKE
  main.start()
+ main._process(.1)
+ check(main.tuck==1. and main.race.tucked,"time trial riding posture")
+ main.p.equip[0]=previous_bike
+ main.start()
+ check(main.tuck==0. and not main.race.tucked,"manual tuck restored")
  main.p.settings[1]=1
  for i in 6: main.adapt_ride(.11)
  check(main.world.quality==0 and main.p.settings[1]==1,"slow ride keeps quality preference")

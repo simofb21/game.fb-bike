@@ -72,7 +72,7 @@ func setup(e,a,detail=true,designs={},indoor=false):
  var aero=ROAD_FRAMES.has(b)
  var geo=ROAD_FRAMES.get(b,[])
  cut=R.KITS[e[4]][0]
- tt=b==9
+ tt=b==R.CRONO_BIKE
  var kit="213449" if e[4]==0 else R.COLORS[e[4]]
  var accent=[ACCENT,"2148bf","ef3634",WHITE][e[4]%4]
  var frame=R.original(0,b)[0].left(6)

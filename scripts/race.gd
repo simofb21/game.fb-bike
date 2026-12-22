@@ -20,7 +20,10 @@ var bonuses=0
 var lane=0
 var x=0.
 var jump=0.
+var auto_tuck=false
 var low=0.
+var tucked: bool:
+ get: return auto_tuck or low>0.
 var height=0.
 var power=0
 var left=0.
@@ -83,15 +86,19 @@ func pedal(dt,slope):
  var resistance=mass*9.81*(slope+rolling)/sqrt(1.+slope*slope)+.6*drag_area*v*v
  var efficiency=.975+.001*stats[5]*smoothstep(0.,.04,slope)
  var acceleration=(watts*efficiency/maxf(1.,v)-resistance)/(mass+2.-.16*stats[3])
- if low>0 and slope<0 and acceleration>0: acceleration*=1.+R.TUCK_DESCENT
+ if tucked and slope<0 and acceleration>0: acceleration*=1.+R.TUCK_DESCENT
  # Preserve momentum over a crest. The final reserve tapers speed even downhill.
  var limit=lerpf(R.FLAT_LIMIT,R.MAX_SPEED,smoothstep(0.,.08,-slope))
  var ceiling=minf(maxf(limit,speed),R.MAX_SPEED*clampf(energy/22.,0.,1.))
  speed=clampf(speed+acceleration*3.6*dt,0.,ceiling)
+func equip(equipment):
+ stats=R.stats(equipment)
+ auto_tuck=equipment[0]==R.CRONO_BIKE
+
 func action(a):
  if a==1 or a==-1: lane=clampi(lane+a,-1,1)
  if a==2 and jump<=0 and low<=0 and power!=4: jump=.86
- if a==3 and jump<=0 and power!=4: low=1.2
+ if a==3 and not auto_tuck and jump<=0 and power!=4: low=1.2
  if tutorial and step<3 and a==[1,2,3][step]: step+=1
 func add(k,l,d,rate=1.,air=false):
  items.append({"k":k,"l":l,"d":d,"rate":rate,"air":air})
@@ -207,7 +214,7 @@ func tick(dt):
      next=meters+33
    continue
   if k in [7,8,11,12] and height>.48: continue
-  if k in [13,14] and low>0: continue
+  if k in [13,14] and tucked: continue
   end=TYPES[k]
  if energy<=0:
   watts=0.
