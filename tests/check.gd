@@ -483,6 +483,47 @@ func endurance(main):
  main.notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
  check(main.world.quality==0 and main.world.active.size()==active and main.world.pool.values().all(func(bucket):return bucket.is_empty()),"memory warning preserves active models")
  main.draw_ride(.1,Race.grade(sim.time))
+func test_home_drag(main):
+ var initial=main.angle
+ main.process_scene(.01)
+ var still=main.cam.position
+ main.process_scene(.5)
+ check(main.cam.position==still,"home stays still without input")
+ for touch in [false,true]:
+  main.tall=touch
+  main.screen_h=1280 if touch else 720
+  var press=InputEventScreenTouch.new() if touch else InputEventMouseButton.new()
+  var move=InputEventScreenDrag.new() if touch else InputEventMouseMotion.new()
+  if not touch:
+   press.button_index=MOUSE_BUTTON_LEFT
+   move.button_mask=MOUSE_BUTTON_MASK_LEFT
+  press.pressed=true
+  press.position=Vector2(360,40)
+  main._input(press)
+  move.position=Vector2(500,300)
+  main._input(move)
+  check(is_equal_approx(main.angle,initial),"home header excluded")
+  press.position=Vector2(180,420) if touch else Vector2(740,320)
+  main._input(press)
+  move.position=press.position+Vector2(180 if touch else 155,0)
+  main._input(move)
+  check(is_equal_approx(main.angle,initial+PI/2),"quarter turn by drag")
+  press.pressed=false
+  main._input(press)
+  move.position=press.position
+  main._input(move)
+  main.process_scene(.5)
+  check(is_equal_approx(main.angle,initial+PI/2),"release holds angle")
+  press.pressed=true
+  press.position.x+=180 if touch else 155
+  main._input(press)
+  main._input(move)
+  check(is_equal_approx(main.angle,initial),"reverse home drag")
+  press.pressed=false
+  main._input(press)
+ main.tall=false
+ main.screen_h=720
+
 func scene_test():
  var main=load("res://scenes/main.tscn").instantiate()
  root.add_child(main)
@@ -656,6 +697,7 @@ func scene_test():
  main.p.last_coins=36
  main.p.coins=260
  main.home()
+ test_home_drag(main)
  check(main.world.quality==1,"restore studio quality")
  var dash=main.ui.get_child(0)
  for lang in 2:

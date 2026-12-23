@@ -51,6 +51,8 @@ La demo salta il tutorial e usa un profilo temporaneo. Ricaricando la pagina rip
 
 ## Comandi
 
+Nella home, tieni premuto sulla bici e trascina a destra o a sinistra con il dito o il mouse. Puoi ruotarla di 360° e fermarti su qualsiasi angolazione.
+
 | Azione | Tastiera e mouse | Touch |
 | --- | --- | --- |
 | Sinistra e destra | A e D oppure ← e → | Scorri di lato |

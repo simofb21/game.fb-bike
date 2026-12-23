@@ -241,3 +241,9 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Riciclo dei modelli per identificativo in un passaggio lineare, coda dei suoni svuotata anche quando l’audio è inattivo. Godot 4.7 Compatibility, tools/test.sh con 21.635 verifiche superate. Simulazione verticale headless di 600 s con aggiornamento della scena e del cruscotto a 10 Hz. Modelli attivi e di riserva complessivi pari a 113 dopo 5 minuti e 127 dopo 10. Simulato anche l’avviso di memoria.
 - Nessun telefono collegato. Il test non misura memoria GPU, temperature o prestazioni del dispositivo. Restano da verificare sul telefono l’area sicura e il blocco segnalato dopo circa cinque minuti.
 - tools/package-web.sh completato e archivio verificato. Build Android ARM64 1.0.1 (codice 2) firmata e verificata con ./build.sh --android.
+
+## Rotazione manuale nella home
+
+- La bici configurata resta ferma. Il trascinamento orizzontale sull’anteprima permette di girarle intorno a 360° con il mouse o il dito. Al rilascio l’angolo rimane invariato. Il gesto esclude le barre dei comandi e ignora eventi duplicati del mouse durante il tocco.
+- Godot 4.7 Compatibility, tools/test.sh con 21.644 verifiche superate, inclusi trascinamento in entrambe le direzioni, rilascio e area inattiva. Controllo grafico a 1280×720 e 360×640. Aumentato il margine sotto la ruota nella vista posteriore desktop. Touch simulato, senza prova su telefono fisico.
+- tools/package-web.sh completato, APK Android ARM64 1.0.2 (codice 3) firmato e verificato.

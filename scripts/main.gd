@@ -22,6 +22,7 @@ var angle=1.19
 var category=0
 var index=0
 var gesture=null
+var home_pointer=-1
 var tuck=0.
 var chase=Vector3(0,2.46,4.55)
 var news=[]
@@ -144,6 +145,7 @@ func clear(s):
   if previous in ["look","home"] or s in ["look","home"]: quality()
  studio.show_scene(self,s not in ["ride","over","pause","fall"])
  gesture=null
+ home_pointer=-1
  for n in ui.get_children():
   ui.remove_child(n)
   n.queue_free()
@@ -406,11 +408,33 @@ func finish():
  button("@retry",48,499,381,74,start,true)
  button("Menu",48,590,381,65,home)
 func _notification(what):
- if pause_on_blur and what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]: pause()
+ if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]:
+  home_pointer=-1
+  if pause_on_blur: pause()
  if what==NOTIFICATION_OS_MEMORY_WARNING and is_node_ready():
   reduced_ride=true
   quality()
   world.release_idle_models()
+func drag_home(e):
+ var touch=e is InputEventScreenTouch or e is InputEventScreenDrag
+ if not touch and not (e is InputEventMouseButton or e is InputEventMouseMotion): return
+ if touch and e.index!=0: return
+ if e is InputEventMouseButton and e.button_index!=MOUSE_BUTTON_LEFT: return
+ # A touch can also generate mouse events. Follow only the original pointer.
+ var pointer=1 if touch else 0
+ if home_pointer!=-1 and home_pointer!=pointer: return
+ var area=Rect2(0,104,720,screen_h-524) if tall else Rect2(660,86,620,510)
+ var pos=e.position-ui.offset
+ if e is InputEventScreenTouch or e is InputEventMouseButton:
+  home_pointer=pointer if e.pressed and area.has_point(pos) else -1
+  gesture=pos
+ elif home_pointer==pointer:
+  if not touch and not (e.button_mask&MOUSE_BUTTON_MASK_LEFT):
+   home_pointer=-1
+   return
+  angle=wrapf(angle+(pos.x-gesture.x)*TAU/area.size.x,0.,TAU)
+  gesture=pos
+
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
   if e.keycode==KEY_ESCAPE:
@@ -427,6 +451,9 @@ func _input(e):
     KEY_UP,KEY_W,KEY_SPACE: race.action(2)
     KEY_S,KEY_DOWN: race.action(3)
   get_viewport().set_input_as_handled()
+ if state=="home":
+  drag_home(e)
+  return
  if e is InputEventScreenTouch or e is InputEventMouseButton:
   if e is InputEventScreenTouch and e.index!=0: return
   gesture=e.position if e.pressed else null
@@ -494,9 +521,8 @@ func process_scene(dt):
    cam.v_offset=0.
   return
  if state!="ride":
-  var a=angle+.09*sin(clock*.45) if state=="home" else angle
-  cam.fov=43 if state=="home" else 36
-  cam.position=Vector3(3.43*sin(a),1.26,3.43*cos(a))
+  cam.fov=(43 if tall else 46) if state=="home" else 36
+  cam.position=Vector3(3.43*sin(angle),1.26,3.43*cos(angle))
   cam.look_at(Vector3(0,.84,0))
   cam.h_offset=-1.05 if state=="home" else -.74
   cam.v_offset=-.12 if state=="home" else 0
