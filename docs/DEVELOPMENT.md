@@ -2,14 +2,32 @@
 
 Su questa macchina usa `./tools/run.sh` oppure `./tools/serve-web.sh` e apri http://127.0.0.1:8080/web/ dopo la build. A/D oppure frecce per le corsie, W o spazio per saltare, S per abbassarti, Esc per la pausa. Su touch scorri nelle quattro direzioni.
 
-Per un clone pulito su Ubuntu x86_64 scarica [Godot 4.7 stabile](https://github.com/godotengine/godot-builds/releases/tag/4.7-stable) e i template della stessa release. Crea .localdev, copia nella cartella l'eseguibile rinominato godot e il file templates/web_nothreads_release.zip estratto dal TPZ. Servono Bash e Python 3. Gli script isolano dati e cache in .localdev. La sottocartella data conserva anche i progressi nativi. Nel browser i salvataggi dipendono da origine e memoria locale.
+Per un clone pulito su Ubuntu x86_64 scarica [Godot 4.7 stabile](https://github.com/godotengine/godot-builds/releases/tag/4.7-stable) e i template della stessa release. Crea .localdev, copia nella cartella l'eseguibile rinominato godot e il file templates/web_nothreads_release.zip estratto dal TPZ. Servono Bash, Python 3 e flock (util-linux). Gli script isolano dati e cache in .localdev. La sottocartella data conserva anche i progressi nativi. Nel browser i salvataggi dipendono da origine e memoria locale.
 
 - `./tools/test.sh` esegue la suite Godot in un profilo isolato.
 - `./tools/build-web.sh` esporta in builds/web.
 - `./tools/package-web.sh` esporta, comprime e valida builds/fb-bike-game.zip.
-- Su Vercel imposta Framework Preset su Other, Build Command su `bash tools/vercel-build.sh` e Output Directory su `builds/web`. Lo script installa Godot 4.7 e il template Web senza thread prima dell'esportazione.
 - `./tools/capture.sh` rigenera i PNG promozionali e misura la corsa su desktop.
 - Per i test Web installa Playwright in .localdev con `npm install --prefix .localdev playwright` e `.localdev/node_modules/.bin/playwright install chromium`. Poi esegui `node tests/browser.cjs`. Il server temporaneo usa una sottocartella. Le schermate in /tmp richiedono ispezione visiva.
+
+## Sito Vercel e download per PC
+
+`vercel.json` usa `bash tools/vercel-build.sh` e pubblica solo `builds/site`. Il sito mostra i download senza avviare il motore. Mantieni il preset Other e rimuovi eventuali override che puntano a `builds/web`. La pipeline scarica Godot 4.7 e i template ufficiali, genera gli eseguibili Windows e Linux x64 e verifica gli ZIP con dati e licenze.
+
+Per modificare i pulsanti apri [site/links.json](../site/links.json). Imposta `online_url` sull’indirizzo HTTPS pubblico del gioco quando disponibile. Usa `android_url` per un APK firmato quando sarà pronto. Una stringa vuota lascia il relativo pulsante disabilitato. Non inserire URL privati o token. Rigenera il sito dopo ogni modifica.
+
+Per provare il sito su Linux, oltre all’eseguibile Godot salva l’archivio completo dei template 4.7 come `.localdev/templates.zip` oppure imposta `TEMPLATE_ARCHIVE` al percorso del TPZ. Con unzip e Python 3 installati esegui
+
+```bash
+tools/build-site.sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory builds/site
+```
+
+Apri http://127.0.0.1:8080/ e prova i download. Il sito usa le immagini di promo e il font locale. Non aggiungere le esportazioni a Git.
+
+## Gioco Web separato
+
+Su Linux `./build.sh --run` ricrea la cache ignorata `assets/web-audio.bin`, genera l’archivio Web e avvia il server locale. Puoi rieseguire il comando anche dopo una build interrotta. Per il futuro hosting del gioco usa il contenuto di `builds/web` con `index.html` alla radice e il tipo MIME `application/wasm` per il motore. Verifica prima il gioco sul nuovo URL, poi imposta `online_url`. I progressi del browser non migrano tra origini.
 
 ## Build Web e avvio locale su Windows e Linux
 

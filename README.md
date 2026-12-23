@@ -1,14 +1,27 @@
 # FB-BIKE
 
-**Quanto lontano riesci a pedalare con una sola riserva di energia?** In questo gioco di ciclismo 3D per browser parti a 40 km/h su una strada a tre corsie. Schiva il traffico, sfrutta le discese e scegli quando rischiare un cambio di corsia per una borraccia o una fila di monete.
+**Quanto lontano riesci a pedalare con una sola riserva di energia?** In questo gioco di ciclismo 3D per PC e browser parti a 40 km/h su una strada a tre corsie. Schiva il traffico, sfrutta le discese e scegli quando rischiare un cambio di corsia per una borraccia o una fila di monete.
 
-[Avvio locale](#avvio-locale) · [Demo sviluppatore](#demo-sviluppatore) · [Comandi](#comandi) · [Missioni](#missioni) · [Eventi](#eventi-in-corsa) · [Bonus](#cinque-bonus-da-riconoscere-al-volo) · [Bici e officina](#costruisci-la-tua-bici) · [Guida per sviluppatori](docs/DEVELOPMENT.md)
+[Sito e download](https://gamefb-bike-ten.vercel.app/) · [Gioco locale](#avvio-locale) · [Online](#giocare-online) · [Da sorgente](#giocare-da-sorgente) · [Demo sviluppatore](#demo-sviluppatore) · [Comandi](#comandi) · [Missioni](#missioni) · [Eventi](#eventi-in-corsa) · [Bonus](#cinque-bonus-da-riconoscere-al-volo) · [Bici e officina](#costruisci-la-tua-bici) · [Guida per sviluppatori](docs/DEVELOPMENT.md)
 
 ![Corsa in terza persona sulle strade di FB-BIKE](promo/ride.png)
 
 ## Avvio locale
 
-La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android** con WebAssembly e WebGL 2. Su Android tieni il telefono in verticale. Scorri a destra o sinistra per cambiare corsia, in alto per saltare e in basso per abbassarti. La build è stata generata e verificata su Linux. Le prove sugli altri sistemi e le misure delle prestazioni su telefono sono ancora in corso.
+1. Apri la [pagina dei download](https://gamefb-bike-ten.vercel.app/#download) e scegli il pacchetto per il tuo PC a 64 bit.
+2. Estrai **tutto lo ZIP**. Lascia il file `FB-Bike.pck` accanto al programma. Non serve installare Godot.
+3. Su **Windows x64** apri `FB-Bike.exe`. Il programma non è firmato digitalmente. Su **Linux x86_64** apri il terminale nella cartella estratta ed esegui `chmod +x FB-Bike.x86_64`, quindi `./FB-Bike.x86_64`.
+4. Premi **Gioca** e segui il tutorial. Usa **A/D** per cambiare corsia, **W** per saltare, **S** per abbassarti ed **Esc** per la pausa. Dopo il download puoi giocare offline.
+
+## Giocare online
+
+Il pulsante **Gioca online** sul [sito](https://gamefb-bike-ten.vercel.app/) è in preparazione. Quando sarà attivo, aprilo con un browser che supporti WebAssembly e WebGL 2, attendi il caricamento e premi **Gioca**. Se il gioco rallenta, prova a ridurre la qualità nelle impostazioni.
+
+Su **Android** tieni il telefono in verticale. Scorri a destra o sinistra per cambiare corsia, in alto per saltare e in basso per abbassarti. L’APK non è ancora disponibile. Su **macOS** puoi avviare il progetto direttamente da Godot.
+
+## Giocare da sorgente
+
+Per provare subito il gioco nel browser locale puoi generare la build Web separatamente dalla pagina dei download.
 
 | Per giocare | Procedura |
 | --- | --- |
@@ -18,7 +31,7 @@ La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android
 
 Con il server attivo, apri sullo stesso computer il link mostrato nel terminale. Su Linux `--run` riutilizza il server di questo progetto o cerca una porta libera dalla 8080 alla 8099. Se cambia la porta, il browser usa un archivio di salvataggi separato. Per giocare da un telefono, la build deve essere ospitata su un server raggiungibile dal dispositivo.
 
-**Salvataggi** — I progressi restano nel profilo locale del browser o dell’app. Cancellare i dati del sito può eliminare il salvataggio. Si gioca in singolo, senza account, pubblicità o acquisti con denaro reale.
+**Salvataggi** — Non c’è sincronizzazione tra app, browser e domini diversi. I progressi restano nel profilo locale del browser o dell’app. Cancellare i dati del sito può eliminare il salvataggio. Si gioca in singolo, senza account, pubblicità o acquisti con denaro reale.
 
 ## Demo sviluppatore
 

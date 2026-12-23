@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{
  if(!/^(web|demo)\/index[.\w]+$/.test(f)||!fs.existsSync('builds/'+f)){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream');
  if(portrait && f.endsWith('.wasm')){
-  for(const {key,value} of require('../vercel.json').headers[0].headers) res.setHeader(key,value);
+  res.setHeader('Content-Encoding','gzip');
   fs.createReadStream('builds/'+f).pipe(require('node:zlib').createGzip({level:9})).pipe(res);
  }else fs.createReadStream('builds/'+f).pipe(res);
 });

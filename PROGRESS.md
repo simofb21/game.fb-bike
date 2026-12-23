@@ -209,3 +209,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 ## Build locale Linux
 - Rimossa la rimozione incondizionata della cache audio. Il generatore la riscrive a ogni build, verifica la scrittura e serializza gli accessi con flock.
 - Godot 4.7 Compatibility, tools/test.sh con 21.160 controlli superati, tools/package-web.sh con 10 file e 13,9 MB compressi. Seconda build con ./build.sh --run e cache presente. Pagina locale e WASM raggiungibili via HTTP, MIME application/wasm. Apertura automatica della finestra disattivata per la prova.
+
+## Pagina download Vercel
+- builds/site contiene il sito statico e due ZIP x64 con programma, dati e licenze. Windows 41,5 MB e Linux 31,9 MB. Verificati struttura, firme dei formati e integrità ZIP. Avvio Linux headless dopo estrazione. Windows non eseguito né firmato.
+- Chromium a 320, 390, 768 e 1440 px, due download e due pulsanti disabilitati. Gioco online e APK Android richiedono URL pubblici in site/links.json. Nessuna risorsa remota necessaria alla pagina.
+- tools/build-site.sh, tools/test.sh (21.160 controlli) e tools/package-web.sh completati. La prova locale usa i template Godot 4.7 già scaricati. La pubblicazione dipende dalla pipeline Vercel.
