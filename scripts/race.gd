@@ -17,6 +17,7 @@ var energy=100.
 var drink=0.
 var coins=0
 var bonuses=0
+var danger_coins=0
 var lane=0
 var x=0.
 var jump=0.
@@ -251,6 +252,7 @@ func tick(dt):
    if o.air!=(height>2.): continue
    if k==15:
     coins+=1
+    if ride_event=="@danger_zone": danger_coins+=1
     events.append(-1)
    else: collect(k-16)
    items.remove_at(i)

@@ -102,13 +102,13 @@ func quality():
  world.quality=q
  var viewport=get_viewport()
  var scale_3d=[.56,.8,1.][q]
- var light_render=OS.has_feature("web") and (q<2 or state=="look")
- if OS.has_feature("web"):
+ var light_render=(OS.has_feature("web") or OS.has_feature("android")) and (q<2 or state=="look")
+ if OS.has_feature("web") or OS.has_feature("android"):
   var pixels=maxf(1.,float(get_window().size.x)*get_window().size.y)
   scale_3d=minf(scale_3d,sqrt([210000.,410000.,920000.][q]/pixels))
 
  viewport.scaling_3d_scale=scale_3d
- sun.shadow_enabled=q>0 and not light_render
+ sun.shadow_enabled=q==2 and not light_render
  viewport.msaa_3d=Viewport.MSAA_2X if q==2 and not light_render else Viewport.MSAA_DISABLED
 
 func preview(e):
@@ -122,7 +122,8 @@ func preview(e):
  if state=="glasses":
   appearance[7]=tint_preview
   rider.glasses_model=glasses_preview
- rider.setup(e,appearance,not (OS.has_feature("web") and state in ["home","ride"] and p.settings[1]<2),p.designs,state!="ride")
+ rider.setup(e,appearance,not ((OS.has_feature("web") or OS.has_feature("android")) and state in ["home","ride"] and p.settings[1]<2),p.designs,state!="ride")
+ if state in ["home","ride"]: rider.batch_bike()
  if state in ["workshop","paint"]:
   rider.phase=-1.24 if not closeup else (-.17 if category==0 else .54)
   rider.animate(0,0,0,0,false,false)
@@ -386,9 +387,13 @@ func finish():
  label("Record    %d m\nMax        %.1f km/h"%[p.best,race.peak],50,293,420,85,25)
  label("\n".join(news),50,388,430,94,20,ACCENT)
  if not completed.is_empty():
+  if completed.size()>6:
+   var extra=completed.size()-5
+   completed=completed.slice(0,5)
+   completed.append(t("@more_missions")%extra)
   rect(510,26,470,68+38*completed.size())
   for i in completed.size():
-   label(t("@mission_done")%t(completed[i]),530,36+i*38,440,36,21,ACCENT)
+   label(t("@mission_done")%t(completed[i]) if completed[i].begins_with("@") else completed[i],530,36+i*38,440,36,21,ACCENT)
  if available_rewards()>0: button(mission_title(),528,610,350,62,missions,true)
  button("@retry",48,499,381,74,start,true)
  button("Menu",48,590,381,65,home)
@@ -479,7 +484,7 @@ func process_scene(dt):
   cam.h_offset=-1.05 if state=="home" else -.74
   cam.v_offset=-.12 if state=="home" else 0
   return
- if OS.has_feature("web"): adapt_ride(dt)
+ adapt_ride(dt)
  cam.h_offset=0
  var r=race
  dt=minf(dt,.25)
@@ -830,16 +835,27 @@ func mission_title():
 
 func collect_reward(id):
  profile.claim_mission(id)
- missions()
+ missions(mission_page)
 
-func missions():
+const PAGE_SIZE=6
+var mission_page=0
+func missions(page=-1):
+ var ids=R.MISSIONS.keys()
+ var pages=ceili(float(ids.size())/PAGE_SIZE)
+ if page<0:
+  page=0
+  for i in ids.size():
+   if ids[i] not in p.claimed and profile.mission_complete(ids[i]):
+    page=floori(float(i)/PAGE_SIZE)
+    break
+ mission_page=posmod(page,pages)
  clear("missions")
  rect(0,0,1280,720,"080e16f5")
  title(t("@missions").to_upper(),48,19,40)
  label(t("@available")+"   %d"%available_rewards(),505,22,430,54,22,MUTED)
  badge(1036,24)
  var y=92
- for id in R.MISSIONS:
+ for id in ids.slice(mission_page*PAGE_SIZE,(mission_page+1)*PAGE_SIZE):
   var m=R.MISSIONS[id]
   var progress=profile.mission_progress(id)
   var done=progress==m.target
@@ -858,8 +874,11 @@ func missions():
    label("@claimed" if paid else "@in_progress",1010,y+14,200,50,21,ACCENT if paid else MUTED)
   y+=87
  back()
- button("@statistics",238,628,245,57,stats)
- if profile.error or profile.locked: label("@save_error",510,625,712,60,18,"ff8963")
+ button("‹",747,628,82,57,missions.bind(posmod(mission_page-1,pages)))
+ var tier=label("%s   %d/%d"%[t(["@tier0","@tier1","@tier2","@tier3","@tier4"][mission_page]),mission_page+1,pages],829,628,310,57,23,ACCENT)
+ tier.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ button("›",1139,628,82,57,missions.bind(mission_page+1))
+ if profile.error or profile.locked: label("@save_error",490,625,250,60,15,"ff8963")
 
 func stats():
  clear("stats")
@@ -1112,7 +1131,7 @@ func layout_controls():
     offset.x=-560 if pos.x>640 else 0
     if pos.y>300: offset.y=screen_h*.5-360
    elif state=="missions":
-    factor=minf(1.,screen_h/1210.)
+    factor=minf(1.,screen_h/1290.)
     offset.x=360-360*factor
     if n is ColorRect and pos==Vector2.ZERO:
      n.size=Vector2(1280,screen_h/factor)
@@ -1122,7 +1141,8 @@ func layout_controls():
      elif pos.x>480: offset+=Vector2(-455,63)*factor
     elif pos.y>=620:
      offset.y=495*factor
-     if pos.x>500: offset+=Vector2(-460,60)*factor
+     if pos.x>=747: offset+=Vector2(-625,76)*factor
+     elif pos.x>480: offset.x-=200*factor
     else:
      var row=floori((pos.y-92)/87.)
      offset.y=(60+row*72)*factor

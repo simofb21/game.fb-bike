@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 from html import escape
+import sys
 import json
 import shutil
 import zipfile
@@ -22,6 +23,8 @@ for name, label in [("online", "Gioca online"), ("android", "Scarica per Android
     html = html.replace("{{" + name + "}}", button)
 
 for system, suffix, signature in [("windows", "exe", b"MZ"), ("linux", "x86_64", b"\x7fELF")]:
+    if len(sys.argv)>1 and system != sys.argv[1]:
+        continue
     folder = Path("builds") / system
     binary = folder / ("FB-Bike." + suffix)
     pack = folder / "FB-Bike.pck"
@@ -39,6 +42,9 @@ for system, suffix, signature in [("windows", "exe", b"MZ"), ("linux", "x86_64",
     size = f"{archive.stat().st_size / 1e6:.1f} MB".replace(".", ",")
     print(system, size)
     html = html.replace("{{" + system + "}}", size)
+
+if len(sys.argv)>1:
+    sys.exit(0)
 
 for path in [source / "style.css", Path("assets/UbuntuSans.ttf"), Path("assets/UbuntuSans-LICENSE.txt"),
              Path("promo/cover.png"), Path("promo/ride.png"), Path("promo/garage.png")]:

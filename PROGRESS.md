@@ -214,3 +214,9 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - builds/site contiene il sito statico e due ZIP x64 con programma, dati e licenze. Windows 41,5 MB e Linux 31,9 MB. Verificati struttura, firme dei formati e integrità ZIP. Avvio Linux headless dopo estrazione. Windows non eseguito né firmato.
 - Chromium a 320, 390, 768 e 1440 px, due download e due pulsanti disabilitati. Gioco online e APK Android richiedono URL pubblici in site/links.json. Nessuna risorsa remota necessaria alla pagina.
 - tools/build-site.sh, tools/test.sh (21.160 controlli) e tools/package-web.sh completati. La prova locale usa i template Godot 4.7 già scaricati. La pubblicazione dipende dalla pipeline Vercel.
+
+## Android, terreno e missioni
+- Godot 4.7 Compatibility. Build locale firmata ARM64 1.0.0, identificativo it.fbbike.game, orientamento verticale e nessun permesso Internet. Verifiche apksigner v2/v3, zipalign e manifest superate. Nessuna pubblicazione dell’APK e nessuna prova su telefono fisico. Chiave privata esclusa dal repository.
+- Campi solidali ai tratti riciclati, colori del terreno indipendenti dal cielo. Acquisizioni in piano, salita e discesa. I modelli raggruppano le parti rigide e il livello medio adatta il dettaglio anche su desktop. Benchmark nativo a 1280×720 su grafica integrata, qualità media, circa 10 secondi per prova. Da 26,3 a 36,6 FPS prima delle nuove missioni. Risultato indicativo, nessuna garanzia di 60 FPS.
+- 30 missioni in cinque livelli, 30.275 FB complessivi, con i sei premi precedenti invariati. Verificati soglie, riscossione singola, salvataggi e paginazione. Controllo grafico della pagina Leggenda a 390×844 e 1280×720.
+- tools/test.sh con 21.615 controlli superati. ./build.sh --all ha generato le build native e completato tools/package-web.sh (13,9 MB). Nessuna esecuzione su Windows.

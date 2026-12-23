@@ -281,6 +281,9 @@ func setup(e,a,detail=true,designs={},indoor=false):
   var key="%d-%d"%[c,e[c]]
   if designs.has(key): apply_finish(c,designs[key])
  animate(0,0,0,0,false,false)
+func batch_bike():
+ batch_rigid(self,[legs[0][3],legs[1][3]])
+
 func pose_head(tuck):
  # Cancel torso stretch before rotating the skull so height cannot shear the face.
  var head_angle=-body.rotation.x*(1. if portrait else .77)

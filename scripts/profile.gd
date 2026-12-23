@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -31,7 +31,7 @@ func read_save():
   return
  for k in DEFAULT:
   var v=raw.get(k)
-  if k!="version" and typeof(DEFAULT[k])==TYPE_INT and typeof(v)==TYPE_FLOAT and v>=0 and v<1e15: p[k]=int(v) if k in ["runs","coins","powers","collected","last_coins","best_coins","glasses"] else v
+  if k!="version" and typeof(DEFAULT[k])==TYPE_INT and typeof(v)==TYPE_FLOAT and v>=0 and v<1e15: p[k]=int(v) if k in ["runs","coins","powers","collected","last_coins","best_coins","danger_coins","best_bonuses","glasses"] else v
   elif typeof(v)==TYPE_BOOL and k in ["first","female"]: p[k]=v
   elif typeof(v)==TYPE_ARRAY and typeof(DEFAULT[k])==TYPE_ARRAY:
    if k in ["owned","awards","claimed"]:
@@ -135,6 +135,8 @@ func mission_progress(id,ride=null):
   match mission.metric:
    "best": value=maxf(value,ride.meters)
    "best_coins": value=maxi(value,ride.coins)
+   "best_bonuses": value=maxi(value,ride.bonuses)
+   "danger_coins": value+=ride.danger_coins
    "total": value+=ride.meters
    "collected": value+=ride.coins
  return mini(int(value),mission.target)
@@ -161,6 +163,8 @@ func finish(r):
  p.best=maxf(p.best,r.meters)
  p.peak=maxf(p.peak,r.peak)
  p.powers+=r.bonuses
+ p.best_bonuses=maxi(p.best_bonuses,r.bonuses)
+ p.danger_coins+=r.danger_coins
  for km in R.MILE:
   var id=str(km)+" km"
   if p.total>=1000*km and not p.awards.has(id):

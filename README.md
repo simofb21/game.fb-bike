@@ -17,7 +17,7 @@
 
 Il pulsante **Gioca online** sul [sito](https://gamefb-bike-ten.vercel.app/) è in preparazione. Quando sarà attivo, aprilo con un browser che supporti WebAssembly e WebGL 2, attendi il caricamento e premi **Gioca**. Se il gioco rallenta, prova a ridurre la qualità nelle impostazioni.
 
-Su **Android** tieni il telefono in verticale. Scorri a destra o sinistra per cambiare corsia, in alto per saltare e in basso per abbassarti. L’APK non è ancora disponibile. Su **macOS** puoi avviare il progetto direttamente da Godot.
+Su **Android** tieni il telefono in verticale. Scorri a destra o sinistra per cambiare corsia, in alto per saltare e in basso per abbassarti. Puoi [generare l’APK firmato su Linux](docs/DEVELOPMENT.md#android). Il download pubblico rimane disattivato finché non viene configurato un URL. Per installare la tua build, trasferisci `builds/android/FB-Bike.apk` sul telefono ARM64 e aprilo dal gestore file. Su **macOS** puoi avviare il progetto direttamente da Godot.
 
 ## Giocare da sorgente
 
@@ -108,7 +108,17 @@ La corsia delle monete resta praticabile durante gli eventi.
 
 ## Missioni
 
-Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Ci sono sei obiettivi per le distanze e le monete di una singola corsa e per i totali di carriera. Le barre mostrano il progresso e il premio disponibile, da 25 a 100 FB Coins. I progressi si aggiornano a fine corsa. Premi **Riscuoti** per aggiungere il premio al saldo. Ogni ricompensa si riscuote una sola volta e non viene conteggiata tra le monete raccolte su strada. Nella demo il profilo è temporaneo e riparte da zero dopo la ricarica.
+Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le frecce scorrono cinque livelli da sei sfide ciascuno. Puoi completare le 30 missioni in qualsiasi ordine. Se hai premi disponibili si apre la prima pagina con un premio da riscuotere.
+
+| Livello | Esempio | Premio per missione |
+| --- | --- | --- |
+| Esordienti | Percorri 1 km in una corsa | 25–100 FB |
+| Intermedio | Raccogli 50 monete durante Zona pericolosa in più corse | 125–250 FB |
+| Esperto | Percorri 8 km in una corsa | 350–650 FB |
+| Campione | Prendi 50 bonus in una corsa | 850–1.600 FB |
+| Leggenda | Percorri 42.195 m in una corsa o raggiungi 2.000 km in carriera | 2.100–4.500 FB |
+
+I 30 premi valgono in totale **30.275 FB**. A fine corsa il gioco salva i progressi. Premi **Riscuoti** per aggiungere ciascun premio una sola volta. I premi non contano come monete raccolte in gara. I salvataggi precedenti conservano record, totali e premi riscossi. Il record di bonus per corsa e le monete di Zona pericolosa iniziano da zero se non erano ancora registrati.
 
 ## Costruisci la tua bici
 

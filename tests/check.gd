@@ -243,8 +243,33 @@ func test_missions():
  f.finish(idle())
  var saved=Profile.new()
  saved.read_save()
- for id in R.MISSIONS:
+ check(R.MISSIONS.size()==30,"five mission tiers")
+ for id in R.MISSIONS.keys().slice(0,6):
   check(saved.mission_complete(id),"persisted mission "+id)
+ var trial=Profile.new(true)
+ for id in R.MISSIONS.keys().slice(6):
+  var m=R.MISSIONS[id]
+  trial.p[m.metric]=m.target-1
+  check(not trial.claim_mission(id),"threshold "+id)
+  trial.p[m.metric]=m.target
+  var before=trial.p.coins
+  check(trial.claim_mission(id) and trial.p.coins==before+m.reward and not trial.claim_mission(id),"single reward "+id)
+ var danger=idle()
+ danger.start_event("@danger_zone")
+ danger.add(15,0,0.)
+ danger.tick(.001)
+ danger.stop_event()
+ danger.add(15,0,danger.meters)
+ danger.tick(.001)
+ check(danger.coins==2 and danger.danger_coins==1,"danger pickups only while active")
+ var challenge=idle()
+ challenge.bonuses=10
+ challenge.danger_coins=51
+ check(saved.mission_complete("@best_bonuses_10",challenge) and saved.mission_complete("@danger_coins_50",challenge),"live challenges")
+ saved.finish(challenge)
+ saved=Profile.new()
+ saved.read_save()
+ check(saved.p.best_bonuses==10 and saved.p.danger_coins==51,"challenge records persisted")
  check(saved.p.best_coins==50 and saved.p.last_coins==0,"single ride record survives shorter rides")
  var balance=saved.p.coins
  var pickups=saved.p.collected
@@ -483,6 +508,11 @@ func scene_test():
   check((main.world.basis*tangent).is_equal_approx(-main.rider.basis.z),"bike follows road pitch")
   check(main.hud[1].text.ends_with("%+d%%"%roundi(100*grade)),"grade matches road")
   check(main.world.to_local(main.cam.position).y>0,"camera above road")
+  if d==0.: check(main.world.soil[0].get_shader_parameter("soil_color")==Color(main.world.terrain[0][4]),"field uses soil palette")
+  for i in main.world.fields.size():
+   var field=main.world.fields[i]
+   check(field.get_parent()==main.world.segments[i/2],"terrain follows its own road section")
+   check(field.is_visible_in_tree()==field.get_parent().is_visible_in_tree(),"ground visibility follows trees")
  for slope in [-.1,0.,.1]:
   main.race.meters=0.
   for h in [0.,1.,4.5]:
@@ -697,6 +727,17 @@ func scene_test():
  main.sound.ready_audio=false
  for voice in main.sound.voices.values(): voice.stop()
  check(main.p.coins==wallet+50 and main.available_rewards()==2,"claim via profile")
+ main.missions()
+ var prev=main.ui.get_children().filter(func(n):return n is Button and n.text=="‹")
+ prev[0].pressed.emit()
+ check(main.mission_page==4,"back from first page opens legend")
+ for page in 5:
+  main.missions(page)
+  check(main.mission_page==page,"mission page")
+  for id in R.MISSIONS.keys().slice(6*page,6*page+6):
+   check(main.ui.get_children().any(func(n):return n is Label and n.text==main.t(id)),"mission row "+id)
+ main.missions(5)
+ check(main.mission_page==0,"mission pages wrap")
  main.start()
  main.race.meters=1100.
  main.race.coins=51

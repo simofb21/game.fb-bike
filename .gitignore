@@ -12,3 +12,7 @@ profile.json
 profile.json.tmp
 *.tpz
 assets/web-audio.bin
+*.keystore
+*.jks
+*.apk
+*.idsig

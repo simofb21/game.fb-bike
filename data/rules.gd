@@ -68,7 +68,31 @@ const MISSIONS={
  "@five_km":{"metric":"total","target":5000,"reward":100,"description":"@career_distance"},
  "@collector":{"metric":"collected","target":200,"reward":50,"description":"@career_pickups"},
  "@regular":{"metric":"runs","target":5,"reward":25,"description":"@finish_rides"},
- "@long_ride":{"metric":"best","target":2500,"reward":100,"description":"@ride_km"}
+ "@long_ride":{"metric":"best","target":2500,"reward":100,"description":"@ride_km"},
+ "@best_4000":{"metric":"best","target":4000,"reward":200,"description":"@ride_km"},
+ "@best_coins_200":{"metric":"best_coins","target":200,"reward":150,"description":"@ride_pickups"},
+ "@best_bonuses_10":{"metric":"best_bonuses","target":10,"reward":125,"description":"@ride_bonuses"},
+ "@danger_coins_50":{"metric":"danger_coins","target":50,"reward":175,"description":"@danger_pickups"},
+ "@total_25000":{"metric":"total","target":25000,"reward":225,"description":"@career_distance"},
+ "@collected_1500":{"metric":"collected","target":1500,"reward":250,"description":"@career_pickups"},
+ "@best_8000":{"metric":"best","target":8000,"reward":450,"description":"@ride_km"},
+ "@best_coins_500":{"metric":"best_coins","target":500,"reward":400,"description":"@ride_pickups"},
+ "@best_bonuses_25":{"metric":"best_bonuses","target":25,"reward":350,"description":"@ride_bonuses"},
+ "@danger_coins_300":{"metric":"danger_coins","target":300,"reward":500,"description":"@danger_pickups"},
+ "@total_100000":{"metric":"total","target":100000,"reward":600,"description":"@career_distance"},
+ "@collected_7500":{"metric":"collected","target":7500,"reward":650,"description":"@career_pickups"},
+ "@best_15000":{"metric":"best","target":15000,"reward":1000,"description":"@ride_km"},
+ "@best_coins_1200":{"metric":"best_coins","target":1200,"reward":900,"description":"@ride_pickups"},
+ "@best_bonuses_50":{"metric":"best_bonuses","target":50,"reward":850,"description":"@ride_bonuses"},
+ "@danger_coins_1500":{"metric":"danger_coins","target":1500,"reward":1200,"description":"@danger_pickups"},
+ "@total_500000":{"metric":"total","target":500000,"reward":1500,"description":"@career_distance"},
+ "@collected_30000":{"metric":"collected","target":30000,"reward":1600,"description":"@career_pickups"},
+ "@best_42195":{"metric":"best","target":42195,"reward":3000,"description":"@ride_km"},
+ "@best_coins_3000":{"metric":"best_coins","target":3000,"reward":2400,"description":"@ride_pickups"},
+ "@best_bonuses_100":{"metric":"best_bonuses","target":100,"reward":2100,"description":"@ride_bonuses"},
+ "@danger_coins_6000":{"metric":"danger_coins","target":6000,"reward":2800,"description":"@danger_pickups"},
+ "@total_2000000":{"metric":"total","target":2000000,"reward":4000,"description":"@career_distance"},
+ "@collected_100000":{"metric":"collected","target":100000,"reward":4500,"description":"@career_pickups"}
 }
 
 # Distances in metres, durations in real ride seconds.

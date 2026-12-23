@@ -8,7 +8,11 @@ touch builds/.gdignore
 unzip -jo "${TEMPLATE_ARCHIVE:-.localdev/templates.zip}" 'templates/windows_*_x86_64.exe' 'templates/linux_*.x86_64' -d "$templates"
 godot="${GODOT_BIN:-.localdev/godot}"
 "$godot" --headless --import
-"$godot" --headless --export-release Windows builds/windows/FB-Bike.exe
-"$godot" --headless --export-release Linux builds/linux/FB-Bike.x86_64
+if [[ "${1:-}" != linux ]]; then
+  "$godot" --headless --export-release Windows builds/windows/FB-Bike.exe
+fi
+if [[ "${1:-}" != windows ]]; then
+  "$godot" --headless --export-release Linux builds/linux/FB-Bike.x86_64
+fi
 "$godot" --headless -s tools/credits.gd -- web
-python3 tools/package-site.py
+python3 tools/package-site.py "$@"

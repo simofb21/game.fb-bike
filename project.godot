@@ -1,6 +1,10 @@
 config_version=5
 [application]
 config/name="fb-bike-game"
+config/icon="res://assets/fb-bike.svg"
+boot_splash/image="res://assets/fb-bike.png"
+boot_splash/fullsize=false
+boot_splash/bg_color=Color(0.06275,0.09412,0.1451,1)
 run/main_scene="res://scenes/main.tscn"
 [display]
 window/size/viewport_width=1280
@@ -12,3 +16,4 @@ window/handheld/orientation=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 lights_and_shadows/directional_shadow/size=1024
+textures/vram_compression/import_etc2_astc=true

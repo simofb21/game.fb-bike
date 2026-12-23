@@ -2,12 +2,14 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform bool foliage;
+uniform bool ground=false;
+uniform vec3 soil_color : source_color;
 varying vec3 local;
 varying vec3 tint;
 varying float field;
 void vertex(){
  local=VERTEX*vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
- tint=COLOR.rgb;
+ tint=ground ? soil_color : COLOR.rgb;
  field=step(10.,length(MODEL_MATRIX[0].xyz));
 }
 void fragment(){

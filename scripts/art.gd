@@ -5,6 +5,7 @@ const WHITE="f5f4ed"
 const SILVER="a6b0bd"
 const ACCENT=R.ACCENT
 static var materials={}
+static var plain_materials={}
 static var meshes={}
 func group(parent,pos=Vector3.ZERO):
  var g=Node3D.new()
@@ -39,6 +40,7 @@ func shape(p,type,c,v,s):
    m.metallic=.45
    m.roughness=.32
   materials[c]=m
+  plain_materials[m]=true
  var n=MeshInstance3D.new()
  n.mesh=meshes[type]
  n.material_override=materials[c]
@@ -149,3 +151,38 @@ func sprocket_mesh(parent,at,outer,inner,teeth):
  gear.material_override.albedo_color=Color("858b91")
  gear.material_override.cull_mode=BaseMaterial3D.CULL_DISABLED
  return gear
+
+# Batch only rigid siblings. Animated joints keep their own transforms.
+func batch_rigid(parent, moving=[]):
+ var groups={}
+ for child in parent.get_children():
+  if not child is Node3D: continue
+  if child.get_child_count()>0:
+   batch_rigid(child,moving)
+   continue
+  if not child is MeshInstance3D or child in moving or not child.visible: continue
+  var mat=child.material_override
+  if not mat is StandardMaterial3D or mat.albedo_texture or mat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+  if mat.cull_mode!=BaseMaterial3D.CULL_BACK or not plain_materials.has(mat): continue
+  var key=[child.mesh,mat.metallic,mat.roughness]
+  if not groups.has(key): groups[key]=[]
+  groups[key].append(child)
+ for key in groups:
+  var parts=groups[key]
+  if parts.size()<3: continue
+  var instances=MultiMesh.new()
+  instances.transform_format=MultiMesh.TRANSFORM_3D
+  instances.use_colors=true
+  instances.mesh=key[0]
+  instances.instance_count=parts.size()
+  var paint=parts[0].material_override.duplicate()
+  paint.albedo_color=Color.WHITE
+  paint.vertex_color_use_as_albedo=true
+  for i in parts.size():
+   instances.set_instance_transform(i,parts[i].transform)
+   instances.set_instance_color(i,parts[i].material_override.albedo_color)
+   parts[i].free()
+  var batch_node=MultiMeshInstance3D.new()
+  batch_node.material_override=paint
+  batch_node.multimesh=instances
+  parent.add_child(batch_node)

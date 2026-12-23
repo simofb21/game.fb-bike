@@ -95,3 +95,25 @@ Il file data/rules.gd contiene prezzi, tariffe per colore e grafica, tagli delle
 Il preventivo confronta la bozza con la configurazione salvata. La conferma ricontrolla proprietà, saldo e validità del disegno. Se la scrittura fallisce vengono ripristinati dati e saldo in memoria. Gli acquisti e le personalizzazioni non alterano il totale delle monete raccolte.
 
 Con Playwright installato, `node tests/browser.cjs --workshop` riproduce un percorso touch dal negozio alla griglia di disegno e all'annullamento. Le immagini di verifica in /tmp richiedono controllo visivo.
+
+## Comandi di esportazione su Linux
+
+Esegui i comandi dalla radice con Godot 4.7 e l’archivio completo dei template indicato sopra.
+
+| Comando | Risultato |
+| --- | --- |
+| `./build.sh --linux` | `builds/site/fb-bike-linux-x64.zip` |
+| `./build.sh --windows` | `builds/site/fb-bike-windows-x64.zip` |
+| `./build.sh --android` | `builds/android/FB-Bike.apk` |
+| `./build.sh --run` | Browser locale e ZIP Web |
+| `./build.sh --all` | Sito, Windows, Linux, Android firmato e Web |
+
+## Android
+
+La versione 1.0.0 usa il pacchetto `it.fbbike.game`, ARM64, orientamento verticale e rendering Compatibility. Servono Java 17, Android SDK con platform-tools e build-tools, Python 3 e unzip. Imposta `JAVA_HOME` e `ANDROID_HOME` secondo la [guida Godot 4.7](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html). Puoi definire le variabili in `.localdev/android-env`, uno script Bash locale escluso da Git.
+
+1. Per aggiornare un’app già firmata ripristina la cartella di firma privata. Solo per un’app nuova, esegui una volta `tools/build-android.sh --init-key`.
+2. Conserva una copia cifrata e separata di `.localdev/android-signing/`, con il keystore PKCS12 e il file della password. La password locale è in chiaro e va protetta come la chiave. Per usare un’altra cartella imposta `FB_BIKE_KEYS` con un percorso assoluto. Non inviare queste credenziali a Git, Vercel o agli utenti.
+3. Esegui `./build.sh --android`. Lo script esporta un APK intermedio, controlla l’allineamento, firma con apksigner e verifica firma e manifest. Distribuisci soltanto `builds/android/FB-Bike.apk`.
+4. Prova il file sul telefono oppure usa `adb install -r builds/android/FB-Bike.apk` su un dispositivo di prova autorizzato. Controlla il tutorial, gli swipe e il caricamento del profilo.
+5. Per ogni aggiornamento incrementa `version/code` e adegua `version/name` nel preset Android. Mantieni lo stesso identificativo e la stessa firma. Dopo la distribuzione manuale dell’APK imposta `android_url` in `site/links.json`. La pipeline Vercel non riceve la chiave né genera APK.

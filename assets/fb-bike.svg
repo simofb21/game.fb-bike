@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#101825"/>
+<g transform="skewX(-13)" fill="#bfff32">
+<path d="M197 175H310V211H239V239H297V273H239V337H197Z"/>
+<path fill="#fff" fill-rule="evenodd" d="M326 175H397Q456 175 456 218Q456 242 434 253Q462 261 462 291Q462 337 400 337H326ZM367 208V239H393Q414 239 414 223Q414 208 393 208ZM367 272V304H399Q420 304 420 288Q420 272 399 272Z"/>
+<path d="M151 175H178V337H151Z"/>
+</g></svg>

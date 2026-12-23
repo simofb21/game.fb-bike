@@ -13,10 +13,9 @@ var leaves
 var distant_leaves
 var verge
 var team
-var biome_key=-1
+var soil=[]
 var terrain=[]
 var fields=[]
-var fields_root
 var last_section=null
 var last_quality=-1
 var last_palette=-1.
@@ -40,7 +39,6 @@ func setup():
   ["#172b4d","#8196b5","#273448","#526884","#3a5139","#45583c","#304b35","#566444","#47583a","#364b32","#15191e"]
  ]
  rng.seed=528
- fields_root=group(self)
  leaves=canopy()
  distant_leaves=canopy(true)
  verge=grass()
@@ -59,8 +57,6 @@ func setup():
     var bush_x=rng.randf_range(6.7,9.1)*s
     if rng.randf()<.52:
      ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2).mesh=leaves
-   var field=box(fields_root,"998653",s*38,-.55,0,65,.4,22)
-   fields.append(field)
    if (i+s)%3==0:
     for row in 6:
      var x=s*(10.3+row*2.35)
@@ -113,10 +109,20 @@ func setup():
      box(seg,"656665",s*5.31,.24,j*4-8,.09,.63,.1)
   if i%4==0: warning_sign(seg)
   batch(seg)
+  # Ground follows the same recycled section as the trees, including pitch.
+  for side in [-1,1]:
+   var field=box(seg,"998653",side*38,-.64,0,70,1.04,21.)
+   if soil.size()<6:
+    var surface=landscape.duplicate()
+    surface.set_shader_parameter("ground",true)
+    soil.append(surface)
+   field.material_override=soil[fields.size()%6]
+   fields.append(field)
  team=vehicle(2,ACCENT)
  for s in [-1,1]:
   box(team,DARK,s*.46,1.59,0,.06,.12,2.5)
   for j in [-1,1]: wheel(team,j*.54,1,false).position=Vector3(s*.46,1.98,j*.54)
+ batch_rigid(team)
  team.visible=false
 func farmhouse_window(w):
  box(w,"e1d5b9",0,0,.03,1.23,1.57,.14)
@@ -147,10 +153,9 @@ func road(m):
   var biome=terrain[current]
   var next_biome=terrain[following]
   asphalt.set_shader_parameter("biome_tint",Color(biome[10]).lerp(Color(next_biome[10]),blend))
-  for i in 4:
-   var gradient=Color(biome[i]).lerp(Color(next_biome[i]),blend)
-   for field_index in range(i,fields.size(),4):
-    fields[field_index].material_override.albedo_color=gradient
+  for i in soil.size():
+   var gradient=Color(biome[4+i]).lerp(Color(next_biome[4+i]),blend)
+   soil[i].set_shader_parameter("soil_color",gradient)
  asphalt.set_shader_parameter("distance_offset",fposmod(m,280.))
  var first=floori(m/20)-1
  var rebuild=first!=last_section or quality!=last_quality
@@ -165,7 +170,10 @@ func road(m):
    continue
   seg.visible=i<8+quality*3
   if not seg.visible: continue
-  var near=quality>0 and i<3+quality
+  for child in seg.get_children():
+   if child is MultiMeshInstance3D:
+    child.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality==2 and i<4 and child.name!="Grass" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  var near=quality>0 and i<(3 if quality==1 else 5)
   seg.get_node("Grass").visible=quality>0 and i<2+quality
   var trees=seg.get_node("Trees").multimesh
   var level=leaves if near else distant_leaves
@@ -544,7 +552,11 @@ func draw(r,dt):
   var k=o.k
   if not active.has(o):
    if not pool.has(k): pool[k]=[]
-   active[o]=model(k) if pool[k].is_empty() else pool[k].pop_back()
+   if pool[k].is_empty():
+    active[o]=model(k)
+    if k<2: active[o].batch_bike()
+    else: batch_rigid(active[o])
+   else: active[o]=pool[k].pop_back()
   var n=active[o]
   n.visible=true
   n.position=point(r.meters+z,r.meters,o.l*3)
@@ -637,7 +649,7 @@ func grass():
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  var gen=RandomNumberGenerator.new()
  gen.seed=19
- for j in (180 if OS.has_feature("web") else 810):
+ for j in (180 if OS.has_feature("web") or OS.has_feature("android") else 400):
   var z=gen.randf_range(-10,10)
   var root=Vector3(gen.randf_range(-.39,.39),0,z)
   var height=gen.randf_range(.12,.43)*(.83+.29*sin(z*1.8))
