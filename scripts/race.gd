@@ -37,6 +37,7 @@ var training_car=-1.
 var end=""
 var next=33.
 var waves=0
+static var item_serial=0
 var items=[]
 var events=[]
 var ride_event=""
@@ -97,7 +98,8 @@ func action(a):
  if a==3 and not auto_tuck and jump<=0 and power!=4: low=1.2
  if tutorial and step<3 and a==[1,2,3][step]: step+=1
 func add(k,l,d,rate=1.,air=false):
- items.append({"k":k,"l":l,"d":d,"rate":rate,"air":air})
+ item_serial+=1
+ items.append({"id":item_serial,"k":k,"l":l,"d":d,"rate":rate,"air":air})
 func add_event_items(distance,safe,other):
  var config=R.RIDE_EVENTS[ride_event]
  for offset in config.extra_coins:

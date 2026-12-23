@@ -4,6 +4,7 @@ const Rider=preload("res://scripts/rider.gd")
 var segments=[]
 var pool={}
 var active={}
+var visible_items={}
 var rng=RandomNumberGenerator.new()
 var asphalt
 var quality=1
@@ -549,28 +550,30 @@ func model(k):
   halo.material_override=halo.material_override.duplicate()
   halo.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  return g
+func release_idle_models():
+ for bucket in pool.values():
+  for unused in bucket: unused.queue_free()
+  bucket.clear()
+
 func draw(r,dt):
  road(r.meters)
- for id in active.keys():
-  if not r.items.has(id):
-   active[id].visible=false
-   pool[id.k].append(active[id])
-   active.erase(id)
+ # Reconcile by integer ID in linear time, including identical coin positions.
  for o in r.items:
   var z=r.depth(o)
-  if z>(85 if quality==0 else 130):
-   if active.has(o): active[o].visible=false
-   continue
+  if z>(85 if quality==0 else 130): continue
   var k=o.k
-  if not active.has(o):
+  var n=active.get(o.id)
+  if n==null:
    if not pool.has(k): pool[k]=[]
    if pool[k].is_empty():
-    active[o]=model(k)
-    if k<2: active[o].batch_bike()
-    else: batch_rigid(active[o])
-   else: active[o]=pool[k].pop_back()
-  var n=active[o]
-  n.visible=true
+    n=model(k)
+    n.set_meta("kind",k)
+    if k<2: n.batch_bike()
+    else: batch_rigid(n)
+   else: n=pool[k].pop_back()
+   n.visible=true
+  else: active.erase(o.id)
+  visible_items[o.id]=n
   n.position=point(r.meters+z,r.meters,o.l*3)
   n.rotation=Vector3.ZERO
   if o.rate>1: n.rotate_object_local(Vector3.UP,PI)
@@ -578,6 +581,14 @@ func draw(r,dt):
   if k>=15 and k!=21:
    n.position.y+=(5.3 if o.air else .94)+.12*sin(4*r.time+o.d)
    n.rotation.y=r.time*3 if k==15 else .48*sin(r.time*4)
+ for id in active:
+  var unused=active[id]
+  unused.visible=false
+  pool[unused.get_meta("kind")].append(unused)
+ active.clear()
+ var scratch=active
+ active=visible_items
+ visible_items=scratch
  team.visible=r.power==2
  if team.visible:
   var d=10+24*(1-smoothstep(0,1.3,minf(r.left,9-r.left)))
@@ -638,7 +649,7 @@ func canopy(distant=false):
   st.set_uv(Vector2.ZERO)
   st.set_color(Color.WHITE.darkened(.45-.45*v.y))
   st.add_vertex(v*((.99 if distant else .81)+.16*n))
- for j in (0 if distant else (30 if OS.has_feature("web") else 118)):
+ for j in (0 if distant else (30 if lightweight else 118)):
   var y=seedling.randf_range(-1.,1.)
   var a=j*2.39996
   var axis=Vector3(cos(a)*sqrt(1-y*y),y,sin(a)*sqrt(1-y*y))

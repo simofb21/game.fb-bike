@@ -7,6 +7,7 @@ const ACCENT=R.ACCENT
 static var materials={}
 static var plain_materials={}
 static var meshes={}
+static var lightweight=OS.has_feature("web") or OS.has_feature("android")
 func group(parent,pos=Vector3.ZERO):
  var g=Node3D.new()
  parent.add_child(g)
@@ -19,17 +20,17 @@ func shape(p,type,c,v,s):
    0: primitive=BoxMesh.new()
    1:
     primitive=SphereMesh.new()
-    primitive.radial_segments=9 if OS.has_feature("web") else 14
-    primitive.rings=5 if OS.has_feature("web") else 8
+    primitive.radial_segments=9 if lightweight else 14
+    primitive.rings=5 if lightweight else 8
    2,3:
     primitive=CylinderMesh.new()
-    primitive.radial_segments=7 if OS.has_feature("web") else 12
+    primitive.radial_segments=7 if lightweight else 12
     if type==3: primitive.top_radius=.04
    4:
     primitive=TorusMesh.new()
     primitive.inner_radius=.305
     primitive.outer_radius=.34
-    primitive.rings=36 if OS.has_feature("web") else 72
+    primitive.rings=36 if lightweight else 72
     primitive.ring_segments=8
   meshes[type]=primitive
  if not materials.has(c):

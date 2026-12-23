@@ -185,7 +185,6 @@ func _initialize():
  test_ride_events()
  test_low_clearance()
  test_physics()
- endurance()
  call_deferred("scene_test")
 func test_low_clearance():
  for kind in [13,14]:
@@ -425,8 +424,20 @@ func test_designs():
  check(not g.paint(0,0,original) and g.p.coins==74,"insufficient paint funds")
  check(not g.valid_design(["invalid","ffffff00",2,""]) and not g.valid_design([]),"reject bad patterns")
 
-func endurance():
- var sim=Race.new()
+func endurance(main):
+ main.tall=true
+ main.screen_h=1280
+ main.shop()
+ main.layout_controls()
+ var scroll=main.catalog_scroll
+ check(scroll.size.y>200 and scroll.position.y+scroll.size.y*scroll.scale.y<main.screen_h-100,"short portrait catalog fits above navigation")
+ main.p.first=false
+ main.start()
+ main.layout_controls()
+ main.sound.ready_audio=false
+ var sim=main.race
+ sim.equip([0,0,0,0,0])
+ var models=0
  sim.rng.seed=1234
  var peak_items=0
  var target_lane=0
@@ -445,7 +456,15 @@ func endurance():
   sim.tick(1./60)
   if tick in [7199,14399,35999]:
    print("ride ",roundi(sim.time),"s ",roundi(sim.meters),"m ",sim.coins," FB, danger ",sim.danger_coins)
-  sim.events.clear()
+  if tick%6==5:
+   main.sound.update(.1,sim,true)
+   main.draw_ride(.1,Race.grade(sim.time))
+   main.update_hud()
+   if tick in [17999,35999]:
+    models=main.world.active.size()
+    for bucket in main.world.pool.values(): models+=bucket.size()
+    print("portrait models at ",roundi(sim.time)," s: ",models)
+    check(models<180 and sim.events.is_empty(),"bounded scene models and audio queue")
   peak_items=maxi(peak_items,sim.items.size())
   if sim.end!="":
    if sim.end=="energy": depleted+=1
@@ -460,6 +479,10 @@ func endurance():
  check(peak_items<100,"bounded encounters")
  check(depleted==0 and total+sim.meters>8000.,"sustainable supplies")
  check(hazards==0,"follow the coin route")
+ var active=main.world.active.size()
+ main.notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
+ check(main.world.quality==0 and main.world.active.size()==active and main.world.pool.values().all(func(bucket):return bucket.is_empty()),"memory warning preserves active models")
+ main.draw_ride(.1,Race.grade(sim.time))
 func scene_test():
  var main=load("res://scenes/main.tscn").instantiate()
  root.add_child(main)
@@ -808,6 +831,7 @@ func scene_test():
  main.race.coins=51
  main.update_hud()
  check(main.mission_queue.is_empty(),"no banner for old achievements")
+ endurance(main)
  main.home()
  await create_timer(.65).timeout
  print(checks," checks, ",failures," failures")

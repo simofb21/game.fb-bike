@@ -49,6 +49,7 @@ func _ready():
  if OS.get_name()=="Linux" and DisplayServer.get_name()!="headless":
   DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
   Engine.max_fps=60
+ if OS.has_feature("android"): Engine.max_fps=30
  profile.read_save()
  p=profile.p
  add_child(sound)
@@ -61,6 +62,9 @@ func _ready():
  var env=Environment.new()
  env.background_mode=Environment.BG_SKY
  env.sky=Sky.new()
+ if OS.has_feature("android"):
+  env.sky.radiance_size=Sky.RADIANCE_SIZE_32
+  env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
  var sky=ProceduralSkyMaterial.new()
  sky.sky_energy_multiplier=.59
  sky.ground_energy_multiplier=.38
@@ -92,7 +96,7 @@ func _ready():
  resize_screen()
  home()
 func adapt_ride(dt):
- if reduced_ride or p.settings[1]!=1: return
+ if reduced_ride or p.settings[1]==0 or (p.settings[1]==2 and not OS.has_feature("android")): return
  slow_frames=slow_frames+1 if dt>.035 else maxi(0,slow_frames-1)
  if slow_frames>=6:
   reduced_ride=true
@@ -102,7 +106,7 @@ func quality():
  world.quality=q
  var viewport=get_viewport()
  var scale_3d=[.56,.8,1.][q]
- var light_render=(OS.has_feature("web") or OS.has_feature("android")) and (q<2 or state=="look")
+ var light_render=OS.has_feature("android") or (OS.has_feature("web") and (q<2 or state=="look"))
  if OS.has_feature("web") or OS.has_feature("android"):
   var pixels=maxf(1.,float(get_window().size.x)*get_window().size.y)
   scale_3d=minf(scale_3d,sqrt([210000.,410000.,920000.][q]/pixels))
@@ -198,7 +202,7 @@ func title(s,x,y,size_px,w=460):
 func badge(x,y):
  rect(x,y,161,49,"0c1018de")
  icon("coin",x+13,y+10,29,"ffce57")
- label("%d FB"%p.coins,x+54,y,125,49,20)
+ label("%d FB"%p.coins,x+47,y,114,49,mini(20,165/("%d FB"%p.coins).length()))
 func panel(w):
  rect(0,0,w,720,"080d15f2")
  rect(w,0,1,720,"cedbea33")
@@ -298,7 +302,7 @@ func start():
  chase=Vector3(0,2.95,5.75) if tall else Vector3(0,2.46,4.55)
  cam.position=chase
  world.set_tilt(0.)
- cam.fov=53 if tall else 67
+ cam.fov=46 if tall else 67
  build_hud()
 func build_hud():
  if tall:
@@ -355,7 +359,8 @@ func update_hud():
  hud[2].size.x=3.2*r.energy
  hud[2].color=Color("ff513a" if r.energy<22 else ("ffbc48" if r.energy<60 else ACCENT))
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
- if hud[3].text.length()>15: hud[3].add_theme_font_size_override("font_size",mini(21,330/hud[3].text.length()))
+ var size=mini(24 if tall else 26,340/hud[3].text.length())
+ if hud[3].get_theme_font_size("font_size")!=size: hud[3].add_theme_font_size_override("font_size",size)
  hud[4].text="Record   %d m"%maxf(r.meters,p.best)
  if r.time<r.reward_until: hud[4].text="%d m   +%d FB"%[floori(r.meters/250.)*250,r.distance_reward]
  hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("@low_energy") if r.energy<22 else (t("@speed_bump")+"   −28%" if r.bump>0 else ""))
@@ -401,7 +406,11 @@ func finish():
  button("@retry",48,499,381,74,start,true)
  button("Menu",48,590,381,65,home)
 func _notification(what):
- if pause_on_blur and what==NOTIFICATION_APPLICATION_FOCUS_OUT: pause()
+ if pause_on_blur and what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]: pause()
+ if what==NOTIFICATION_OS_MEMORY_WARNING and is_node_ready():
+  reduced_ride=true
+  quality()
+  world.release_idle_models()
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
   if e.keycode==KEY_ESCAPE:
@@ -426,7 +435,7 @@ func _input(e):
   if state=="ride" and d.length()>(32 if tall else 45):
    race.action(signi(int(d.x)) if absf(d.x)>absf(d.y) else (2 if d.y<0 else 3))
    gesture=null
-  elif state=="inspect" or (state in ["workshop","look","paint","glasses"] and (gesture.y<screen_h-panel_height() if tall else gesture.x>530)):
+  elif state=="inspect" or (state in ["workshop","look","paint","glasses"] and (gesture.y<ui.offset.y+screen_h-panel_height() if tall else gesture.x>530)):
    turn(d.x*.009/.44)
    gesture=e.position
 func _process(dt):
@@ -434,21 +443,26 @@ func _process(dt):
  if not tall or state in ["ride","fall","pause","over"]: return
  cam.h_offset=0.
  var span=2.*cam.position.distance_to(Vector3(0,.84,0))*tan(deg_to_rad(cam.fov)*.5)
- if state=="look" and portrait: span=.42
- elif state=="glasses": span=.36
+ if state=="look" and portrait: span=2.*1.55*tan(deg_to_rad(cam.fov)*.5)
+ elif state=="glasses": span=2.*tan(deg_to_rad(cam.fov)*.5)
  elif state in ["workshop","paint","inspect"]:
   var distance=1. if state=="inspect" and bar_view else (5.8 if not closeup or category==0 else 3.43)
   span=2.*distance*tan(deg_to_rad(cam.fov)*.5)
- var center=.40 if state=="home" else (.5 if state=="inspect" else .5*(screen_h-panel_height())/screen_h)
+ var center=(screen_h-316.)*.5/screen_h if state=="home" else (.5 if state=="inspect" else .5*(screen_h-panel_height())/screen_h)
  var available_h=screen_h-panel_height()
  if state in ["workshop","paint"]:
   available_h-=310
   center=(73+available_h*.5)/screen_h
- if state in ["workshop","paint","look","glasses"]:
-  var zoom=maxf(1.,520./maxf(available_h,140.))
+ if state in ["look","glasses"]:
+  available_h-=100.
+  center=(available_h*.5+22.)/screen_h
+ if state!="inspect":
+  var required=650. if state in ["look","glasses"] else 520.
+  if state=="home": available_h=screen_h-524.
+  var zoom=maxf(1.,required/maxf(available_h,120.))
   cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(cam.fov)*.5)*zoom))
   span*=zoom
- cam.v_offset=(center-.5)*span*screen_h/720.
+ cam.v_offset=(ui.offset.y+center*screen_h-get_window().content_scale_size.y*.5)*span/720.
 func process_scene(dt):
  if not rider: return
  clock+=dt
@@ -521,7 +535,7 @@ func draw_ride(dt,grade):
  var pivot=Vector3.UP*(1.01+r.height*.64)
  var anchor=pivot.rotated(Vector3.RIGHT,pitch)
  cam.position=anchor+(chase-pivot).rotated(Vector3.RIGHT,follow)
- cam.fov=lerpf(cam.fov,(49 if tall else 63)+r.speed*.105+(3 if r.power else 0),dt*2)
+ cam.fov=lerpf(cam.fov,(42 if tall else 63)+r.speed*.105+(3 if r.power else 0),dt*2)
  cam.look_at(anchor+Vector3(chase.x*.72,0,-5).rotated(Vector3.RIGHT,follow))
  cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
  studio.surface.set_shader_parameter("offset_y",.335-.26*follow+r.height*.014)
@@ -618,7 +632,7 @@ func store_camera():
   span=[2.14,1.49,.89,.86,1.65][category]
   target=[Vector3(0,.49,0),Vector3(0,.35,.54),rider.legs[1][1].position,rider.body.get_node("Head").global_position,rider.body.global_position+Vector3(0,.21,-.19)][category]
  var expanded=state=="inspect"
- if expanded: span*=.595 if not closeup else .59
+ if expanded and not tall: span*=.595 if not closeup else .59
  var distance=5.8 if not closeup or category==0 else 3.43
  cam.fov=rad_to_deg(2*atan(span/(2.*distance)))
  cam.position=target+Vector3(distance*sin(angle),.01 if closeup and category==0 else .19,distance*cos(angle))
@@ -1094,9 +1108,17 @@ func resize_screen():
  var window=get_window()
  if window.size.x<=0 or window.size.y<=0: return
  tall=window.size.y>window.size.x
+ var previous_height=screen_h
  screen_h=maxi(1100,roundi(720.*window.size.y/window.size.x)) if tall else 720
  var target=Vector2i(720,screen_h) if tall else Vector2i(1280,720)
- if window.content_scale_size==target:
+ ui.offset=Vector2.ZERO
+ if tall and OS.has_feature("android"):
+  var safe=DisplayServer.get_display_safe_area().intersection(Rect2i(window.position,window.size))
+  if safe.has_area():
+   var ratio=720./window.size.x
+   ui.offset.y=ceilf((safe.position.y-window.position.y)*ratio)
+   screen_h=floori(safe.size.y*ratio)-1
+ if window.content_scale_size==target and screen_h==previous_height:
   quality()
   return
  window.content_scale_size=target
@@ -1109,7 +1131,8 @@ func resize_screen():
  else: layout_controls.call_deferred()
 
 func panel_height():
- if state in ["workshop","paint"]: return minf(920.,screen_h*.72)
+ if state=="workshop": return minf(920.,maxf(540.,screen_h-600.))
+ if state=="paint": return minf(920.,screen_h*.55)
  return minf(950.,screen_h*.64)
 
 func layout_controls():
@@ -1118,8 +1141,8 @@ func layout_controls():
  for n in ui.get_children():
   if not n.has_meta("desktop"):
    n.set_meta("desktop",n.position)
-   if state=="missions": n.set_meta("desktop_size",n.size)
-  if state=="missions": n.size=n.get_meta("desktop_size")
+   if state=="missions" or n is ScrollContainer: n.set_meta("desktop_size",n.size)
+  if n.has_meta("desktop_size"): n.size=n.get_meta("desktop_size")
   var pos=n.get_meta("desktop")
   var factor=1.
   var offset=Vector2.ZERO
@@ -1167,6 +1190,12 @@ func layout_controls():
     elif pos.y>500: offset.y=top-710*factor
    else:
     factor=height/720.
+    if state=="workshop":
+     # Reduce visible rows on short screens, keeping the tabs and buttons legible.
+     factor=maxf(1.12,factor)
+     var trim=720.-height/factor
+     if n is ScrollContainer: n.size.y-=trim
+     elif pos.y>=620: pos.y-=trim
     offset=Vector2(360-263*factor,top)
   n.scale=Vector2.ONE*factor
   n.position=pos*factor+offset

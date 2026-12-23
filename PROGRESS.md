@@ -233,3 +233,11 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Godot 4.7 Compatibility, tools/test.sh con 21.631 verifiche superate. Controllati anche cambio minuto, scadenza, evitamento, premi cumulabili e migrazione v1.
 - La simulazione segue le monete a terra con input ogni 100 ms. In 120 s ha percorso 1.971 m e guadagnato 3.463 FB. Ripetendo quel ritmo, 120 km richiedono circa 122 minuti. In 600 s senza incidenti ha raggiunto 14.780 m e 307.992 FB. La durata di 2–3 ore è una stima per la carriera. Corse lunghe e raccolta ottimale possono abbreviare molto gli acquisti. Manca una prova completa con giocatori umani.
 - tools/package-web.sh completato, archivio verificato con 10 file e 13,9 MB compressi.
+
+## Schermi verticali e stabilità Android 1.0.1
+
+- Riprodotti a 360×640 il taglio della bici nel negozio e della testa nell’editor. Verificate le nuove anteprime in Godot a 360×640 e 390×844. Il catalogo accorcia l’elenco scorrevole e lascia spazio alla bici. Su Android i controlli tengono conto dell’area sicura verticale.
+- APK limitato a 30 FPS. Geometria semplificata, ombre dinamiche, riflessi del cielo e MSAA disattivati su Android. La qualità può scendere anche da alta in caso di rallentamenti. L’avviso di memoria insufficiente libera i modelli inattivi.
+- Riciclo dei modelli per identificativo in un passaggio lineare, coda dei suoni svuotata anche quando l’audio è inattivo. Godot 4.7 Compatibility, tools/test.sh con 21.635 verifiche superate. Simulazione verticale headless di 600 s con aggiornamento della scena e del cruscotto a 10 Hz. Modelli attivi e di riserva complessivi pari a 113 dopo 5 minuti e 127 dopo 10. Simulato anche l’avviso di memoria.
+- Nessun telefono collegato. Il test non misura memoria GPU, temperature o prestazioni del dispositivo. Restano da verificare sul telefono l’area sicura e il blocco segnalato dopo circa cinque minuti.
+- tools/package-web.sh completato e archivio verificato. Build Android ARM64 1.0.1 (codice 2) firmata e verificata con ./build.sh --android.

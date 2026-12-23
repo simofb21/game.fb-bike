@@ -58,7 +58,9 @@ func click():
  ready_audio=true
  effect("ui",.17)
 func update(dt,r,playing):
- if not ready_audio: return
+ if not ready_audio:
+  r.events.clear()
+  return
  timer-=dt
  if timer<=0:
   timer=.32
