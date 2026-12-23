@@ -205,3 +205,7 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Godot 4.7 Compatibility. tools/test.sh ha superato 21.160 controlli. tools/package-web.sh ha verificato 10 file e 13,9 MB compressi. Il WASM passa da 39,5 MB grezzi a 10,1 MB con gzip per Vercel. La dimensione trasferita prima su Vercel non è nota.
 - Chromium locale a 960×540 con SwiftShader, singola finestra di misura di 5 secondi per build. requestAnimationFrame è passato da 1,55 a 2,26 callback/s. Il rendering software resta lento. Nessuna misura su GPU fisica o telefono, né verifica del deploy o dei tempi reali di rete.
 - Chromium con WASM gzip e intestazioni simulate localmente. Verificati menu, gara, cambio corsia e avanzamento tutorial a 390×844, pausa e ridimensionamento a 360×640 senza bande laterali.
+
+## Build locale Linux
+- Rimossa la rimozione incondizionata della cache audio. Il generatore la riscrive a ogni build, verifica la scrittura e serializza gli accessi con flock.
+- Godot 4.7 Compatibility, tools/test.sh con 21.160 controlli superati, tools/package-web.sh con 10 file e 13,9 MB compressi. Seconda build con ./build.sh --run e cache presente. Pagina locale e WASM raggiungibili via HTTP, MIME application/wasm. Apertura automatica della finestra disattivata per la prova.
