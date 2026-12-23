@@ -22,6 +22,7 @@ func setup(game):
  void vertex(){POSITION=vec4(VERTEX.xy,-.99999,1.);}
  void fragment(){
  vec2 uv=vec2(UV.x,1.-UV.y);
+ if(studio){uv.x=.5+(uv.x-.5)*min(1.,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y*.5625);}
  if(!studio){
   // Keep the valley in frame as the downhill vanishing point drops.
   float start=min(offset_y,.55);

@@ -19,3 +19,8 @@ install -m 644 "$work_dir/templates/templates/web_nothreads_release.zip" "$templ
 install -m 644 "$work_dir/templates/templates/web_nothreads_release.zip" .localdev/web_nothreads_release.zip
 
 bash tools/package-web.sh
+
+# Only the deployment uses Content-Encoding. Keep the portable ZIP unchanged.
+gzip -9 -n -c builds/web/index.wasm > "$work_dir/index.wasm.gz"
+gzip -t "$work_dir/index.wasm.gz"
+mv "$work_dir/index.wasm.gz" builds/web/index.wasm

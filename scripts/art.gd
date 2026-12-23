@@ -18,17 +18,17 @@ func shape(p,type,c,v,s):
    0: primitive=BoxMesh.new()
    1:
     primitive=SphereMesh.new()
-    primitive.radial_segments=14
-    primitive.rings=8
+    primitive.radial_segments=9 if OS.has_feature("web") else 14
+    primitive.rings=5 if OS.has_feature("web") else 8
    2,3:
     primitive=CylinderMesh.new()
-    primitive.radial_segments=12
+    primitive.radial_segments=7 if OS.has_feature("web") else 12
     if type==3: primitive.top_radius=.04
    4:
     primitive=TorusMesh.new()
     primitive.inner_radius=.305
     primitive.outer_radius=.34
-    primitive.rings=72
+    primitive.rings=36 if OS.has_feature("web") else 72
     primitive.ring_segments=8
   meshes[type]=primitive
  if not materials.has(c):

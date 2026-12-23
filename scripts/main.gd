@@ -54,7 +54,7 @@ func _ready():
  add_child(sound)
  sound.setup(p.settings)
  add_child(world)
- world.setup()
+ if not OS.has_feature("web"): world.setup()
  add_child(cam)
  add_child(sun)
  add_child(ui)
@@ -88,11 +88,12 @@ func _ready():
  add_child(studio)
  studio.setup(self)
  quality()
- if OS.has_feature("web"): get_viewport().size_changed.connect(quality)
+ get_window().size_changed.connect(resize_screen,CONNECT_DEFERRED)
+ resize_screen()
  home()
 func adapt_ride(dt):
  if reduced_ride or p.settings[1]!=1: return
- slow_frames=slow_frames+1 if dt>.095 else 0
+ slow_frames=slow_frames+1 if dt>.035 else maxi(0,slow_frames-1)
  if slow_frames>=6:
   reduced_ride=true
   quality()
@@ -101,14 +102,14 @@ func quality():
  world.quality=q
  var viewport=get_viewport()
  var scale_3d=[.56,.8,1.][q]
- var light_menu=OS.has_feature("web") and (state=="look" or (state=="home" and q!=2))
- if light_menu:
-  # Bound 3D work on large canvases while keeping native-resolution controls.
-  var height=maxf(1.,get_window().size.y)
-  scale_3d=minf(scale_3d,clampf(720./height,.25,1.))
+ var light_render=OS.has_feature("web") and (q<2 or state=="look")
+ if OS.has_feature("web"):
+  var pixels=maxf(1.,float(get_window().size.x)*get_window().size.y)
+  scale_3d=minf(scale_3d,sqrt([210000.,410000.,920000.][q]/pixels))
+
  viewport.scaling_3d_scale=scale_3d
- sun.shadow_enabled=q>0 and not light_menu
- viewport.msaa_3d=Viewport.MSAA_2X if q==2 and not light_menu else Viewport.MSAA_DISABLED
+ sun.shadow_enabled=q>0 and not light_render
+ viewport.msaa_3d=Viewport.MSAA_2X if q==2 and not light_render else Viewport.MSAA_DISABLED
 
 func preview(e):
  if rider: rider.queue_free()
@@ -121,7 +122,7 @@ func preview(e):
  if state=="glasses":
   appearance[7]=tint_preview
   rider.glasses_model=glasses_preview
- rider.setup(e,appearance,true,p.designs,state!="ride")
+ rider.setup(e,appearance,not (OS.has_feature("web") and state in ["home","ride"] and p.settings[1]<2),p.designs,state!="ride")
  if state in ["workshop","paint"]:
   rider.phase=-1.24 if not closeup else (-.17 if category==0 else .54)
   rider.animate(0,0,0,0,false,false)
@@ -142,6 +143,7 @@ func clear(s):
   ui.remove_child(n)
   n.queue_free()
  hud=[]
+ layout_controls.call_deferred()
 func place(n,x,y,w,h):
  ui.add_child(n)
  n.position=Vector2(x,y)
@@ -216,9 +218,12 @@ func dash(text,x,y,w,h,px,face,color="ffffff",align=HORIZONTAL_ALIGNMENT_LEFT):
 func home():
  clear("home")
  race=Race.new()
- world.draw(race,0)
+ if world.asphalt: world.draw(race,0)
  angle=2.16
  preview(p.equip)
+ if tall:
+  mobile_home()
+  return
  var dial=preload("instruments.gd").new()
  dial.font=text_face
  dial.peak=p.peak
@@ -278,6 +283,7 @@ func language():
  profile.save()
  home()
 func start():
+ if not world.asphalt: world.setup()
  clear("ride")
  race=Race.new()
  pending_missions=R.MISSIONS.keys().filter(func(id):return not profile.mission_complete(id))
@@ -288,12 +294,15 @@ func start():
  preview(p.equip)
  tuck=1. if race.tucked else 0.
  fallen=0
- chase=Vector3(0,2.46,4.55)
+ chase=Vector3(0,2.95,5.75) if tall else Vector3(0,2.46,4.55)
  cam.position=chase
  world.set_tilt(0.)
- cam.fov=67
+ cam.fov=53 if tall else 67
  build_hud()
 func build_hud():
+ if tall:
+  mobile_hud()
+  return
  rect(24,22,360,87)
  rect(896,22,270,87)
  hud=[label("",42,23,200,58,33),label("",210,31,171,44,21),rect(44,83,320,9,ACCENT),label("",912,25,244,42,26),label("",913,67,244,30,18,ACCENT),label("",411,24,470,55,24,INK)]
@@ -406,13 +415,33 @@ func _input(e):
   gesture=e.position if e.pressed else null
  if gesture!=null and (e is InputEventScreenDrag or e is InputEventMouseMotion):
   var d=e.position-gesture
-  if state=="ride" and d.length()>45:
+  if state=="ride" and d.length()>(32 if tall else 45):
    race.action(signi(int(d.x)) if absf(d.x)>absf(d.y) else (2 if d.y<0 else 3))
    gesture=null
-  elif state=="inspect" or (state in ["workshop","look","paint","glasses"] and gesture.x>530):
+  elif state=="inspect" or (state in ["workshop","look","paint","glasses"] and (gesture.y<screen_h-panel_height() if tall else gesture.x>530)):
    turn(d.x*.009/.44)
    gesture=e.position
 func _process(dt):
+ process_scene(dt)
+ if not tall or state in ["ride","fall","pause","over"]: return
+ cam.h_offset=0.
+ var span=2.*cam.position.distance_to(Vector3(0,.84,0))*tan(deg_to_rad(cam.fov)*.5)
+ if state=="look" and portrait: span=.42
+ elif state=="glasses": span=.36
+ elif state in ["workshop","paint","inspect"]:
+  var distance=1. if state=="inspect" and bar_view else (5.8 if not closeup or category==0 else 3.43)
+  span=2.*distance*tan(deg_to_rad(cam.fov)*.5)
+ var center=.40 if state=="home" else (.5 if state=="inspect" else .5*(screen_h-panel_height())/screen_h)
+ var available_h=screen_h-panel_height()
+ if state in ["workshop","paint"]:
+  available_h-=310
+  center=(73+available_h*.5)/screen_h
+ if state in ["workshop","paint","look","glasses"]:
+  var zoom=maxf(1.,520./maxf(available_h,140.))
+  cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(cam.fov)*.5)*zoom))
+  span*=zoom
+ cam.v_offset=(center-.5)*span*screen_h/720.
+func process_scene(dt):
  if not rider: return
  clock+=dt
  sound.update(dt,race,state=="ride")
@@ -479,22 +508,25 @@ func draw_ride(dt,grade):
  rider.rotation.x=pitch
  tuck=move_toward(tuck,1. if r.tucked else 0.,dt*10)
  rider.animate(dt*r.pace,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
- chase=chase.lerp(Vector3(r.x*.64,2.46+r.height*.76,4.55),minf(1,dt*7))
+ chase=chase.lerp(Vector3(r.x*.64,(2.95 if tall else 2.46)+r.height*.76,5.75 if tall else 4.55),minf(1,dt*7))
  # Keep a visible angle between the view and the road without dipping below it.
  var follow=pitch*(.80 if pitch>0. else .86)
  var pivot=Vector3.UP*(1.01+r.height*.64)
  var anchor=pivot.rotated(Vector3.RIGHT,pitch)
  cam.position=anchor+(chase-pivot).rotated(Vector3.RIGHT,follow)
- cam.fov=lerpf(cam.fov,63+r.speed*.105+(3 if r.power else 0),dt*2)
+ cam.fov=lerpf(cam.fov,(49 if tall else 63)+r.speed*.105+(3 if r.power else 0),dt*2)
  cam.look_at(anchor+Vector3(chase.x*.72,0,-5).rotated(Vector3.RIGHT,follow))
  cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
  studio.surface.set_shader_parameter("offset_y",.335-.26*follow+r.height*.014)
  sun.basis=world.basis*studio.road_light
 
+var sky_step=-1.
 func update_biome(distance):
  if world.terrain.is_empty(): return
  var segment=floori(distance/2000.)
  var blend=smoothstep(0.,120.,fposmod(distance,2000.))
+ if segment+blend==sky_step: return
+ sky_step=segment+blend
  var a=world.terrain[posmod(segment,world.terrain.size())]
  var b=world.terrain[posmod(segment+1,world.terrain.size())]
  biome_palette.sky_top_color=Color(a[0]).lerp(Color(b[0]),blend)
@@ -1034,3 +1066,125 @@ func refresh_finish():
 func confirm_finish():
  if profile.paint(category,index,draft): display()
  else: refresh_finish()
+
+var tall=false
+var screen_h=720
+func resize_screen():
+ var window=get_window()
+ if window.size.x<=0 or window.size.y<=0: return
+ tall=window.size.y>window.size.x
+ screen_h=maxi(1100,roundi(720.*window.size.y/window.size.x)) if tall else 720
+ var target=Vector2i(720,screen_h) if tall else Vector2i(1280,720)
+ if window.content_scale_size==target:
+  quality()
+  return
+ window.content_scale_size=target
+ quality()
+ if not rider: return
+ if state=="home": home()
+ elif state=="ride":
+  clear("ride")
+  build_hud()
+ else: layout_controls.call_deferred()
+
+func panel_height():
+ if state in ["workshop","paint"]: return minf(920.,screen_h*.72)
+ return minf(950.,screen_h*.64)
+
+func layout_controls():
+ cam.keep_aspect=Camera3D.KEEP_WIDTH if tall else Camera3D.KEEP_HEIGHT
+ if state in ["home","ride","fall"]: return
+ for n in ui.get_children():
+  if not n.has_meta("desktop"):
+   n.set_meta("desktop",n.position)
+   if state=="missions": n.set_meta("desktop_size",n.size)
+  if state=="missions": n.size=n.get_meta("desktop_size")
+  var pos=n.get_meta("desktop")
+  var factor=1.
+  var offset=Vector2.ZERO
+  if tall:
+   var height=panel_height()
+   var top=screen_h-height
+   if state=="pause":
+    factor=1.45
+    offset=Vector2(360,screen_h*.5)-Vector2(640,360)*factor
+   elif state=="inspect":
+    offset.x=-560 if pos.x>640 else 0
+    if pos.y>300: offset.y=screen_h*.5-360
+   elif state=="missions":
+    factor=minf(1.,screen_h/1210.)
+    offset.x=360-360*factor
+    if n is ColorRect and pos==Vector2.ZERO:
+     n.size=Vector2(1280,screen_h/factor)
+     offset.x=0.
+    elif pos.y<92:
+     if pos.x>980: offset.x-=510*factor
+     elif pos.x>480: offset+=Vector2(-455,63)*factor
+    elif pos.y>=620:
+     offset.y=495*factor
+     if pos.x>500: offset+=Vector2(-460,60)*factor
+    else:
+     var row=floori((pos.y-92)/87.)
+     offset.y=(60+row*72)*factor
+     if pos.x<50:
+      n.size=Vector2(640,150)
+     elif pos.x>=980: offset+=Vector2(-545,68)*factor
+     elif pos.x>=800: offset+=Vector2(-520,68)*factor
+     elif pos.x>=530: offset+=Vector2(-462,72)*factor
+   elif state=="over":
+    factor=minf(1.35,screen_h/1100.)
+    offset=Vector2(360-245*factor,0)
+    if pos.x>=500:
+     offset+=Vector2(-500,720 if pos.y<600 else 400)*factor
+   elif pos.x>=510 and not (pos.x==510 and n.size.x==1):
+    factor=720./770.
+    offset.x=-510*factor
+    if state in ["workshop","paint"]:
+     if pos.y>=466: offset.y=top-720*factor
+     elif pos.y>100: offset.y=(top-254*factor)*.5-251*factor
+    elif pos.y>500: offset.y=top-710*factor
+   else:
+    factor=height/720.
+    offset=Vector2(360-263*factor,top)
+  n.scale=Vector2.ONE*factor
+  n.position=pos*factor+offset
+
+func mobile_home():
+ rect(0,0,720,104)
+ dash("FB-BIKE",28,16,254,70,53,display_face)
+ badge(286,28)
+ button("IT / EN",470,16,128,72,language)
+ button("",614,16,82,72,settings)
+ icon("tune",636,33,38,"ffffff")
+ var y=screen_h-420
+ rect(0,y,720,420,"090e13f8")
+ dash("%d km/h    ·    Record  %d m    ·    %.1f km"%[p.peak,p.best,p.total/1000.],20,y+8,680,68,31,number_face,ACCENT,HORIZONTAL_ALIGNMENT_CENTER)
+ for i in 5:
+  var x=10+i*140
+  button("",x,y+88,134,137,[workshop,shop,look,stats,goals][i])
+  icon(["bike","cart","user","chart","cup"][i],x+43,y+105,48)
+  dash(["@workshop","@shop","@rider","@statistics","@goals"][i],x,y+160,134,55,22,display_face,"ffffff",HORIZONTAL_ALIGNMENT_CENTER)
+ button("",24,y+250,672,124,start,true)
+ icon("play",216,y+285,54,INK)
+ dash("@ride",285,y+265,305,92,52,display_face,INK)
+ if profile.error: label("@save_error",35,118)
+ if profile.demo: label("DEV DEMO",35,165)
+
+func mobile_hud():
+ rect(0,0,720,138)
+ hud=[label("",22,10,170,70,37),label("",198,14,185,62,23),rect(22,96,320,14,ACCENT),label("",365,13,242,55,24),label("",365,69,240,40,22,ACCENT),label("",16,200,688,66,33,INK)]
+ hud[5].horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ mission_banner=rect(8,139,356,54)
+ mission_text=label("",15,139,345,54,18,ACCENT)
+ event_banner=rect(366,139,346,54)
+ event_text=label("",373,139,333,54,18,"ffce57")
+ button("",607,18,96,96,pause)
+ icon("pause",630,41,50,"ffffff")
+ if race.tutorial:
+  rect(0,screen_h-255,720,255)
+  var hint=label("",30,screen_h-247,660,116,29)
+  hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+  hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  hud.append(hint)
+  button("@skip_guide",178,screen_h-120,364,84,skip)
+ update_hud()

@@ -8,7 +8,7 @@
 
 ## Avvio locale
 
-La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android** con WebAssembly e WebGL 2. Su Android gioca in orizzontale. La build è stata generata e verificata su Linux. Le prove sugli altri sistemi e le misure delle prestazioni su telefono sono ancora in corso.
+La stessa build Web è destinata ai browser su **Windows, macOS, Linux e Android** con WebAssembly e WebGL 2. Su Android tieni il telefono in verticale. Scorri a destra o sinistra per cambiare corsia, in alto per saltare e in basso per abbassarti. La build è stata generata e verificata su Linux. Le prove sugli altri sistemi e le misure delle prestazioni su telefono sono ancora in corso.
 
 | Per giocare | Procedura |
 | --- | --- |

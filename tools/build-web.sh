@@ -11,6 +11,9 @@ fi
 mkdir -p "builds/$target"
 touch builds/.gdignore
 godot_bin="${GODOT_BIN:-.localdev/godot}"
+if [[ -e assets/web-audio.bin ]]; then echo "File audio temporaneo già presente" >&2; exit 1; fi
+trap 'unlink assets/web-audio.bin' EXIT
+"$godot_bin" --headless -s tools/bake-audio.gd
 "$godot_bin" --headless --import
 "$godot_bin" --headless --export-release "$preset" "builds/$target/index.html"
 "$godot_bin" --headless -s tools/credits.gd -- "$target"

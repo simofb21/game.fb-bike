@@ -1,0 +1,14 @@
+{
+  "buildCommand": "bash tools/vercel-build.sh",
+  "outputDirectory": "builds/web",
+  "headers": [
+    {
+      "source": "/index.wasm",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" },
+        { "key": "Content-Encoding", "value": "gzip" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, no-transform" }
+      ]
+    }
+  ]
+}

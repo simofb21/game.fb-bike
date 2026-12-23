@@ -1,5 +1,6 @@
 const {chromium}=require('../.localdev/node_modules/playwright');
 const fs=require('node:fs'),http=require('node:http');
+const portrait=process.argv.includes('--portrait');
 const demo=process.argv.includes('--dev-demo');
 const server=http.createServer((req,res)=>{
  let f=req.url.slice(1);
@@ -7,14 +8,17 @@ const server=http.createServer((req,res)=>{
  if(demo) f=f.replace(/^web\//,'demo/');
  if(!/^(web|demo)\/index[.\w]+$/.test(f)||!fs.existsSync('builds/'+f)){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream');
- fs.createReadStream('builds/'+f).pipe(res);
+ if(portrait && f.endsWith('.wasm')){
+  for(const {key,value} of require('../vercel.json').headers[0].headers) res.setHeader(key,value);
+  fs.createReadStream('builds/'+f).pipe(require('node:zlib').createGzip({level:9})).pipe(res);
+ }else fs.createReadStream('builds/'+f).pipe(res);
 });
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
  const errors=[];
  try{
- const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true});
+ const page=await browser.newPage({viewport:portrait?{width:390,height:844}:{width:960,height:540},hasTouch:true});
  page.on('crash',()=>errors.push('renderer crashed'));
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,320))}});
  page.on('pageerror',e=>errors.push(e.message));
@@ -42,6 +46,21 @@ const server=http.createServer((req,res)=>{
    await page.touchscreen.tap(Math.round(x*.75),Math.round(y*.75));
    await shot('demo-'+name);
   }
+  if(errors.length)throw Error(errors.join('\n').slice(0,800));
+  return;
+ }
+ if(portrait){
+  await shot('portrait-home');
+  await page.touchscreen.tap(191,787);
+  await shot('portrait-ride');
+  const input=await page.context().newCDPSession(page);
+  for(const [type,x] of [['touchStart',115],['touchMove',252],['touchEnd',252]])
+   await input.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:430}]});
+  await shot('portrait-swipe');
+  await page.touchscreen.tap(354,36);
+  await shot('portrait-pause');
+  await page.setViewportSize({width:360,height:640});
+  await shot('portrait-small');
   if(errors.length)throw Error(errors.join('\n').slice(0,800));
   return;
  }

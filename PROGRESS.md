@@ -198,3 +198,10 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Limite: il packaging locale è passato, ma il download delle release e l’esecuzione nel runtime Vercel non sono stati verificati qui.
 - Diagnosi dal log Vercel: gli script usano `.localdev/data` come `XDG_DATA_HOME`, ma il primo installer metteva i template nel percorso standard. Corretto l’installer per installare entrambi i template Web nel percorso effettivamente consultato da Godot.
 - Seconda diagnosi dal log Vercel: il preset usa anche il percorso personalizzato `res://.localdev/web_nothreads_release.zip`. L’installer ora copia il template release anche in quel percorso. Test con 21.152 controlli e packaging Web verificato.
+
+## Web e telefono verticale
+- Menu, inquadratura e HUD dedicati agli schermi verticali. Adattati pannelli, pausa, tutorial e swipe. Desktop in 16:9.
+- Audio sintetizzato durante la build Web. La prima gara inizializza la strada e può ancora causare una pausa. Geometria riutilizzata tra i cambi di tratto, dettaglio Web ridotto, limite ai pixel del 3D e riduzione automatica del carico in qualità media.
+- Godot 4.7 Compatibility. tools/test.sh ha superato 21.160 controlli. tools/package-web.sh ha verificato 10 file e 13,9 MB compressi. Il WASM passa da 39,5 MB grezzi a 10,1 MB con gzip per Vercel. La dimensione trasferita prima su Vercel non è nota.
+- Chromium locale a 960×540 con SwiftShader, singola finestra di misura di 5 secondi per build. requestAnimationFrame è passato da 1,55 a 2,26 callback/s. Il rendering software resta lento. Nessuna misura su GPU fisica o telefono, né verifica del deploy o dei tempi reali di rete.
+- Chromium con WASM gzip e intestazioni simulate localmente. Verificati menu, gara, cambio corsia e avanzamento tutorial a 390×844, pausa e ridimensionamento a 360×640 senza bande laterali.

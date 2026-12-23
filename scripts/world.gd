@@ -17,6 +17,9 @@ var biome_key=-1
 var terrain=[]
 var fields=[]
 var fields_root
+var last_section=null
+var last_quality=-1
+var last_palette=-1.
 
 func setup():
  asphalt=ShaderMaterial.new()
@@ -25,7 +28,7 @@ func setup():
  grain.seed=8707
  grain.frequency=.29
  grain.fractal_octaves=3
- var image=grain.get_seamless_image(512,512)
+ var image=grain.get_seamless_image(256,256)
  image.generate_mipmaps()
  asphalt.set_shader_parameter("gravel",ImageTexture.create_from_image(image))
  terrain=[
@@ -137,28 +140,39 @@ func set_tilt(angle):
 func road(m):
  var key=floori(m/2000.)
  var blend=smoothstep(0.,120.,fposmod(m,2000.))
- var current=posmod(key,terrain.size())
- var following=posmod(key+1,terrain.size())
- var biome=terrain[current]
- var next_biome=terrain[following]
- asphalt.set_shader_parameter("biome_tint",Color(biome[10]).lerp(Color(next_biome[10]),blend))
- for i in 4:
-  var gradient=Color(biome[i]).lerp(Color(next_biome[i]),blend)
-  for field_index in range(i,fields.size(),4):
-   fields[field_index].material_override.albedo_color=gradient
+ if last_palette!=key+blend:
+  last_palette=key+blend
+  var current=posmod(key,terrain.size())
+  var following=posmod(key+1,terrain.size())
+  var biome=terrain[current]
+  var next_biome=terrain[following]
+  asphalt.set_shader_parameter("biome_tint",Color(biome[10]).lerp(Color(next_biome[10]),blend))
+  for i in 4:
+   var gradient=Color(biome[i]).lerp(Color(next_biome[i]),blend)
+   for field_index in range(i,fields.size(),4):
+    fields[field_index].material_override.albedo_color=gradient
  asphalt.set_shader_parameter("distance_offset",fposmod(m,280.))
  var first=floori(m/20)-1
+ var rebuild=first!=last_section or quality!=last_quality
+ last_section=first
+ last_quality=quality
+ var origin=point(m,0.)
  for i in 14:
   var d=(first+i)*20.
   var seg=segments[posmod(first+i,14)]
-  seg.visible=i<10+quality*2
+  if not rebuild:
+   if seg.visible: seg.position=seg.get_meta("anchor")-origin
+   continue
+  seg.visible=i<8+quality*3
   if not seg.visible: continue
   var near=quality>0 and i<3+quality
   seg.get_node("Grass").visible=quality>0 and i<2+quality
   var trees=seg.get_node("Trees").multimesh
   var level=leaves if near else distant_leaves
   if trees.mesh!=level: trees.mesh=level
-  seg.position=point(d,m)
+  var anchor=point(d,0.)
+  seg.set_meta("anchor",anchor)
+  seg.position=anchor-origin
   seg.rotation.x=atan(Race.grade(d))
   for j in 4:
    var slab=seg.get_child(j)
@@ -524,7 +538,9 @@ func draw(r,dt):
    active.erase(id)
  for o in r.items:
   var z=r.depth(o)
-  if z>130: continue
+  if z>(85 if quality==0 else 130):
+   if active.has(o): active[o].visible=false
+   continue
   var k=o.k
   if not active.has(o):
    if not pool.has(k): pool[k]=[]
@@ -599,7 +615,7 @@ func canopy(distant=false):
   st.set_uv(Vector2.ZERO)
   st.set_color(Color.WHITE.darkened(.45-.45*v.y))
   st.add_vertex(v*((.99 if distant else .81)+.16*n))
- for j in (0 if distant else 118):
+ for j in (0 if distant else (30 if OS.has_feature("web") else 118)):
   var y=seedling.randf_range(-1.,1.)
   var a=j*2.39996
   var axis=Vector3(cos(a)*sqrt(1-y*y),y,sin(a)*sqrt(1-y*y))
@@ -621,7 +637,7 @@ func grass():
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  var gen=RandomNumberGenerator.new()
  gen.seed=19
- for j in 810:
+ for j in (180 if OS.has_feature("web") else 810):
   var z=gen.randf_range(-10,10)
   var root=Vector3(gen.randf_range(-.39,.39),0,z)
   var height=gen.randf_range(.12,.43)*(.83+.29*sin(z*1.8))
