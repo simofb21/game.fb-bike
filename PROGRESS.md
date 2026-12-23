@@ -220,3 +220,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Campi solidali ai tratti riciclati, colori del terreno indipendenti dal cielo. Acquisizioni in piano, salita e discesa. I modelli raggruppano le parti rigide e il livello medio adatta il dettaglio anche su desktop. Benchmark nativo a 1280×720 su grafica integrata, qualità media, circa 10 secondi per prova. Da 26,3 a 36,6 FPS prima delle nuove missioni. Risultato indicativo, nessuna garanzia di 60 FPS.
 - 30 missioni in cinque livelli, 30.275 FB complessivi, con i sei premi precedenti invariati. Verificati soglie, riscossione singola, salvataggi e paginazione. Controllo grafico della pagina Leggenda a 390×844 e 1280×720.
 - tools/test.sh con 21.615 controlli superati. ./build.sh --all ha generato le build native e completato tools/package-web.sh (13,9 MB). Nessuna esecuzione su Windows.
+
+## Uscita da sbarre e rimorchi
+- Zona pericolosa salta il cono a 4 m quando la corsia contiene un passaggio basso. La posizione abbassata rimane valida solo per l’ostacolo già imboccato e il salto torna disponibile all’uscita.
+- Test di inserimento evento prima e dopo la generazione, ingresso con velocità iniziale massima e a bassa velocità, salto e collisione successiva. Chiusura delle voci audio dopo l’ultimo clic del test missioni.
+- tools/test.sh con 21.630 controlli superati. ./build.sh --all completato, incluso tools/package-web.sh. Controllato lo stesso script di gara compilato nei quattro pacchetti, avvio Linux headless da ZIP e firma Android v2/v3. Restano da provare Windows e telefono fisico.

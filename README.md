@@ -73,6 +73,8 @@ Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco
 
 Il risultato è la distanza percorsa. Nella schermata finale trovi il tuo record, la velocità massima e le monete guadagnate.
 
+Per passare sotto una sbarra alta o un rimorchio, abbassati prima di entrarci. Il ciclista resta abbassato fino all’uscita e poi può saltare di nuovo. La bici da cronometro mantiene la posizione aerodinamica automaticamente.
+
 ## Cinque bonus da riconoscere al volo
 
 I bonus si attivano appena li raccogli. La borraccia ricarica l'energia senza interrompere gli altri effetti. Per gli effetti a tempo, l'HUD mostra quanti secondi restano.
@@ -102,7 +104,7 @@ Dopo 500 metri può iniziare un evento, con probabilità del 75%. Le successive 
 | Evento | Durata | Effetto |
 | --- | ---: | --- |
 | **Febbre dell’oro** | 15 s | Tre monete aggiuntive per gruppo di ostacoli. |
-| **Zona pericolosa** | 20 s | Un cono aggiuntivo fuori dalla corsia delle monete e due monete aggiuntive per gruppo. |
+| **Zona pericolosa** | 20 s | Due monete aggiuntive per gruppo e un cono fuori dalla corsia delle monete, salvo all’uscita di un passaggio basso. |
 
 La corsia delle monete resta praticabile durante gli eventi.
 

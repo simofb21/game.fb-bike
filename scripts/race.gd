@@ -23,8 +23,9 @@ var x=0.
 var jump=0.
 var auto_tuck=false
 var low=0.
+var passage=null
 var tucked: bool:
- get: return auto_tuck or low>0.
+ get: return auto_tuck or low>0. or passage!=null
 var height=0.
 var power=0
 var left=0.
@@ -102,7 +103,7 @@ func equip(equipment):
 
 func action(a):
  if a==1 or a==-1: lane=clampi(lane+a,-1,1)
- if a==2 and jump<=0 and low<=0 and power!=4: jump=.86
+ if a==2 and jump<=0 and low<=0 and (passage==null or auto_tuck) and power!=4: jump=.86
  if a==3 and not auto_tuck and jump<=0 and power!=4: low=1.2
  if tutorial and step<3 and a==[1,2,3][step]: step+=1
 func add(k,l,d,rate=1.,air=false):
@@ -113,7 +114,11 @@ func add_event_items(distance,safe,other):
   add(15,safe,distance+offset)
   items.back().temporary=true
  if config.hazard>=0:
-  # Offset the cone behind the secondary obstacle, never in the coin lane.
+  # A trailer extends 3.4 m past its centre. A cone at +4 m would
+  # overlap its exit. Check both new waves and those staged before the event.
+  for obstacle in items:
+   if obstacle.l==other and obstacle.k in [13,14] and absf(obstacle.d-distance)<1.:
+    return
   add(config.hazard,other,distance+4.)
   items.back().temporary=true
 
@@ -232,6 +237,8 @@ func tick(dt):
  if not tutorial:
   update_event()
   generate()
+ var previous_passage=passage
+ passage=null
  for i in range(items.size()-1,-1,-1):
   var o=items[i]
   var z=depth(o)
@@ -263,7 +270,11 @@ func tick(dt):
      next=meters+33
    continue
   if k in [7,8,11,12] and height>.48: continue
-  if k in [13,14] and tucked: continue
+  if k in [13,14] and (auto_tuck or low>0 or is_same(previous_passage,o)):
+   # Keep a successful duck only while this obstacle overlaps the rider.
+   passage=o
+   low=0.
+   continue
   end=TYPES[k]
  if energy<=0:
   watts=0.

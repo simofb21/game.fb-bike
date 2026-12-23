@@ -182,9 +182,47 @@ func _initialize():
  check(b.meters>a.meters and a.energy!=b.energy,"gear")
  test_missions()
  test_ride_events()
+ test_low_clearance()
  test_physics()
  endurance()
  call_deferred("scene_test")
+func test_low_clearance():
+ for kind in [13,14]:
+  for generated_first in [true,false]:
+   var run=idle()
+   run.meters=3000.
+   run.speed=R.MAX_SPEED
+   run.next_event=1e9
+   var center=run.meters+40.
+   if not generated_first: run.start_event("@danger_zone")
+   run.add(kind,0,center)
+   run.add(15,1,center-8.)
+   run.items.back().other=0
+   if generated_first: run.start_event("@danger_zone")
+   else: run.add_event_items(center,1,0)
+   check(not run.items.any(func(o):return o.k==8 and o.l==0),"no cone at passage exit")
+   var entered=false
+   for frame in 240:
+    if center-run.meters<9. and not entered:
+     run.action(3)
+     entered=true
+    run.tick(1./120.)
+    if run.meters>center+5. or run.end!="": break
+   check(entered and run.end=="" and run.meters>center+5.,"top speed underpass exit")
+   run.action(2)
+   check(run.jump>0,"jump available after clearance")
+  var slow=idle()
+  slow.speed=12.
+  slow.add(kind,0,0.)
+  slow.low=.03
+  for frame in 300:
+   slow.tick(.01)
+   if slow.meters>4. or slow.end!="": break
+  check(slow.end=="" and slow.meters>4. and not slow.tucked,"hold tuck until trailing edge")
+  slow.add(8,0,slow.meters)
+  slow.tick(.001)
+  check(slow.end=="cone","later cones still collide")
+
 func test_ride_events():
  var sim=Race.new()
  sim.rng.seed=42
@@ -724,12 +762,12 @@ func scene_test():
  check(main.state=="missions" and rewards.size()==3,"claim buttons")
  var wallet=main.p.coins
  rewards[0].pressed.emit()
- main.sound.ready_audio=false
- for voice in main.sound.voices.values(): voice.stop()
  check(main.p.coins==wallet+50 and main.available_rewards()==2,"claim via profile")
  main.missions()
  var prev=main.ui.get_children().filter(func(n):return n is Button and n.text=="‹")
  prev[0].pressed.emit()
+ main.sound.ready_audio=false
+ for voice in main.sound.voices.values(): voice.stop()
  check(main.mission_page==4,"back from first page opens legend")
  for page in 5:
   main.missions(page)
