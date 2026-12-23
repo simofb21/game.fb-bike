@@ -47,16 +47,16 @@ func _initialize():
  chrono.add(4,0,chrono.meters)
  chrono.tick(.01)
  check(chrono.end=="truck","ordinary trucks still block the time trial bike")
- for d in [0.,300.,800.]:
+ for d in [0.,40.,52.]:
   var standard=idle()
   var tucked=idle()
-  standard.meters=d
-  tucked.meters=d
+  standard.time=d
+  tucked.time=d
   tucked.action(3)
   standard.tick(.05)
   tucked.tick(.05)
   var ratio=(tucked.speed-R.SPEED)/(standard.speed-R.SPEED)
-  check(absf(ratio-(1.0001 if d==800 else 1.))<1e-8,"downhill tuck")
+  check(absf(ratio-(1.0001 if d==52 else 1.))<1e-8,"downhill tuck")
   print("grade ",Race.grade(d)," acceleration ratio ",ratio)
  for action in [0,2]:
   r=idle()
@@ -95,12 +95,13 @@ func _initialize():
  var last=-100.
  var start=Time.get_ticks_msec()
  for j in 10000:
+  r.time=j*.1
   r.generate()
   var lanes={}
   for o in r.items:
    if o.k>=15 and o.k!=21: continue
    if not lanes.has(o.d):
-    check((o.d-last-7)/(R.MAX_SPEED/3.6*R.MAX_TIME_SCALE)>3./9.+.18,"reaction")
+    check((o.d-last-7)/(R.MAX_SCROLL)>3./9.+.18,"reaction")
     last=o.d
     lanes[o.d]={}
    lanes[o.d][o.l]=true
@@ -151,7 +152,7 @@ func _initialize():
  for i in range(1,R.GLASSES.size()):
   check(R.GLASSES_PRICES[i]>R.GLASSES_PRICES[i-1],"ascending eyewear prices")
  var file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
- file.store_string('{"version":1,"look":[3,2,1,3,1,2,0],"coins":120,"owned":["0-1"],"awards":["1 km"]}')
+ file.store_string('{"version":1,"look":[3,2,1,3,1,2,0],"coins":120,"owned":["0-1"],"awards":["250 km"]}')
  file.close()
  g=Profile.new()
  g.read_save()
@@ -230,8 +231,32 @@ func test_ride_events():
  sim.update_event()
  check(sim.ride_event=="" and sim.next_event==500.,"no early event")
  sim.meters=500.
- sim.update_event()
- check(sim.next_event>=800. and sim.next_event<=1000.,"event interval")
+ sim.next=520.
+ sim.generate()
+ check(sim.ride_event=="" and sim.items.any(func(o):return o.k==23),"optional gold")
+ for k in R.EVENT_PICKUPS:
+  var choice=idle()
+  choice.add(k,1,0.)
+  choice.tick(.01)
+  check(choice.ride_event=="","avoid event")
+  choice.add(k,0,choice.meters)
+  choice.tick(.01)
+  check(choice.ride_event==R.EVENT_PICKUPS[k] and choice.event_until==choice.time+15.,"collect event")
+  choice.tick(.01)
+  if k==22: check(choice.pace>1.11,"accelerated danger")
+ var gold=idle()
+ gold.time=59.
+ gold.start_event("@gold_rush")
+ for second in [59.,60.,74.]:
+  gold.time=second
+  gold.add(15,0,gold.meters)
+  gold.tick(.001)
+ check(gold.coins==181,"live gold multiplier and expiry")
+ var reward=idle()
+ reward.meters=999.99
+ reward.tick(.01)
+ reward.tick(.01)
+ check(reward.coins==200,"stack distance bonuses once")
  for id in R.RIDE_EVENTS:
   sim=Race.new()
   sim.rng.seed=12
@@ -326,11 +351,12 @@ func test_missions():
 func test_physics():
  var fast=idle()
  fast.meters=3600.
+ fast.time=180.
  var normal=idle()
  fast.tick(.01)
- normal.tick(.01*R.MAX_TIME_SCALE)
+ normal.tick(.01)
  check(is_equal_approx(fast.speed,normal.speed) and is_equal_approx(fast.watts,normal.watts),"pace preserves telemetry")
- check(absf(fast.meters-3600.-normal.meters)<1e-6 and fast.time<normal.time,"compressed ride")
+ check(absf(fast.meters-3600.-normal.meters*R.MAX_TIME_SCALE/normal.pace)<1e-6,"compressed ride")
  var tired=idle()
  tired.energy=30.
  tired.pedal(.1,0.)
@@ -343,9 +369,7 @@ func test_physics():
   var v=top.speed/3.6
   var required=v*(80.3*9.81*(slope+.0035)/sqrt(1.+slope*slope)+.141*v*v)
   check(absf(required-top.watts*.975)<1.,"steady power balance")
- for d in [-5.,0.,125.,355.,800.,1100.,1555.,1799.,1800.,1845.]:
-  var derivative=(Race.elevation(d+.01)-Race.elevation(d-.01))/.02
-  check(absf(derivative-Race.grade(d))<.00001,"matching terrain and slope")
+ check(Race.grade(40.)>0 and Race.grade(52.)<0 and Race.grade(60.)==0,"timed relief")
  for slope in [0.,.0654,-.0637,-.0864]:
   var rider=idle()
   for i in 5400: rider.pedal(1./60,slope)
@@ -361,9 +385,9 @@ func test_physics():
   check(rider.speed<=R.FLAT_LIMIT,"flat speed with bonus")
  var loop=idle()
  var max_flat=0.
- while loop.meters<Race.SPACING*Race.GRADES.size():
+ while loop.time<120.:
   loop.energy=100.
-  var slope=Race.grade(loop.meters)
+  var slope=Race.grade(loop.time)
   loop.tick(1./60)
   if slope>=0: max_flat=maxf(max_flat,loop.speed)
  print("loop mean %.1f peak %.1f max flat/uphill %.1f"%[3.6*loop.meters/loop.ride_time,loop.peak,max_flat])
@@ -419,6 +443,8 @@ func endurance():
      break
    if sim.lane!=target_lane: sim.action(signi(target_lane-sim.lane))
   sim.tick(1./60)
+  if tick in [7199,14399,35999]:
+   print("ride ",roundi(sim.time),"s ",roundi(sim.meters),"m ",sim.coins," FB, danger ",sim.danger_coins)
   sim.events.clear()
   peak_items=maxi(peak_items,sim.items.size())
   if sim.end!="":
@@ -539,10 +565,11 @@ func scene_test():
  check(is_equal_approx(main.road_pitch(-.1),-main.road_pitch(.1)),"symmetric grade")
  for d in [0.,200.,600.,1200.,1500.]:
   main.race.meters=d
-  var grade=Race.grade(d)
+  main.race.time=d/30.
+  var grade=Race.grade(main.race.time)
   main.draw_ride(.16,grade)
   main.update_hud()
-  var tangent=Vector3(0,grade,-1).normalized()
+  var tangent=Vector3.FORWARD
   check((main.world.basis*tangent).is_equal_approx(-main.rider.basis.z),"bike follows road pitch")
   check(main.hud[1].text.ends_with("%+d%%"%roundi(100*grade)),"grade matches road")
   check(main.world.to_local(main.cam.position).y>0,"camera above road")

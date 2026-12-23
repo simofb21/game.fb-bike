@@ -63,7 +63,7 @@ La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle im
 
 ## Una corsa senza traguardo
 
-Il tachimetro mostra la velocità usata per calcolare i metri percorsi. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 36,3 km/h a 245 W, con la configurazione da crono di riferimento circa 40,9 km/h agli stessi watt. In discesa puoi superare i 50 km/h anche senza pedalare. Sotto il 60% di riserva perdi gradualmente potenza. A zero ti fermi. Nei primi 2,4 km il tempo simulato accelera da 1× a 1,7×. I comandi e i bonus seguono il tempo reale.
+Il tachimetro mostra la velocità fisica della bici. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 36,3 km/h a 245 W, con la configurazione da crono di riferimento circa 40,9 km/h agli stessi watt. In discesa puoi superare i 50 km/h anche senza pedalare. Sotto il 60% di riserva perdi gradualmente potenza. A zero ti fermi. Nei primi tre minuti lo scorrimento accelera da 1× a 2,3× e gli ostacoli si avvicinano. Ogni minuto, dal secondo 36, una salita offre 12 secondi di respiro prima della discesa. I comandi e i bonus seguono il tempo reale.
 
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.
@@ -99,12 +99,12 @@ Il percorso cambia atmosfera a fasce di 2 km, passando tra pianura, collina, mon
 
 ## Eventi in corsa
 
-Dopo 500 metri può iniziare un evento, con probabilità del 75%. Le successive possibilità arrivano ogni 300–500 metri, con almeno 12 secondi di pausa tra eventi. Gli eventi non si sovrappongono e il conto alla rovescia si ferma durante la pausa di gioco.
+Dal 500° metro trovi un rombo sulla strada ogni 750 m circa. Passaci sopra per attivarlo, saltalo o cambia corsia per evitarlo. Oro e pericolo si alternano. Gli eventi non si sovrappongono e il conto alla rovescia si ferma durante la pausa di gioco.
 
 | Evento | Durata | Effetto |
 | --- | ---: | --- |
-| **Febbre dell’oro** | 15 s | Tre monete aggiuntive per gruppo di ostacoli. |
-| **Zona pericolosa** | 20 s | Due monete aggiuntive per gruppo e un cono fuori dalla corsia delle monete, salvo all’uscita di un passaggio basso. |
+| **Febbre dell’oro** | 15 s | Il rombo dorato × moltiplica ogni moneta per 60 nel primo minuto, 120 nel secondo, 180 nel terzo e così via. Il valore cambia anche durante il bonus. |
+| **Zona pericolosa** | 15 s | Il rombo rosso ! accelera lo scorrimento del 12%. Due monete aggiuntive per gruppo e un cono fuori dalla corsia delle monete, salvo all’uscita di un passaggio basso. |
 
 La corsia delle monete resta praticabile durante gli eventi.
 
@@ -116,9 +116,9 @@ Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le frecce s
 | --- | --- | --- |
 | Esordienti | Percorri 1 km in una corsa | 25–100 FB |
 | Intermedio | Raccogli 50 monete durante Zona pericolosa in più corse | 125–250 FB |
-| Esperto | Percorri 8 km in una corsa | 350–650 FB |
-| Campione | Prendi 50 bonus in una corsa | 850–1.600 FB |
-| Leggenda | Percorri 42.195 m in una corsa o raggiungi 2.000 km in carriera | 2.100–4.500 FB |
+| Esperto | Percorri 4.200 m in una corsa | 350–650 FB |
+| Campione | Prendi 40 bonus in una corsa | 850–1.600 FB |
+| Leggenda | Percorri 6 km in una corsa o raggiungi 120 km in carriera | 2.100–4.500 FB |
 
 I 30 premi valgono in totale **30.275 FB**. A fine corsa il gioco salva i progressi. Premi **Riscuoti** per aggiungere ciascun premio una sola volta. I premi non contano come monete raccolte in gara. I salvataggi precedenti conservano record, totali e premi riscossi. Il record di bonus per corsa e le monete di Zona pericolosa iniziano da zero se non erano ancora registrati.
 
@@ -186,7 +186,7 @@ Apri **Officina → Occhiali** (sesta icona), scegli un modello posseduto e tras
 
 Per acquistare altri modelli passa a **Negozio → Occhiali**. Trovi le stesse scelte anche in **Ciclista → Occhiali**. Il casco Crono ha la visiera integrata. In Officina e nel Negozio il pulsante **Caschi** apre direttamente i caschi posseduti. Per cambiare occhiali monta un altro casco in **Officina → Caschi**. Ritroverai il modello e la tinta scelti in precedenza. Puoi usare qualsiasi bici, anche la Da Crono.
 
-Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 1.000 km. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
+Le **FB Coins** si guadagnano giocando. La distanza si accumula tra le partite e sblocca nove traguardi, da 1 a 120 km. In ogni corsa guadagni 50 FB ogni 250 m e altre 150 FB a ogni chilometro, per un totale di 350 FB/km. Questi premi restano fissi durante Febbre dell’oro. I primi tre regalano le divise Italian Racing, Golden Edition e FB-BIKE Factory Racing.
 
 ## Il progetto
 

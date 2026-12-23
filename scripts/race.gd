@@ -15,6 +15,8 @@ var peak=R.SPEED
 var watts=R.CRUISE_WATTS
 var energy=100.
 var drink=0.
+var distance_reward=0
+var reward_until=0.
 var coins=0
 var bonuses=0
 var danger_coins=0
@@ -39,6 +41,7 @@ var items=[]
 var events=[]
 var ride_event=""
 var event_until=0.
+var next_pickup=23
 var next_event=R.EVENT_START
 var rest_until=0.
 var tutorial=false
@@ -46,30 +49,17 @@ var step=0
 var rng=RandomNumberGenerator.new()
 static func center(d):
  return 5*sin(d*.016)+2*sin(d*.032)
-# Synthetic loop from the 1st, 5th, 10th, 25th, 75th, 90th, 95th and
-# 99th grade percentiles at 100 m spacing. No route or coordinates stored.
-const GRADES=[0.,0.,.0269,.0551,.0269,0.,-.0257,-.0506,-.0637,-.0257,0.,.0654,.0833,.0269,.0182,-.0864,-.0506,0.]
-const SPACING=100.
-static func elevation(d):
- var sector=fposmod(d/SPACING,GRADES.size())
- var index=floori(sector)
- var t=sector-index
- var h=0.
- for i in index:
-  h+=.5*(GRADES[i]+GRADES[i+1])
- # Integral of smoothstep, so the road and the physics share one grade.
- var change=GRADES[(index+1)%GRADES.size()]-GRADES[index]
- return SPACING*(h+GRADES[index]*t+change*t*t*t*(1.-.5*t))
-static func grade(d):
- var sector=fposmod(d/SPACING,GRADES.size())
- var i=floori(sector)
- return lerpf(GRADES[i],GRADES[(i+1)%GRADES.size()],smoothstep(0.,1.,sector-i))
+# Timed relief, with smooth transitions into the climb and descent.
+static func grade(seconds):
+ var phase=fposmod(seconds,60.)
+ return .055*(smoothstep(36.,39.,phase)-smoothstep(45.,48.,phase)) \
+  -.09*(smoothstep(48.,51.,phase)-smoothstep(57.,60.,phase))
 
-static func progression(distance):
- return clampf(distance/R.PROGRESSION_METERS,0.,1.)
+static func progression(seconds):
+ return clampf(seconds/R.PROGRESSION_SECONDS,0.,1.)
 
-static func time_scale(distance):
- return lerpf(1.,R.MAX_TIME_SCALE,progression(distance))
+func gold_multiplier():
+ return 60*(1+floori((time+.0000001)/60.)) if ride_event=="@gold_rush" else 1
 
 func pedal(dt,slope):
  var v=speed/3.6
@@ -141,18 +131,11 @@ func stop_event():
   if items[i].has("temporary"): items.remove_at(i)
 
 func update_event():
- if ride_event!="":
-  if time>=event_until: stop_event()
-  return
- if meters<next_event or time<rest_until: return
- next_event=meters+rng.randf_range(R.EVENT_INTERVAL.x,R.EVENT_INTERVAL.y)
- if rng.randf()<R.EVENT_CHANCE:
-  var choices=R.RIDE_EVENTS.keys()
-  start_event(choices[rng.randi_range(0,choices.size()-1)])
+ if ride_event!="" and time>=event_until: stop_event()
 
 func generate():
  while next<meters+145:
-  var difficulty=progression(next)
+  var difficulty=progression(time)
   # The indicated opening moves at most one lane, including at maximum pace.
   var safe=safe_lane
   if rng.randf()<.58+.35*difficulty:
@@ -170,24 +153,29 @@ func generate():
   var other=-safe-side
   if waves==0 or waves%7==2:
    add(21,other,next)
-  elif rng.randf()<.65+.35*difficulty:
+  elif rng.randf()<.40+.60*difficulty:
    add(rng.randi_range(7,14),other,next)
   add(15,safe,next-8)
   items.back().other=other
   for i in range(1,5): add(15,safe,next-8+i*3)
   if ride_event!="": add_event_items(next,safe,other)
+  # In the gap before the trail, with space to jump or switch lanes.
+  if next-14.>=next_event and ride_event=="" and time>=rest_until:
+   add(next_pickup,safe,next-14.)
+   next_pickup=23 if next_pickup==22 else 22
+   next_event=next-14.+R.EVENT_INTERVAL
   if waves%3==0:
    var roll=rng.randi_range(1,100)
    var b=0
    while b<4 and roll>R.WEIGHTS[b]:
     roll-=R.WEIGHTS[b]
     b+=1
-   if b==3 and grade(next+8)>-.04: b=0
+   if b==3 and grade(time+(next-meters)/maxf(1.,speed*pace/3.6))>-.04: b=0
    if missed_supply and b>1: b=0
    missed_supply=b>1
    add(16+b,safe,next-3)
   waves+=1
-  next+=lerpf(34.,29.,difficulty)+rng.randf()*2.
+  next+=(35. if waves<=3 else lerpf(39.,27.,difficulty))+rng.randf()*2.
 func collect(b):
  bonuses+=1
  events.append(b)
@@ -207,17 +195,28 @@ func collect(b):
 func tick(dt):
  if end!="": return
  time+=dt
- # Real seconds drive input and bonus expiry. Simulated seconds drive the bike.
- pace=1. if tutorial else time_scale(meters)
+ if not tutorial: update_event()
+ var slope=0. if tutorial else grade(time)
+ pedal(dt,slope)
+ var scale=1. if tutorial else lerpf(1.,R.MAX_TIME_SCALE,progression(time))
+ # Keep room for a lane change even in a boosted descent.
+ pace=minf(scale,R.MAX_SCROLL/maxf(.01,speed/3.6)/R.DANGER_SCALE)
+ if ride_event=="@danger_zone": pace*=R.DANGER_SCALE
  var ride_dt=dt*pace
  ride_time+=ride_dt
- var slope=grade(meters)
- pedal(ride_dt,slope)
  drink=maxf(0,drink-dt)
  bump=maxf(0,bump-dt)
  peak=maxf(peak,speed)
+ var previous_meters=meters
  meters+=speed*ride_dt/3.6
- energy=maxf(0,energy-ride_dt*(.46+watts/305.)*(.85+stats[0]*.013-stats[2]*.019)*R.COST[power])
+ if not tutorial:
+  var quarters=floori(meters/250.)-floori(previous_meters/250.)
+  if quarters>0:
+   distance_reward=50*quarters+150*(floori(meters/1000.)-floori(previous_meters/1000.))
+   coins+=distance_reward
+   reward_until=time+2.
+   events.append(-1)
+ energy=maxf(0,energy-dt*(.46+watts/305.)*(.85+stats[0]*.013-stats[2]*.019)*R.COST[power])
  x=move_toward(x,lane*3.,dt*(10.+stats[4]*.42))
  jump=maxf(0,jump-dt)
  low=maxf(0,low-dt)
@@ -235,7 +234,6 @@ func tick(dt):
  if tutorial and step>=3 and step<=5 and not items.any(func(item):return item.k>=15):
   add(12+step,lane,meters+10)
  if not tutorial:
-  update_event()
   generate()
  var previous_passage=passage
  passage=null
@@ -255,10 +253,17 @@ func tick(dt):
     events.append(-2)
    items.remove_at(i)
    continue
+  if R.EVENT_PICKUPS.has(k):
+   if height<.23 and ride_event=="" and time>=rest_until:
+    bonuses+=1
+    events.append(1)
+    items.remove_at(i)
+    start_event(R.EVENT_PICKUPS[k])
+   continue
   if k>=15:
    if o.air!=(height>2.): continue
    if k==15:
-    coins+=1
+    coins+=gold_multiplier()
     if ride_event=="@danger_zone": danger_coins+=1
     events.append(-1)
    else: collect(k-16)

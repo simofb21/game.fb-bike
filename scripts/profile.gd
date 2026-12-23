@@ -60,7 +60,7 @@ func read_save():
   for c in R.PRICES.size():
    for i in R.PRICES[c].size():
     if R.PRICES[c][i]>0 and owned(c,i): earned+=R.PRICES[c][i]
-  for km in R.MILE:
+  for km in [1,5,10,25,50,100,250,500,1000]: # Original v1 milestones.
    if str(km)+" km" in p.awards: earned-=100
   p.collected=maxi(0,earned)
 func save():

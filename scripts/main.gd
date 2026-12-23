@@ -348,13 +348,16 @@ func update_hud():
  event_banner.visible=r.ride_event!=""
  event_text.visible=event_banner.visible
  if event_text.visible:
-  event_text.text=t(r.ride_event)+"   %d s"%ceili(r.event_until-r.time)
+  var factor=" ×%d"%r.gold_multiplier() if r.ride_event=="@gold_rush" else " +12%"
+  event_text.text=t(r.ride_event)+factor+"   %d s"%ceili(r.event_until-r.time)
  hud[0].text="%d km/h"%round(r.speed)
- hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.meters))]
+ hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.time))]
  hud[2].size.x=3.2*r.energy
  hud[2].color=Color("ff513a" if r.energy<22 else ("ffbc48" if r.energy<60 else ACCENT))
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
+ if hud[3].text.length()>15: hud[3].add_theme_font_size_override("font_size",mini(21,330/hud[3].text.length()))
  hud[4].text="Record   %d m"%maxf(r.meters,p.best)
+ if r.time<r.reward_until: hud[4].text="%d m   +%d FB"%[floori(r.meters/250.)*250,r.distance_reward]
  hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("@low_energy") if r.energy<22 else (t("@speed_bump")+"   −28%" if r.bump>0 else ""))
  if r.drink>0 and not r.power: hud[5].text=t(POWERS[0])+"   +36%"
  if hud.size()>6:
@@ -490,7 +493,7 @@ func process_scene(dt):
  dt=minf(dt,.25)
  var parts=ceili(dt*90)
  for i in parts: r.tick(dt/parts)
- draw_ride(dt,Race.grade(r.meters))
+ draw_ride(dt,Race.grade(r.time))
  update_hud()
  if r.end!="":
   clear("fall")
@@ -506,8 +509,7 @@ func draw_ride(dt,grade):
  var r=race
  update_biome(r.meters)
  var pitch=road_pitch(grade)
- # The mesh already contains the physical profile. Rotate around the contact patch.
- world.set_tilt(pitch-atan(Race.grade(r.meters)))
+ world.set_tilt(pitch)
  world.draw(r,dt)
  rider.position=Vector3(r.x,r.height,0).rotated(Vector3.RIGHT,pitch)
  rider.rotation.x=pitch

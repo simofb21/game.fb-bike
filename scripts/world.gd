@@ -139,7 +139,7 @@ func warning_sign(seg):
  box(seg,DARK,5.6,2.36,-5.87,.069,.29,.04)
  box(seg,DARK,5.6,2.12,-5.87,.073,.075,.04)
 func point(d,origin,x=0.):
- return Vector3(Race.center(d)-Race.center(origin)+x,Race.elevation(d)-Race.elevation(origin),origin-d)
+ return Vector3(Race.center(d)-Race.center(origin)+x,0.,origin-d)
 func set_tilt(angle):
  rotation.x=angle
  asphalt.set_shader_parameter("road_axis",basis.z)
@@ -181,12 +181,11 @@ func road(m):
   var anchor=point(d,0.)
   seg.set_meta("anchor",anchor)
   seg.position=anchor-origin
-  seg.rotation.x=atan(Race.grade(d))
   for j in 4:
    var slab=seg.get_child(j)
    var z=d+j*5-7.5
    var delta=point(z+2.5,d)-point(z-2.5,d)
-   slab.transform=Transform3D(Basis(Vector3.RIGHT,-seg.rotation.x),Vector3.ZERO)*Transform3D(Basis(Vector3.RIGHT,Vector3.UP,-delta/5),point(z,d))
+   slab.transform=Transform3D(Basis(Vector3.RIGHT,Vector3.UP,-delta/5),point(z,d))
 # Successive sections run from the front bumper to the tailgate.
 func bodywork(g,colour,sections,glass=false):
  var surface=SurfaceTool.new()
@@ -500,6 +499,19 @@ func model(k):
     polished(lip,.58,.24)
     box(g,"fff695",0,0,s*.06,.084,.41,.018).rotation.z=-.32
     box(g,"fff695",0,.09,s*.06,.28,.072,.018)
+  22,23:
+   var trim="ff542e" if k==22 else "ffcc32"
+   box(g,"192339",0,0,0,1.05,1.05,.14).rotation.z=PI/4
+   for side in [-1,1]:
+    for row in [-1,1]:
+     box(g,trim,.36*side,.36*row,.08,1.04,.08,.08).rotation.z=-side*row*PI/4
+   if k==22:
+    box(g,WHITE,0,.1,.12,.15,.49,.06)
+    ball(g,WHITE,0,-.27,.12,.18,.18,.08)
+   else:
+    pipe(g,trim,Vector3(0,0,.1),Vector3(0,0,.17),.79)
+    for side in [-1,1]:
+     box(g,"693410",0,0,.19,.48,.1,.04).rotation.z=side*PI/4
   16,17:
    var c="079ecb" if k==16 else "dc3317"
    flask(g,c,k==16)
@@ -560,7 +572,7 @@ func draw(r,dt):
   var n=active[o]
   n.visible=true
   n.position=point(r.meters+z,r.meters,o.l*3)
-  n.rotation=Vector3(atan(Race.grade(r.meters+z)),0.,0.)
+  n.rotation=Vector3.ZERO
   if o.rate>1: n.rotate_object_local(Vector3.UP,PI)
   if k<2: n.animate(dt,17,0.,0.,false,false)
   if k>=15 and k!=21:
@@ -570,7 +582,6 @@ func draw(r,dt):
  if team.visible:
   var d=10+24*(1-smoothstep(0,1.3,minf(r.left,9-r.left)))
   team.position=point(r.meters+d,r.meters,r.x)
-  team.rotation.x=atan(Race.grade(r.meters+d))
 func batch(segment):
  var groups={}
  var originals=segment.get_children().slice(4)

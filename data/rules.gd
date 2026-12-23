@@ -7,14 +7,16 @@ const WATER=20
 const GEL_ENERGY=18
 const CRUISE_WATTS=245.
 const CLIMB_WATTS=320.
-const MAX_TIME_SCALE=1.7
-const PROGRESSION_METERS=2400.
+const MAX_TIME_SCALE=2.3
+const PROGRESSION_SECONDS=180.
+const MAX_SCROLL=35.
+const DANGER_SCALE=1.12
 const CRONO_BIKE=9
 const TOP_EQUIPMENT=[CRONO_BIKE,4,5,4,15]
 const SPEED=40.
 const MAX_SPEED=82.
 const FLAT_LIMIT=50.
-const MILE=[1,5,10,25,50,100,250,500,1000]
+const MILE=[1,5,10,25,50,65,80,100,120]
 const CRONO_HELMET=4
 const GLASSES=["@prescription","Deka","Sutor","Icons","K"]
 const GLASSES_PRICES=[0,100,200,350,500]
@@ -75,32 +77,32 @@ const MISSIONS={
  "@danger_coins_50":{"metric":"danger_coins","target":50,"reward":175,"description":"@danger_pickups"},
  "@total_25000":{"metric":"total","target":25000,"reward":225,"description":"@career_distance"},
  "@collected_1500":{"metric":"collected","target":1500,"reward":250,"description":"@career_pickups"},
- "@best_8000":{"metric":"best","target":8000,"reward":450,"description":"@ride_km"},
+ "@best_8000":{"metric":"best","target":4200,"reward":450,"description":"@ride_km"},
  "@best_coins_500":{"metric":"best_coins","target":500,"reward":400,"description":"@ride_pickups"},
  "@best_bonuses_25":{"metric":"best_bonuses","target":25,"reward":350,"description":"@ride_bonuses"},
  "@danger_coins_300":{"metric":"danger_coins","target":300,"reward":500,"description":"@danger_pickups"},
- "@total_100000":{"metric":"total","target":100000,"reward":600,"description":"@career_distance"},
+ "@total_100000":{"metric":"total","target":50000,"reward":600,"description":"@career_distance"},
  "@collected_7500":{"metric":"collected","target":7500,"reward":650,"description":"@career_pickups"},
- "@best_15000":{"metric":"best","target":15000,"reward":1000,"description":"@ride_km"},
+ "@best_15000":{"metric":"best","target":4500,"reward":1000,"description":"@ride_km"},
  "@best_coins_1200":{"metric":"best_coins","target":1200,"reward":900,"description":"@ride_pickups"},
- "@best_bonuses_50":{"metric":"best_bonuses","target":50,"reward":850,"description":"@ride_bonuses"},
- "@danger_coins_1500":{"metric":"danger_coins","target":1500,"reward":1200,"description":"@danger_pickups"},
- "@total_500000":{"metric":"total","target":500000,"reward":1500,"description":"@career_distance"},
+ "@best_bonuses_50":{"metric":"best_bonuses","target":40,"reward":850,"description":"@ride_bonuses"},
+ "@danger_coins_1500":{"metric":"danger_coins","target":900,"reward":1200,"description":"@danger_pickups"},
+ "@total_500000":{"metric":"total","target":80000,"reward":1500,"description":"@career_distance"},
  "@collected_30000":{"metric":"collected","target":30000,"reward":1600,"description":"@career_pickups"},
- "@best_42195":{"metric":"best","target":42195,"reward":3000,"description":"@ride_km"},
+ "@best_42195":{"metric":"best","target":6000,"reward":3000,"description":"@ride_km"},
  "@best_coins_3000":{"metric":"best_coins","target":3000,"reward":2400,"description":"@ride_pickups"},
- "@best_bonuses_100":{"metric":"best_bonuses","target":100,"reward":2100,"description":"@ride_bonuses"},
- "@danger_coins_6000":{"metric":"danger_coins","target":6000,"reward":2800,"description":"@danger_pickups"},
- "@total_2000000":{"metric":"total","target":2000000,"reward":4000,"description":"@career_distance"},
+ "@best_bonuses_100":{"metric":"best_bonuses","target":60,"reward":2100,"description":"@ride_bonuses"},
+ "@danger_coins_6000":{"metric":"danger_coins","target":1800,"reward":2800,"description":"@danger_pickups"},
+ "@total_2000000":{"metric":"total","target":120000,"reward":4000,"description":"@career_distance"},
  "@collected_100000":{"metric":"collected","target":100000,"reward":4500,"description":"@career_pickups"}
 }
 
 # Distances in metres, durations in real ride seconds.
 const EVENT_START=500.
-const EVENT_INTERVAL=Vector2(300.,500.)
+const EVENT_INTERVAL=750.
 const EVENT_REST=12.
-const EVENT_CHANCE=.75
+const EVENT_PICKUPS={22:"@danger_zone",23:"@gold_rush"}
 const RIDE_EVENTS={
  "@gold_rush":{"seconds":15.,"extra_coins":[-6.5,-.5,2.5],"hazard":-1},
- "@danger_zone":{"seconds":20.,"extra_coins":[-6.5,2.5],"hazard":8}
+ "@danger_zone":{"seconds":15.,"extra_coins":[-6.5,2.5],"hazard":8}
 }

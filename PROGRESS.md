@@ -225,3 +225,11 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Zona pericolosa salta il cono a 4 m quando la corsia contiene un passaggio basso. La posizione abbassata rimane valida solo per l’ostacolo già imboccato e il salto torna disponibile all’uscita.
 - Test di inserimento evento prima e dopo la generazione, ingresso con velocità iniziale massima e a bassa velocità, salto e collisione successiva. Chiusura delle voci audio dopo l’ultimo clic del test missioni.
 - tools/test.sh con 21.630 controlli superati. ./build.sh --all completato, incluso tools/package-web.sh. Controllato lo stesso script di gara compilato nei quattro pacchetti, avvio Linux headless da ZIP e firma Android v2/v3. Restano da provare Windows e telefono fisico.
+
+## Ritmo di gara, eventi facoltativi e carriera
+
+- Scorrimento progressivo in 180 s, gruppi più ravvicinati e seconda corsia occupata più spesso. Salita e discesa seguono il tempo. La fisica di watt e km/h resta separata dal ritmo arcade. Il limite di 35 m/s conserva lo spazio di manovra.
+- Rombo oro e pericolo alternati da 500 m, evitabili anche saltando. Durata 15 s, moltiplicatore aggiornato a ogni minuto e pericolo con +12% di ritmo. Premi di distanza pari a 350 FB/km. Missioni e traguardi fino a 120 km, identificativi delle missioni invariati per i salvataggi.
+- Godot 4.7 Compatibility, tools/test.sh con 21.631 verifiche superate. Controllati anche cambio minuto, scadenza, evitamento, premi cumulabili e migrazione v1.
+- La simulazione segue le monete a terra con input ogni 100 ms. In 120 s ha percorso 1.971 m e guadagnato 3.463 FB. Ripetendo quel ritmo, 120 km richiedono circa 122 minuti. In 600 s senza incidenti ha raggiunto 14.780 m e 307.992 FB. La durata di 2–3 ore è una stima per la carriera. Corse lunghe e raccolta ottimale possono abbreviare molto gli acquisti. Manca una prova completa con giocatori umani.
+- tools/package-web.sh completato, archivio verificato con 10 file e 13,9 MB compressi.
