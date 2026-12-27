@@ -235,6 +235,7 @@ func dash(text,x,y,w,h,px,face,color="ffffff",align=HORIZONTAL_ALIGNMENT_LEFT):
  return n
 
 func home():
+ profile.refresh_day(Profile.today())
  clear("home")
  race=Race.new()
  if world.asphalt: world.draw(race,0)
@@ -254,8 +255,6 @@ func home():
   prev=distance
  dial.progress=clampf((p.total/1000.-prev)/(goal-prev),0.,1.)
  place(dial,0,0,660,720)
- button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),424,17,220,53,career)
- button(tr2("A tempo","Time trial"),660,17,162,53,trials)
  var center=HORIZONTAL_ALIGNMENT_CENTER
  rect(0,0,1280,86,"090e13e8")
  rect(0,85,1280,1,"ffffff25")
@@ -264,6 +263,10 @@ func home():
   stripe.rotation=.34
  dash("FB-BIKE",98,8,205,66,44,display_face)
  if profile.demo: dash("DEV DEMO",265,19,162,48,19,number_face,ACCENT)
+ button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),385,13,215,56,career)
+ rect(393,73,199,4,"334357")
+ rect(393,73,199*xp_fraction(),4,ACCENT)
+ reward_shortcut(614,13,203,56)
  icon("coin",831,27,32,"ffce57")
  dash("%d FB"%p.coins,875,14,174,56,25,number_face,"ffdf89")
  var lang=button("IT   /   EN",1050,17,116,53,language)
@@ -287,15 +290,13 @@ func home():
  rect(0,596,1280,124,"090e13fa")
  rect(0,596,1280,1,"ffffff35")
  for i in 5:
-  var x=33+165*i
-  var tab=button("",x,610,157,94,[workshop,shop,look,stats,goals][i])
+  var x=14+132*i
+  var tab=button("",x,610,126,94,[workshop,shop,look,daily,tour][i])
   tab.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
-  icon(["bike","cart","user","chart","cup"][i],x+60,620,37)
-  dash(["@workshop","@shop","@rider","@statistics","@goals"][i],x,658,157,39,22,text_face,"f0f4f6",center)
+  icon(["bike","cart","user","chart","cup"][i],x+44,620,37)
+  dash(["@workshop","@shop","@rider",daily_name(),tour_name()][i],x,658,126,39,19,display_face,"f0f4f6",center)
   if i>0: rect(x-5,628,1,58,"33404b")
- button("",890,617,349,82,start,true)
- icon("play",959,640,35,INK)
- dash("@ride",1000,622,166,68,35,display_face,INK,center)
+ mode_buttons(700,612,553,92)
  if profile.error: label("@save_error",650,98)
 func language():
  p.settings[0]=1-p.settings[0]
@@ -461,7 +462,7 @@ func drag_home(e):
  # A touch can also generate mouse events. Follow only the original pointer.
  var pointer=1 if touch else 0
  if home_pointer!=-1 and home_pointer!=pointer: return
- var area=Rect2(0,104,720,screen_h-524) if tall else Rect2(660,86,620,510)
+ var area=Rect2(0,208,720,screen_h-628) if tall else Rect2(660,86,620,510)
  var pos=e.position-ui.offset
  if e is InputEventScreenTouch or e is InputEventMouseButton:
   home_pointer=pointer if e.pressed and area.has_point(pos) else -1
@@ -1281,8 +1282,10 @@ func layout_controls():
   n.position=pos*factor+offset
 
 func mobile_home():
- button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),24,122,300,70,career)
- button(tr2("A tempo","Time trial"),450,122,245,70,trials)
+ button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),24,119,330,76,career)
+ rect(30,197,318,6,"344557")
+ rect(30,197,318*xp_fraction(),6,ACCENT)
+ reward_shortcut(368,119,328,76)
  rect(0,0,720,104)
  dash("FB-BIKE",28,16,254,70,53,display_face)
  badge(286,28)
@@ -1294,14 +1297,12 @@ func mobile_home():
  dash("%d km/h    ·    Record  %d m    ·    %.1f km"%[p.peak,p.best,p.total/1000.],20,y+8,680,68,31,number_face,ACCENT,HORIZONTAL_ALIGNMENT_CENTER)
  for i in 5:
   var x=10+i*140
-  button("",x,y+88,134,137,[workshop,shop,look,stats,goals][i])
+  button("",x,y+88,134,137,[workshop,shop,look,daily,tour][i])
   icon(["bike","cart","user","chart","cup"][i],x+43,y+105,48)
-  dash(["@workshop","@shop","@rider","@statistics","@goals"][i],x,y+160,134,55,22,display_face,"ffffff",HORIZONTAL_ALIGNMENT_CENTER)
- button("",24,y+250,672,124,start,true)
- icon("play",216,y+285,54,INK)
- dash("@ride",285,y+265,305,92,52,display_face,INK)
- if profile.error: label("@save_error",35,118)
- if profile.demo: label("DEV DEMO",35,165)
+  dash(["@workshop","@shop","@rider",daily_name(),tour_name()][i],x,y+160,134,55,22,display_face,"ffffff",HORIZONTAL_ALIGNMENT_CENTER)
+ mode_buttons(22,y+246,676,135)
+ if profile.error: label("@save_error",35,210)
+ if profile.demo: label("DEV DEMO",35,210)
 
 func mobile_hud():
  rect(0,0,720,138)
@@ -1330,7 +1331,7 @@ func board(heading,leave=Callable()):
  rect(-320,-1000,1360,3000,"080e16fa")
  rect(22,25,6,43,ACCENT)
  dash(heading,45,11,490,68,34,display_face)
- button("‹  Menu",548,15,150,56,home if leave.is_null() else leave)
+ button("‹  Menu" if leave.is_null() else tr2("‹  Carriera","‹  Career"),548,15,150,56,home if leave.is_null() else leave)
 
 func trials(page=0):
  board(tr2("A TEMPO","TIME TRIAL"))
@@ -1524,3 +1525,29 @@ func show_challenge():
   return
  var names=[tr2("Monete","Coins"),tr2("File senza scudo","Rows without shield"),tr2("Oltre 45 km/h","Above 45 km/h"),tr2("Discesa pulita","Clean descent"),tr2("Vola in corsia","Hold flying lane")]
  challenge_text.text="%s   %d/%d%s   •   %d s   ×%d"%[names[r.task_id],r.task_progress,Race.TASK_TARGETS[r.task_id]," s" if r.task_id>=2 else "",ceili(r.task_until-r.time),mini(5,r.combo+1)]
+
+func xp_fraction():
+ return 1. if profile.level()==100 else profile.xp()%400/400.
+
+func reward_shortcut(x,y,w,h):
+ var count=available_rewards()+int(p.streak_bank>0)
+ for i in 3:
+  if profile.daily_done(i) and not (int(p.daily_mask)&(1<<i)): count+=1
+ if count>0:
+  button(tr2("Ritira tutto","Claim all")+"  ·  %d"%count,x,y,w,h,collect_all,true)
+ else: button(tr2("Bacheca","Trophies")+"   ›",x,y,w,h,trophies)
+
+func collect_all():
+ profile.claim_all()
+ home()
+
+func mode_buttons(x,y,w,h):
+ var width=(w-14)*.5
+ for i in 2:
+  var left=x+i*(width+14)
+  var c=INK if i==0 else "ffffff"
+  button("",left,y,width,h,start if i==0 else trials,i==0)
+  var title_text=tr2("AVVENTURA","ADVENTURE") if i==0 else tr2("A TEMPO","TIME TRIAL")
+  var sub=tr2("Corsa infinita","Endless ride") if i==0 else tr2("10 percorsi  •  Fantasma","10 courses  •  Ghost")
+  dash(title_text,left,y+h*.09,width,h*.49,37 if tall else 30,display_face,c,HORIZONTAL_ALIGNMENT_CENTER)
+  dash(sub,left,y+h*.54,width,h*.34,21 if tall else 17,text_face,c if i==0 else ACCENT,HORIZONTAL_ALIGNMENT_CENTER)

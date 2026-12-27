@@ -273,10 +273,13 @@ func take_daily(i,day):
  refresh_day(day)
  if locked or i<0 or i>2 or not daily_done(i) or int(p.daily_mask)&(1<<i): return false
  var previous=p.duplicate(true)
+ credit_daily(i)
+ return commit_change(previous)
+
+func credit_daily(i):
  p.daily_mask=int(p.daily_mask)|(1<<i)
  p.coins+=PRIZES[i]
  if p.daily_mask==7: p.bonus_xp+=150
- return commit_change(previous)
 
 const STREAK_REWARDS=[50,100,150,200,300,400,500]
 func claim_streak():
@@ -353,3 +356,18 @@ func race_colours():
  var layers=p.designs.duplicate()
  layers["4-%d"%p.equip[4]]=[spec[3]+"ff",spec[4]+"ff",spec[5],R.EMPTY_GRID]
  return layers
+
+func claim_all():
+ if locked: return false
+ refresh_day(today())
+ var previous=p.duplicate(true)
+ for id in R.MISSIONS:
+  if mission_complete(id) and id not in p.claimed:
+   p.claimed.append(id)
+   p.coins+=R.MISSIONS[id].reward
+ for i in 3:
+  if daily_done(i) and not (int(p.daily_mask)&(1<<i)):
+   credit_daily(i)
+ p.coins+=int(p.streak_bank)
+ p.streak_bank=0
+ return commit_change(previous)

@@ -15,7 +15,7 @@
 
 ## Giocare online
 
-Il pulsante **Gioca online** sul [sito](https://gamefb-bike-ten.vercel.app/) è in preparazione. Quando sarà attivo, aprilo con un browser che supporti WebAssembly e WebGL 2, attendi il caricamento e premi **Gioca**. Se il gioco rallenta, prova a ridurre la qualità nelle impostazioni.
+Il pulsante **Gioca online** sul [sito](https://gamefb-bike-ten.vercel.app/) è in preparazione. Quando sarà attivo, aprilo con un browser che supporti WebAssembly e WebGL 2, attendi il caricamento e premi **Avventura**. Se il gioco rallenta, prova a ridurre la qualità nelle impostazioni.
 
 Su **Android** tieni il telefono in verticale. Scorri a destra o sinistra per cambiare corsia, in alto per saltare e in basso per abbassarti. Puoi [generare l’APK firmato su Linux](docs/DEVELOPMENT.md#android). Il download pubblico rimane disattivato finché non viene configurato un URL. Per installare la tua build, trasferisci `builds/android/FB-Bike.apk` sul telefono ARM64 e aprilo dal gestore file. Su **macOS** puoi avviare il progetto direttamente da Godot.
 
@@ -118,7 +118,7 @@ Dal secondo tentativo dopo un arrivo valido, il ciclista azzurro ripete la tua m
 
 ## Missioni
 
-Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le frecce scorrono cinque livelli da sei sfide ciascuno. Puoi completare le 30 missioni in qualsiasi ordine. Se hai premi disponibili si apre la prima pagina con un premio da riscuotere.
+Apri **Carriera → Missioni**. Le frecce scorrono cinque livelli da sei sfide ciascuno. Puoi completare le 30 missioni in qualsiasi ordine. Se hai premi disponibili si apre la prima pagina con un premio da riscuotere.
 
 | Livello | Esempio | Premio per missione |
 | --- | --- | --- |
@@ -219,3 +219,5 @@ Nel Giro si apre una tappa al giorno da lunedì. I risultati contano per tutte l
 Carriera → Bacheca raccoglie 12 maglie, incluse Aurora per la serie di sette giorni e quattro edizioni per i primi quattro Giri vinti. La divisa speciale cambia solo la grafica. Usa divisa normale ripristina il disegno originale.
 
 In Avventura le sfide a tempo premiano monete, file senza protezione, velocità, discese pulite e tenuta della corsia in volo. Una serie di successi moltiplica i 20 XP fino a ×5. Se fallisci conservi gli XP già guadagnati.
+
+Dalla home apri Avventura o A tempo, controlla Oggi e Giro oppure entra in Carriera per statistiche, obiettivi e Bacheca. Quando hai premi disponibili, Ritira tutto riscuote insieme missioni permanenti, giornaliere e serie.

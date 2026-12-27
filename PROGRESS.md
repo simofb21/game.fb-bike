@@ -303,3 +303,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Cinque sfide in Avventura con combo XP fino a ×5. Controllati incremento e interruzione, simulazione di dieci minuti senza incidenti sulla linea delle monete.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Home e riscossione unica 1.1.0
+
+- 21.757 verifiche, incluse due riscossioni consecutive. Ispezione grafica 960×540 e 360×640 di home, carriera, Giro, serie, giornaliere, bacheca, cronometro e fantasma sintetico.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

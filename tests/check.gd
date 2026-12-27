@@ -14,6 +14,14 @@ func idle():
  r.next=1e9
  return r
 func _initialize():
+ var all_rewards=Profile.new(true)
+ all_rewards.refresh_day(Profile.today())
+ all_rewards.p.daily_a=5000
+ all_rewards.p.streak_bank=100
+ all_rewards.claim_all()
+ var paid_balance=all_rewards.p.coins
+ all_rewards.claim_all()
+ check(paid_balance==100199 and all_rewards.p.coins==paid_balance,"claim all once")
  var sprint=Race.new()
  sprint.begin_task(0,20.)
  sprint.pickups=30

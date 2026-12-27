@@ -103,6 +103,22 @@ func launch():
   game.home()
   await create_timer(1.).timeout
   await capture("review-home-en")
+  game.p.settings[0]=0
+  root.size=Vector2i(360,640)
+  await create_timer(.5).timeout
+  game.home()
+  await process_frame
+  await capture("review-portrait")
+  for page in ["career","tour","trials","daily","trophies","streak_page"]:
+   game.call(page)
+   await process_frame
+   await capture("review-"+page)
+  game.p.records["0"]=1.
+  game.p.ghosts["0"]=[0,0,0,420,120,0,650,160,0]
+  game.start(0)
+  game.set_process(false)
+  game.process_scene(.18)
+  await capture("review-ghost")
   quit()
   return
  await capture("home")
