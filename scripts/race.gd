@@ -18,6 +18,10 @@ var drink=0.
 var distance_reward=0
 var reward_until=0.
 var coins=0
+var pickups=0
+var hurdles=0
+var exposed=0.
+var longest_exposed=0.
 var bonuses=0
 var danger_coins=0
 var lane=0
@@ -325,6 +329,7 @@ func tick(dt):
    if o.air!=(height>2.): continue
    if k==15:
     coins+=gold_multiplier()
+    pickups+=1
     if ride_event=="@danger_zone": danger_coins+=1
     events.append(-1)
    else: collect(k-16)
@@ -335,13 +340,20 @@ func tick(dt):
      tutorial=false
      next=meters+33
    continue
-  if k in [7,8,11,12] and height>.48: continue
+  if k in [7,8,11,12] and height>.48:
+   if not o.has("cleared"):
+    hurdles+=1
+    o.cleared=true
+   continue
   if k in [13,14] and (auto_tuck or low>0 or is_same(previous_passage,o)):
    # Keep a successful duck only while this obstacle overlaps the rider.
    passage=o
    low=0.
    continue
   end=TYPES[k]
+ if not tutorial:
+  exposed=0. if power in [2,4] or grace>0 else exposed+dt
+  longest_exposed=maxf(longest_exposed,exposed)
  if energy<=0:
   watts=0.
   speed=0.

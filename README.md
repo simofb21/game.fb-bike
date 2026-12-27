@@ -209,3 +209,5 @@ Questa nuova versione riprende il gioco creato per fb-bike.it durante il terzo a
 ### Carriera
 
 Ogni 10 m di carriera valgono 1 XP, anche nei vecchi salvataggi. Ogni bonus vale 5 XP e ogni arrivo a tempo 75 XP in più. Ogni 400 XP si sale di livello, fino a Leggenda al livello 100.
+
+Ogni giorno trovi tre missioni in Carriera → Oggi. Ritira i premi prima della mezzanotte locale. Completando la riscossione ottieni 150 XP extra. Contano le singole monete, senza moltiplicatori.

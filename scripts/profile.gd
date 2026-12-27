@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -165,6 +165,7 @@ func claim_mission(id):
 
 func finish(r):
  var news=[]
+ advance_daily(r,today())
  p.bonus_xp+=r.bonuses*5+int(r.route>=0)*75
  p.runs+=1
  p.total+=r.meters
@@ -216,3 +217,43 @@ func rank_name():
  for threshold in [10,20,30,40,50,75,100]:
   if level()>=threshold: tier+=1
  return titles[tier][p.settings[0]]
+
+const DAILY_KEYS=["daily_a","daily_b","daily_c"]
+const PRIZES=[100,200,350]
+const DAILY=[
+ ["Metri totali","Total metres",3000],["Monete raccolte","Coin pickups",100],
+ ["Bonus raccolti","Power-ups",14],["Ostacoli saltati","Jumped hazards",15],
+ ["Secondi senza scudi di fila","Seconds without shields in a row",180],
+ ["Metri in una corsa","Metres in one ride",3200]]
+
+static func today():
+ return int(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system())/86400)
+
+func refresh_day(day):
+ if day<=p.day: return
+ p.day=day
+ p.daily_mask=0
+ for key in DAILY_KEYS: p[key]=0
+
+func task(i):
+ return 2*i+((int(p.day)>>i)&1)
+
+func daily_done(i):
+ return p[DAILY_KEYS[i]]>=DAILY[task(i)][2]
+
+func advance_daily(r,day):
+ refresh_day(day)
+ var values=[r.meters,r.pickups,r.bonuses,r.hurdles,r.longest_exposed,r.meters]
+ for i in 3:
+  var key=DAILY_KEYS[i]
+  var value=values[task(i)]
+  p[key]=minf(DAILY[task(i)][2],maxf(p[key],value) if i==2 else p[key]+value)
+
+func take_daily(i,day):
+ refresh_day(day)
+ if locked or i<0 or i>2 or not daily_done(i) or int(p.daily_mask)&(1<<i): return false
+ var previous=p.duplicate(true)
+ p.daily_mask=int(p.daily_mask)|(1<<i)
+ p.coins+=PRIZES[i]
+ if p.daily_mask==7: p.bonus_xp+=150
+ return commit_change(previous)

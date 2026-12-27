@@ -278,3 +278,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - 100 livelli e otto titoli, XP retroattivi sulla distanza. Controllati passaggio al livello 10 e limite a 100.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Missioni giornaliere
+
+- Tre obiettivi ruotano in base al calendario locale. Testati premi singoli, tris e cambio giorno. La data dipende dal dispositivo offline.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

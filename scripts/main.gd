@@ -1388,6 +1388,7 @@ func draw_ghost(dt):
  ghost.animate(dt,race.speed,0.,0.,false,false)
 
 func career():
+ profile.refresh_day(Profile.today())
  board(tr2("CARRIERA","CAREER"))
  rect(22,96,676,148,"152536")
  dash("Lv. %d    %s"%[profile.level(),profile.rank_name()],44,104,550,58,32,display_face)
@@ -1397,5 +1398,34 @@ func career():
  label(tr2("10 m = 1 XP     •     Bonus +5     •     Crono +75","10 m = 1 XP     •     Pickups +5     •     Finish +75"),44,190,624,42,20,MUTED)
  button(mission_title(),22,265,330,92,missions,available_rewards()>0)
  button("@goals",368,265,330,92,goals)
+ button(daily_name(),22,373,330,90,daily)
  button("@statistics",22,585,330,90,stats)
  button("@shop",368,585,330,90,shop)
+
+func daily_name():
+ var done=0
+ for i in 3: done+=int(profile.daily_done(i))
+ return tr2("Oggi","Today")+"    %d / 3"%done
+
+func daily():
+ profile.refresh_day(Profile.today())
+ board(daily_name(),career)
+ label(tr2("Riscuoti tutti e tre i premi per +150 XP","Claim all three rewards for +150 XP"),25,87,670,52,24,ACCENT)
+ for i in 3:
+  var y=156+i*116
+  var spec=Profile.DAILY[profile.task(i)]
+  var value=p[Profile.DAILY_KEYS[i]]
+  rect(22,y,676,105)
+  label(spec[p.settings[0]],38,y+4,450,42,21)
+  label("%d / %d    •    +%d FB"%[value,spec[2],Profile.PRIZES[i]],38,y+45,420,38,19,MUTED)
+  rect(38,y+89,400,5,"384557")
+  rect(38,y+89,400*value/spec[2],5,ACCENT)
+  if int(p.daily_mask)&(1<<i): label("@claimed",478,y+26,205,51,21,ACCENT)
+  elif profile.daily_done(i): button("@claim",470,y+18,208,69,claim_day.bind(i),true)
+  else: label("@in_progress",478,y+26,205,51,20,MUTED)
+ label(tr2("Nuove missioni a mezzanotte locale","New missions at local midnight"),26,520,660,55,21,MUTED)
+ button(tr2("Avventura","Adventure"),24,605,672,83,start,true)
+
+func claim_day(i):
+ profile.take_daily(i,Profile.today())
+ daily()

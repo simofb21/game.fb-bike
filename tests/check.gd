@@ -14,6 +14,16 @@ func idle():
  r.next=1e9
  return r
 func _initialize():
+ var dailies=Profile.new(true)
+ var ride_today=Race.new()
+ ride_today.meters=3400
+ ride_today.bonuses=15
+ ride_today.longest_exposed=181
+ dailies.advance_daily(ride_today,20000)
+ for slot in 3: check(dailies.take_daily(slot,20000) and not dailies.take_daily(slot,20000),"daily paid once")
+ check(dailies.p.bonus_xp==150,"daily set bonus")
+ dailies.refresh_day(20001)
+ check(dailies.p.daily_mask==0 and not dailies.daily_done(0),"daily reset")
  var career=Profile.new(true)
  career.p.total=36000
  check(career.level()==10 and career.rank_name()=="Esordiente","distance grants legacy levels")
