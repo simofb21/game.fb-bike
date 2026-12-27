@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"records":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -45,6 +45,13 @@ func read_save():
   for i in 10:
    var best=raw.records.get(str(i))
    if typeof(best)==TYPE_FLOAT and best>0 and best<3600: p.records[str(i)]=best
+ if raw.get("ghosts") is Dictionary:
+  for key in p.records:
+   var samples=raw.ghosts.get(key)
+   if not samples is Array or samples.size()<6 or samples.size()>108003: continue
+   if samples.size()!=3*(ceili(p.records[key]*10.-1e-7)+1): continue
+   if samples.all(func(v):return typeof(v)==TYPE_FLOAT and absf(v)<=200001):
+    p.ghosts[key]=samples
  p.best_coins=maxi(p.best_coins,p.last_coins)
  for i in 5:
   if not owned(i,p.equip[i]): p.equip[i]=0
@@ -190,6 +197,8 @@ func trial_result(r):
  if r.end!="finish" or not unlocked(r.route) or r.meters<r.length_m: return false
  var key=str(r.route)
  var improved=r.time<p.records.get(key,INF)
- if improved: p.records[key]=r.time
+ if improved:
+  p.records[key]=r.time
+  p.ghosts[key]=r.trace.duplicate()
  finish(r)
  return improved

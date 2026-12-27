@@ -268,3 +268,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - 21.701 verifiche. Con assetto da crono e gel tutte le soglie superate, 41,41–128,09 s. Senza gel oltre il limite nelle ultime quattro. Prova a 90 passi al secondo, nessuna ricompensa per ritiri o incidenti.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Fantasma personale
+
+- 21.723 controlli. Dieci campioni al secondo con interpolazione, traccia distinta per percorso. Test di arrivo, riproduzione e ritiro. La sagoma usa la bici attuale e la pedalata è indicativa.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

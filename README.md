@@ -114,6 +114,8 @@ La corsia delle monete resta praticabile durante gli eventi.
 
 Dieci percorsi con pendenze legate alla distanza e ostacoli ripetibili. La difficoltà resta costante. Segui le monete per la linea sicura oppure resta sulla corsia del gel e rientra appena lo prendi. Arriva sotto il limite per aprire il tracciato successivo. Incidenti, esaurimento e ritiri annullano il tentativo e i relativi guadagni.
 
+Dal secondo tentativo dopo un arrivo valido, il ciclista azzurro ripete la tua miglior traiettoria. Il distacco positivo in metri indica che sei davanti. Il fantasma non può urtarti. La sagoma usa la configurazione attuale.
+
 ## Missioni
 
 Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le frecce scorrono cinque livelli da sei sfide ciascuno. Puoi completare le 30 missioni in qualsiasi ordine. Se hai premi disponibili si apre la prima pagina con un premio da riscuotere.

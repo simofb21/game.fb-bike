@@ -684,6 +684,17 @@ func scene_test():
  for k in 22:
   var n=main.world.model(k)
   n.queue_free()
+ main.trials()
+ main.p.records["0"]=.2
+ main.p.ghosts["0"]=[0,0,0,110,0,0,220,0,0]
+ main.start(0)
+ main.process_scene(.05)
+ check(main.ghost.visible and main.event_text.visible,"ghost playback")
+ main.pause()
+ main.finish()
+ check(main.ghost==null and main.p.records["0"]==.2,"ghost survives withdrawal")
+ main.p.records.clear()
+ main.p.ghosts.clear()
  main.teach()
  main.race.rng.seed=1234
  for act in [1,2,3]:
@@ -925,5 +936,8 @@ func test_routes():
   print("Trial ",i," ",r.end," ",r.time)
   check(r.pace==1. and r.end=="finish" and r.time<Race.ROUTES[i][2],"qualifying route "+str(i))
   check(f.trial_result(r),"store best")
+  var trace=f.p.ghosts[str(i)]
+  check(absf(Race.replay(trace,r.time,r.time).x-r.length_m)<.02,"ghost finish")
+  check(trace.size()==3*(ceili(r.time*10.)+1),"ghost samples")
   r.end="car"
   check(not f.trial_result(r),"void crash")

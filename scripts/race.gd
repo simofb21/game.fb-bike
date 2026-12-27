@@ -58,6 +58,20 @@ const ROUTES=[
 var route=-1
 var length_m=0.
 var reserve_time=0.
+# Ten samples per second, in centimetres. The final interval can be shorter.
+var trace=[0,0,0]
+func record_position():
+ trace.append(roundi(meters*100.))
+ trace.append(roundi(x*100.))
+ trace.append(roundi(height*100.))
+
+static func replay(samples,best,seconds):
+ var at=clampf(seconds,0.,best)
+ var i=mini(floori(at*10.),samples.size()/3-2)
+ var weight=clampf((at-i*.1)/maxf(.00001,minf(.1,best-i*.1)),0.,1.)
+ var j=3*i
+ return Vector3(samples[j],samples[j+1],samples[j+2]).lerp(Vector3(samples[j+3],samples[j+4],samples[j+5]),weight)*.01
+
 func configure(i):
  route=i
  length_m=ROUTES[i][1]
@@ -336,6 +350,7 @@ func tick(dt):
   time-=(meters-length_m)*3.6/maxf(speed,.01)
   meters=length_m
   end="finish"
+ if route>=0 and (end=="finish" or time+1e-8>=trace.size()/3*.1): record_position()
  if end!="": stop_event()
 func depth(o):
  var delta=o.d-meters

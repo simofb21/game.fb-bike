@@ -10,6 +10,7 @@ var p
 var sound=preload("sound.gd").new()
 var world=World.new()
 var rider
+var ghost
 var cam=Camera3D.new()
 var sun=DirectionalLight3D.new()
 var studio=preload("studio.gd").new()
@@ -141,6 +142,9 @@ func preview(e):
   rider.phase=-1.24 if not closeup else (-.17 if category==0 else .54)
   rider.animate(0,0,0,0,false,false)
 func clear(s):
+ if ghost and s not in ["ride","pause","fall"]:
+  ghost.queue_free()
+  ghost=null
  if s not in ["ride","over","pause","fall"]:
   slow_frames=0
   if reduced_ride:
@@ -308,7 +312,9 @@ func start(course=-1):
  mission_queue.clear()
  mission_until=0.
  race.tutorial=p.first and course<0
- if course>=0: race.configure(course)
+ if course>=0:
+  race.configure(course)
+  if p.ghosts.has(str(course)): create_ghost()
  race.equip(p.equip)
  preview(p.equip)
  tuck=1. if race.tucked else 0.
@@ -382,6 +388,10 @@ func update_hud():
  if r.route>=0:
   hud[3].text="%.2f s    %d m"%[r.time,ceili(r.length_m-r.meters)]
   hud[4].text="%s    < %d s"%[Race.ROUTES[r.route][0],Race.ROUTES[r.route][2]]
+ if ghost:
+  event_banner.visible=true
+  event_text.visible=true
+  event_text.text=tr2("Fantasma","Ghost")+"   %+.1f m  •  %.2f s"%[r.meters-ghost_position().x,p.records[str(r.route)]]
  if hud.size()>6:
   if not r.tutorial: skip()
   else:
@@ -577,6 +587,7 @@ func draw_ride(dt,grade):
  var pitch=road_pitch(grade)
  world.set_tilt(pitch)
  world.draw(r,dt)
+ if ghost: draw_ghost(dt)
  rider.position=Vector3(r.x,r.height,0).rotated(Vector3.RIGHT,pitch)
  rider.rotation.x=pitch
  tuck=move_toward(tuck,1. if r.tucked else 0.,dt*10)
@@ -1344,3 +1355,28 @@ func trial_over():
  if profile.unlocked(i+1): button(tr2("Continua","Continue")+"   ›   "+Race.ROUTES[i+1][0],35,478,650,80,start.bind(i+1),true)
  button("@retry",35,582,313,84,start.bind(i))
  button(tr2("Percorsi","Courses"),372,582,313,84,trials.bind(i/5))
+
+func create_ghost():
+ ghost=Rider.new()
+ world.add_child(ghost)
+ ghost.setup(p.equip,p.look,false,p.designs,false)
+ ghost.batch_bike()
+ var ice=StandardMaterial3D.new()
+ ice.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ ice.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ ice.albedo_color=Color(.19,.89,1.,.29)
+ for part in ghost.find_children("*","GeometryInstance3D",true,false):
+  part.material_override=ice
+  part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func ghost_position():
+ var key=str(race.route)
+ return Race.replay(p.ghosts[key],p.records[key],race.time)
+
+func draw_ghost(dt):
+ var sample=ghost_position()
+ var lead=sample.x-race.meters
+ ghost.visible=lead> -2. and lead<95. and race.time<=p.records[str(race.route)]
+ if not ghost.visible: return
+ ghost.position=world.point(sample.x,race.meters,sample.y)+Vector3.UP*sample.z
+ ghost.animate(dt,race.speed,0.,0.,false,false)
