@@ -97,9 +97,17 @@ func _ready():
  resize_screen()
  home()
 func adapt_ride(dt):
- if reduced_ride or p.settings[1]==0 or (p.settings[1]==2 and not OS.has_feature("android")): return
- slow_frames=slow_frames+1 if dt>.035 else maxi(0,slow_frames-1)
- if slow_frames>=6:
+ if p.settings[1]!=1: return
+ if reduced_ride:
+  slow_frames=slow_frames+1 if dt<.035 else 0
+  if slow_frames>=150:
+   slow_frames=0
+   reduced_ride=false
+   quality()
+  return
+ slow_frames=slow_frames+1 if dt>.042 else maxi(0,slow_frames-1)
+ if slow_frames>=30:
+  slow_frames=0
   reduced_ride=true
   quality()
 func quality():
@@ -110,7 +118,7 @@ func quality():
  var light_render=OS.has_feature("android") or (OS.has_feature("web") and (q<2 or state=="look"))
  if OS.has_feature("web") or OS.has_feature("android"):
   var pixels=maxf(1.,float(get_window().size.x)*get_window().size.y)
-  scale_3d=minf(scale_3d,sqrt([210000.,410000.,920000.][q]/pixels))
+  scale_3d=minf([.68,.92,1.][q],sqrt([380000.,850000.,1500000.][q]/pixels))
 
  viewport.scaling_3d_scale=scale_3d
  sun.shadow_enabled=q==2 and not light_render
@@ -412,6 +420,7 @@ func _notification(what):
   home_pointer=-1
   if pause_on_blur: pause()
  if what==NOTIFICATION_OS_MEMORY_WARNING and is_node_ready():
+  slow_frames=0
   reduced_ride=true
   quality()
   world.release_idle_models()

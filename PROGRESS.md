@@ -247,3 +247,9 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - La bici configurata resta ferma. Il trascinamento orizzontale sull’anteprima permette di girarle intorno a 360° con il mouse o il dito. Al rilascio l’angolo rimane invariato. Il gesto esclude le barre dei comandi e ignora eventi duplicati del mouse durante il tocco.
 - Godot 4.7 Compatibility, tools/test.sh con 21.644 verifiche superate, inclusi trascinamento in entrambe le direzioni, rilascio e area inattiva. Controllo grafico a 1280×720 e 360×640. Aumentato il margine sotto la ruota nella vista posteriore desktop. Touch simulato, senza prova su telefono fisico.
 - tools/package-web.sh completato, APK Android ARM64 1.0.2 (codice 3) firmato e verificato.
+
+## Ritmo di gara, oro e qualità mobile 1.0.3
+
+- Scorrimento fino a 1,875× al minuto e 2,75× a tre minuti, con limite di 35 m/s. Le file continuano ad avvicinarsi verso 26–28 m e richiedono cambi più frequenti. Febbre dell’oro segue i minuti di gara con ×6, ×12, ×18 e così via.
+- Android e web hanno limiti di 380 mila, 850 mila e 1,5 milioni di pixel 3D. La qualità media recupera dopo 150 fotogrammi stabili. Alta resta selezionata anche in caso di rallentamenti, salvo avviso di memoria.
+- Godot 4.7 Compatibility, tools/test.sh con 21.655 verifiche superate, incluse 10.003 file e curva fino a 20 minuti. tools/package-web.sh completato. APK ARM64 1.0.3 codice 4 firmato e verificato. Socket locali di Godot bloccati nella sandbox durante l’esportazione. Nessuna prova su telefono fisico, restano da misurare fluidità e temperatura e da valutare la difficoltà con giocatori reali.

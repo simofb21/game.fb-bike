@@ -57,10 +57,16 @@ static func grade(seconds):
   -.09*(smoothstep(48.,51.,phase)-smoothstep(57.,60.,phase))
 
 static func progression(seconds):
- return clampf(seconds/R.PROGRESSION_SECONDS,0.,1.)
+ # Front-load the acceleration, then keep tightening the course.
+ var t=clampf(seconds/R.PROGRESSION_SECONDS,0.,1.)
+ return 2.*t/(1.+t)
+
+static func course_pressure(seconds):
+ var overtime=maxf(0.,seconds-R.PROGRESSION_SECONDS)
+ return .8*progression(seconds)+.2*overtime/(overtime+150.)
 
 func gold_multiplier():
- return 60*(1+floori((time+.0000001)/60.)) if ride_event=="@gold_rush" else 1
+ return 6*(1+floori((time+.0000001)/60.)) if ride_event=="@gold_rush" else 1
 
 func pedal(dt,slope):
  var v=speed/3.6
@@ -137,10 +143,10 @@ func update_event():
 
 func generate():
  while next<meters+145:
-  var difficulty=progression(time)
+  var difficulty=course_pressure(time)
   # The indicated opening moves at most one lane, including at maximum pace.
   var safe=safe_lane
-  if rng.randf()<.58+.35*difficulty:
+  if rng.randf()<.60+.38*difficulty:
    safe=0 if safe_lane!=0 else (-1 if rng.randi()%2==0 else 1)
   var side=wrapi(safe+(1 if rng.randi()%2 else -1),-1,2)
   var kind=rng.randi_range(0,14)
@@ -155,7 +161,7 @@ func generate():
   var other=-safe-side
   if waves==0 or waves%7==2:
    add(21,other,next)
-  elif rng.randf()<.40+.60*difficulty:
+  elif rng.randf()<.42+.58*difficulty:
    add(rng.randi_range(7,14),other,next)
   add(15,safe,next-8)
   items.back().other=other
@@ -177,7 +183,7 @@ func generate():
    missed_supply=b>1
    add(16+b,safe,next-3)
   waves+=1
-  next+=(35. if waves<=3 else lerpf(39.,27.,difficulty))+rng.randf()*2.
+  next+=(35. if waves<=3 else lerpf(35.,26.,difficulty))+rng.randf()*2.
 func collect(b):
  bonuses+=1
  events.append(b)

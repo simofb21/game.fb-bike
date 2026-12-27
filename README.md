@@ -65,7 +65,7 @@ La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle im
 
 ## Una corsa senza traguardo
 
-Il tachimetro mostra la velocità fisica della bici. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 36,3 km/h a 245 W, con la configurazione da crono di riferimento circa 40,9 km/h agli stessi watt. In discesa puoi superare i 50 km/h anche senza pedalare. Sotto il 60% di riserva perdi gradualmente potenza. A zero ti fermi. Nei primi tre minuti lo scorrimento accelera da 1× a 2,3× e gli ostacoli si avvicinano. Ogni minuto, dal secondo 36, una salita offre 12 secondi di respiro prima della discesa. I comandi e i bonus seguono il tempo reale.
+Il tachimetro mostra la velocità fisica della bici. A fianco trovi la potenza simulata ai pedali in watt e la pendenza. Con la bici base, a regime, in pianura raggiungi circa 36,3 km/h a 245 W, con la configurazione da crono di riferimento circa 40,9 km/h agli stessi watt. In discesa puoi superare i 50 km/h anche senza pedalare. Sotto il 60% di riserva perdi gradualmente potenza. A zero ti fermi. Nei primi tre minuti lo scorrimento accelera da 1× a 2,75×, entro un limite di sicurezza. Anche dopo il terzo minuto gli ostacoli si avvicinano e aumentano le file con due corsie occupate. Ogni minuto, dal secondo 36, una salita offre 12 secondi di respiro prima della discesa. I comandi e i bonus seguono il tempo reale.
 
 - **Cambia corsia** per superare ciclisti, auto, furgoni e camion.
 - **Dossi gialli e neri** — passandoci sopra perdi il 28% della velocità e poi torni ad accelerare. Puoi evitarli o saltarli.
@@ -105,7 +105,7 @@ Dal 500° metro trovi un rombo sulla strada ogni 750 m circa. Passaci sopra per 
 
 | Evento | Durata | Effetto |
 | --- | ---: | --- |
-| **Febbre dell’oro** | 15 s | Il rombo dorato × moltiplica ogni moneta per 60 nel primo minuto, 120 nel secondo, 180 nel terzo e così via. Il valore cambia anche durante il bonus. |
+| **Febbre dell’oro** | 15 s | Il rombo dorato × moltiplica ogni moneta per 6 nel primo minuto, 12 nel secondo, 18 nel terzo e così via. Il valore cambia anche durante il bonus. |
 | **Zona pericolosa** | 15 s | Il rombo rosso ! accelera lo scorrimento del 12%. Due monete aggiuntive per gruppo e un cono fuori dalla corsia delle monete, salvo all’uscita di un passaggio basso. |
 
 La corsia delle monete resta praticabile durante gli eventi.

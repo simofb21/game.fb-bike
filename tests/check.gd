@@ -16,7 +16,7 @@ func idle():
 func _initialize():
  var r=idle()
  r.tick(.01)
- check(absf(r.meters-r.speed/360)<.00001 and r.energy<100,"integral")
+ check(absf(r.meters-r.speed*r.pace/360)<.00001 and r.energy<100,"integral")
  var launch=idle()
  for i in 120: launch.tick(1./60)
  print("launch 2s: ",launch.meters," m")
@@ -250,7 +250,10 @@ func test_ride_events():
   gold.time=second
   gold.add(15,0,gold.meters)
   gold.tick(.001)
- check(gold.coins==181,"live gold multiplier and expiry")
+ check(gold.coins==19,"live gold multiplier and expiry")
+ gold.time=120.
+ gold.start_event("@gold_rush")
+ check(gold.gold_multiplier()==18,"third minute gold")
  var reward=idle()
  reward.meters=999.99
  reward.tick(.01)
@@ -348,6 +351,12 @@ func test_missions():
  file.close()
 
 func test_physics():
+ var pressure=0.
+ for seconds in [30.,60.,120.,180.,300.,600.,1200.]:
+  var current=Race.course_pressure(seconds)
+  check(current>pressure and current<=1.,"course keeps tightening")
+  pressure=current
+ check(Race.progression(60.)>=.5,"first minute acceleration")
  var fast=idle()
  fast.meters=3600.
  fast.time=180.
@@ -684,8 +693,15 @@ func scene_test():
  main.start()
  check(main.tuck==0. and not main.race.tucked,"manual tuck restored")
  main.p.settings[1]=1
+ main.reduced_ride=false
+ main.slow_frames=0
+ main.quality()
  for i in 6: main.adapt_ride(.11)
+ check(main.world.quality==1,"ignore short stalls")
+ for i in 24: main.adapt_ride(.11)
  check(main.world.quality==0 and main.p.settings[1]==1,"slow ride keeps quality preference")
+ for i in 150: main.adapt_ride(1./30.)
+ check(main.world.quality==1,"restore after stable frames")
  check(main.race.coins==0 and main.race.meters==0,"restart")
  main.p.settings[0]=0
  check(main.t("@water_bottle")=="Borraccia","italiano")
