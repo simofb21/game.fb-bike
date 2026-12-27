@@ -48,7 +48,42 @@ var rest_until=0.
 var tutorial=false
 var step=0
 var rng=RandomNumberGenerator.new()
+# Name, metres, qualifying seconds, climb, descent and repeats.
+const ROUTES=[
+ ["Riviera",600,63,.025,.04,1],["Colli",750,76,.035,.05,2],
+ ["Pineta",900,89,.045,.055,2],["Valle Bianca",1050,101,.05,.065,1],
+ ["Lago",1200,113,.035,.05,3],["Notturna",1350,124,.055,.07,2],
+ ["Passo Alto",1500,136,.065,.08,2],["Dolomiti",1650,145,.07,.085,3],
+ ["Ghiacciaio",1800,156,.075,.09,2],["Cima FB",2000,170,.08,.09,4]]
+var route=-1
+var length_m=0.
+var reserve_time=0.
+func configure(i):
+ route=i
+ length_m=ROUTES[i][1]
+ rng.seed=8027+i
+
+func slope_now():
+ if route<0: return 0. if tutorial else grade(time)
+ var spec=ROUTES[route]
+ var u=fposmod(meters/length_m*spec[5],1.)
+ return spec[3]*(smoothstep(.1,.18,u)-smoothstep(.39,.47,u))-spec[4]*(smoothstep(.5,.58,u)-smoothstep(.83,.91,u))
+
+func generate_trial():
+ while next<minf(length_m-7.,meters+145.):
+  var side=safe_lane
+  safe_lane=(-1 if rng.randi()%2 else 1) if side==0 else 0
+  add(rng.randi_range(7,12),side,next)
+  add(rng.randi_range(7,12),-side-safe_lane,next)
+  # A visible gel before the turn invites a faster, riskier line.
+  if waves%2==1: add(17,side,next-16.)
+  if waves%4==0: add(16,safe_lane,next-3.)
+  for j in 5: add(15,safe_lane,next-8.+3*j)
+  waves+=1
+  next+=34.
+
 func scenery():
+ if route>=0: return [0,1,4,3,0,5,2,2,3,2][route]+meters/length_m*1.6
  return floor(time/60.)+smoothstep(54.,60.,fposmod(time,60.))
 
 static func center(d):
@@ -76,7 +111,7 @@ func pedal(dt,slope):
  var mass=70.+stats[0]
  # Estimated effort at the pedals. The GPX contains elevation but no power samples.
  var effort=lerpf(R.CRUISE_WATTS,R.CLIMB_WATTS,smoothstep(0.,.07,slope))
- if power==1: effort+=R.GEL_WATTS
+ if power==1: effort+=R.GEL_WATTS if route<0 else 650.
  var fatigue=smoothstep(0.,60.,energy)
  effort*=.36+.64*fatigue
  var coast=smoothstep(42.,60.,speed)*smoothstep(0.,.035,-slope)
@@ -96,6 +131,7 @@ func pedal(dt,slope):
  # Preserve momentum over a crest. The final reserve tapers speed even downhill.
  var limit=lerpf(R.FLAT_LIMIT,R.MAX_SPEED,smoothstep(0.,.08,-slope))
  var ceiling=minf(maxf(limit,speed),R.MAX_SPEED*clampf(energy/22.,0.,1.))
+ if route>=0 and power==1: ceiling=maxf(ceiling,68.)
  speed=clampf(speed+acceleration*3.6*dt,0.,ceiling)
 func equip(equipment):
  stats=R.stats(equipment)
@@ -207,9 +243,9 @@ func tick(dt):
  if end!="": return
  time+=dt
  if not tutorial: update_event()
- var slope=0. if tutorial else grade(time)
+ var slope=slope_now()
  pedal(dt,slope)
- var scale=1. if tutorial else lerpf(1.,R.MAX_TIME_SCALE,progression(time))
+ var scale=1. if tutorial or route>=0 else lerpf(1.,R.MAX_TIME_SCALE,progression(time))
  # Keep room for a lane change even in a boosted descent.
  pace=minf(scale,R.MAX_SCROLL/maxf(.01,speed/3.6)/R.DANGER_SCALE)
  if ride_event=="@danger_zone": pace*=R.DANGER_SCALE
@@ -220,7 +256,7 @@ func tick(dt):
  peak=maxf(peak,speed)
  var previous_meters=meters
  meters+=speed*ride_dt/3.6
- if not tutorial:
+ if not tutorial and route<0:
   var quarters=floori(meters/250.)-floori(previous_meters/250.)
   if quarters>0:
    distance_reward=50*quarters+150*(floori(meters/1000.)-floori(previous_meters/1000.))
@@ -244,8 +280,8 @@ func tick(dt):
   training_car=meters+32
  if tutorial and step>=3 and step<=5 and not items.any(func(item):return item.k>=15):
   add(12+step,lane,meters+10)
- if not tutorial:
-  generate()
+ if route>=0: generate_trial()
+ elif not tutorial: generate()
  var previous_passage=passage
  passage=null
  for i in range(items.size()-1,-1,-1):
@@ -296,6 +332,10 @@ func tick(dt):
   watts=0.
   speed=0.
   end="energy"
+ if route>=0 and meters>=length_m and end=="":
+  time-=(meters-length_m)*3.6/maxf(speed,.01)
+  meters=length_m
+  end="finish"
  if end!="": stop_event()
 func depth(o):
  var delta=o.d-meters

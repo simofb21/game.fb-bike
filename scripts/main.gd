@@ -250,6 +250,7 @@ func home():
   prev=distance
  dial.progress=clampf((p.total/1000.-prev)/(goal-prev),0.,1.)
  place(dial,0,0,660,720)
+ button(tr2("A tempo","Time trial"),660,17,162,53,trials)
  var center=HORIZONTAL_ALIGNMENT_CENTER
  rect(0,0,1280,86,"090e13e8")
  rect(0,85,1280,1,"ffffff25")
@@ -297,14 +298,17 @@ func language():
   JavaScriptBridge.eval("localStorage.setItem('fb-bike-language', '%s')"%["it","en"][p.settings[0]])
  profile.save()
  home()
-func start():
+func start(course=-1):
+ if course>=0 and not profile.unlocked(course): return
  if not world.asphalt: world.setup()
  clear("ride")
  race=Race.new()
  pending_missions=R.MISSIONS.keys().filter(func(id):return not profile.mission_complete(id))
+ if course>=0: pending_missions.clear()
  mission_queue.clear()
  mission_until=0.
- race.tutorial=p.first
+ race.tutorial=p.first and course<0
+ if course>=0: race.configure(course)
  race.equip(p.equip)
  preview(p.equip)
  tuck=1. if race.tucked else 0.
@@ -365,7 +369,7 @@ func update_hud():
   var factor=" ×%d"%r.gold_multiplier() if r.ride_event=="@gold_rush" else " +12%"
   event_text.text=t(r.ride_event)+factor+"   %d s"%ceili(r.event_until-r.time)
  hud[0].text="%d km/h"%round(r.speed)
- hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*Race.grade(r.time))]
+ hud[1].text="%d W   %+d%%"%[roundi(r.watts),roundi(100*r.slope_now())]
  hud[2].size.x=3.2*r.energy
  hud[2].color=Color("ff513a" if r.energy<22 else ("ffbc48" if r.energy<60 else ACCENT))
  hud[3].text="%d m    /    %d FB"%[r.meters,r.coins]
@@ -375,6 +379,9 @@ func update_hud():
  if r.time<r.reward_until: hud[4].text="%d m   +%d FB"%[floori(r.meters/250.)*250,r.distance_reward]
  hud[5].text=t(POWERS[r.power])+"   %.1f s"%r.left if r.power else (t("@low_energy") if r.energy<22 else (t("@speed_bump")+"   −28%" if r.bump>0 else ""))
  if r.drink>0 and not r.power: hud[5].text=t(POWERS[0])+"   +36%"
+ if r.route>=0:
+  hud[3].text="%.2f s    %d m"%[r.time,ceili(r.length_m-r.meters)]
+  hud[4].text="%s    < %d s"%[Race.ROUTES[r.route][0],Race.ROUTES[r.route][2]]
  if hud.size()>6:
   if not r.tutorial: skip()
   else:
@@ -391,6 +398,9 @@ func resume():
  clear("ride")
  build_hud()
 func finish():
+ if race.route>=0:
+  trial_over()
+  return
  race.stop_event()
  news=profile.finish(race)
  var completed=pending_missions.filter(func(id):return profile.mission_complete(id))
@@ -540,11 +550,18 @@ func process_scene(dt):
  cam.h_offset=0
  var r=race
  dt=minf(dt,.25)
- var parts=ceili(dt*90)
- for i in parts: r.tick(dt/parts)
- draw_ride(dt,Race.grade(r.time))
+ if r.route>=0:
+  r.reserve_time+=dt
+  while r.reserve_time>=1./90.:
+   r.tick(1./90.)
+   r.reserve_time-=1./90.
+ else:
+  var parts=ceili(dt*90)
+  for i in parts: r.tick(dt/parts)
+ draw_ride(dt,r.slope_now())
  update_hud()
- if r.end!="":
+ if r.end=="finish": finish()
+ elif r.end!="":
   clear("fall")
   sound.effect("impact",.68)
   if r.end=="energy": finish()
@@ -1174,6 +1191,12 @@ func panel_height():
 
 func layout_controls():
  cam.keep_aspect=Camera3D.KEEP_WIDTH if tall else Camera3D.KEEP_HEIGHT
+ if state=="board":
+  for n in ui.get_children():
+   if not n.has_meta("origin"): n.set_meta("origin",n.position)
+   var at=n.get_meta("origin")
+   n.position=at+Vector2(0 if tall else 280,(screen_h-720)*.5 if tall else 0)
+  return
  if state in ["home","ride","fall"]: return
  for n in ui.get_children():
   if not n.has_meta("desktop"):
@@ -1238,6 +1261,7 @@ func layout_controls():
   n.position=pos*factor+offset
 
 func mobile_home():
+ button(tr2("A tempo","Time trial"),450,122,245,70,trials)
  rect(0,0,720,104)
  dash("FB-BIKE",28,16,254,70,53,display_face)
  badge(286,28)
@@ -1276,3 +1300,47 @@ func mobile_hud():
   hud.append(hint)
   button("@skip_guide",178,screen_h-120,364,84,skip)
  update_hud()
+
+func tr2(it,en):
+ return it if p.settings[0]==0 else en
+
+func board(heading,leave=Callable()):
+ clear("board")
+ rect(-320,-1000,1360,3000,"080e16fa")
+ rect(22,25,6,43,ACCENT)
+ dash(heading,45,11,490,68,34,display_face)
+ button("‹  Menu",548,15,150,56,home if leave.is_null() else leave)
+
+func trials(page=0):
+ board(tr2("A TEMPO","TIME TRIAL"))
+ label(tr2("Prendi il gel e cambia corsia. Un urto annulla la prova.","Take the gel and switch lanes. A crash voids the run."),25,82,680,38,21,MUTED)
+ label(tr2("Batti il limite per aprire il percorso successivo.","Beat the target to unlock the next course."),25,119,680,38,20,ACCENT)
+ for i in range(page*5,page*5+5):
+  var row=Race.ROUTES[i]
+  var y=172+86*(i%5)
+  rect(22,y,676,78)
+  label("%02d   %s"%[i+1,row[0]],38,y+3,315,38,23)
+  label("%d m     < %d s"%[row[1],row[2]],38,y+39,305,34,18,MUTED)
+  var best=p.records.get(str(i),0.)
+  label("%.2f s"%best if best else "—",338,y,150,78,22,ACCENT)
+  if profile.unlocked(i): button(tr2("Parti","Start"),510,y+9,174,60,start.bind(i),true)
+  else: label(tr2("Bloccato","Locked"),542,y,146,78,20,MUTED)
+ button("01 – 05",23,623,327,68,trials.bind(0),page==0)
+ button("06 – 10",367,623,327,68,trials.bind(1),page==1)
+
+func trial_over():
+ var i=race.route
+ var improved=profile.trial_result(race)
+ var valid=race.end=="finish"
+ board(Race.ROUTES[i][0])
+ var result=tr2("Prova annullata","Run void")
+ if valid: result=tr2("Nuovo record","New record") if improved else tr2("Arrivo","Finish")
+ label(result,46,114,630,65,36,ACCENT if valid else "ff926b")
+ dash("%.2f s"%race.time,42,183,632,120,84,display_face)
+ label("%d / %d m     •     %s < %d s"%[race.meters,race.length_m,tr2("Limite","Target"),Race.ROUTES[i][2]],46,312,630,60,26)
+ var best=p.records.get(str(i),0.)
+ label("Record    %.2f s"%best if best else "—",46,379,620,53,24,MUTED)
+ if profile.error: label("@save_error",46,435)
+ if profile.unlocked(i+1): button(tr2("Continua","Continue")+"   ›   "+Race.ROUTES[i+1][0],35,478,650,80,start.bind(i+1),true)
+ button("@retry",35,582,313,84,start.bind(i))
+ button(tr2("Percorsi","Courses"),372,582,313,84,trials.bind(i/5))

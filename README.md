@@ -110,6 +110,10 @@ Dal 500° metro trovi un rombo sulla strada ogni 750 m circa. Passaci sopra per 
 
 La corsia delle monete resta praticabile durante gli eventi.
 
+## A tempo
+
+Dieci percorsi con pendenze legate alla distanza e ostacoli ripetibili. La difficoltà resta costante. Segui le monete per la linea sicura oppure resta sulla corsia del gel e rientra appena lo prendi. Arriva sotto il limite per aprire il tracciato successivo. Incidenti, esaurimento e ritiri annullano il tentativo e i relativi guadagni.
+
 ## Missioni
 
 Apri **Statistiche → Missioni** oppure **Obiettivi → Missioni**. Le frecce scorrono cinque livelli da sei sfide ciascuno. Puoi completare le 30 missioni in qualsiasi ordine. Se hai premi disponibili si apre la prima pagina con un premio da riscuotere.

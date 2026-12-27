@@ -263,3 +263,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Transizione sincronizzata di sei secondi tra cielo, terreno e montagne procedurali. Verificate metà transizione e neve al terzo minuto.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Dieci cronometro
+
+- 21.701 verifiche. Con assetto da crono e gel tutte le soglie superate, 41,41–128,09 s. Senza gel oltre il limite nelle ultime quattro. Prova a 90 passi al secondo, nessuna ricompensa per ritiri o incidenti.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

@@ -14,6 +14,7 @@ func idle():
  r.next=1e9
  return r
 func _initialize():
+ test_routes()
  var r=idle()
  r.tick(.01)
  check(absf(r.meters-r.speed*r.pace/360)<.00001 and r.energy<100,"integral")
@@ -649,7 +650,7 @@ func scene_test():
  for d in [0.,200.,600.,1200.,1500.]:
   main.race.meters=d
   main.race.time=d/30.
-  var grade=Race.grade(main.race.time)
+  var grade=main.race.slope_now()
   main.draw_ride(.16,grade)
   main.update_hud()
   var tangent=Vector3.FORWARD
@@ -907,3 +908,22 @@ func scene_test():
  await create_timer(.65).timeout
  print(checks," checks, ",failures," failures")
  quit(1 if failures else 0)
+
+func test_routes():
+ var f=Profile.new(true)
+ for i in 10:
+  check(f.unlocked(i) and not f.unlocked(i+1),"sequential qualification")
+  var r=Race.new()
+  r.configure(i)
+  r.equip(R.TOP_EQUIPMENT)
+  while r.end=="" and r.time<300:
+   for item in r.items:
+    if item.k in [15,17] and item.d>=r.meters:
+     if item.l!=r.lane: r.action(signi(item.l-r.lane))
+     break
+   r.tick(1./90.)
+  print("Trial ",i," ",r.end," ",r.time)
+  check(r.pace==1. and r.end=="finish" and r.time<Race.ROUTES[i][2],"qualifying route "+str(i))
+  check(f.trial_result(r),"store best")
+  r.end="car"
+  check(not f.trial_result(r),"void crash")

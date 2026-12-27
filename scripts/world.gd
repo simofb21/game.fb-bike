@@ -20,6 +20,7 @@ var fields=[]
 var last_section=null
 var last_quality=-1
 var skyline
+var finish_line
 var last_palette=-1.
 
 func setup():
@@ -40,6 +41,12 @@ func setup():
   ["#315f76","#c4d2c8","#415443","#9eaea3","#687b47","#71824d","#435e3c","#72844a","#657946","#859155","#28322d"],
   ["#172b4d","#8196b5","#273448","#526884","#3a5139","#45583c","#304b35","#566444","#47583a","#364b32","#15191e"]
  ]
+ finish_line=group(self)
+ finish_line.visible=false
+ for side in [-1,1]: box(finish_line,ACCENT,side*4.85,2.,0,.18,4.,.18)
+ for i in 16:
+  for j in 2: box(finish_line,WHITE if (i+j)%2 else DARK,(i-7.5)*.62,4.+j*.55,0,.62,.55,.18)
+ batch_rigid(finish_line)
  skyline=group(self)
  for i in range(-5,6):
   var peak=group(skyline,Vector3(i*31,0,-184-12*cos(i*6.8)))
@@ -567,6 +574,8 @@ func release_idle_models():
 
 func draw(r,dt):
  road(r.meters,r.scenery())
+ finish_line.visible=r.route>=0 and r.length_m-r.meters<120.
+ if finish_line.visible: finish_line.position=point(r.length_m,r.meters)
  # Reconcile by integer ID in linear time, including identical coin positions.
  for o in r.items:
   var z=r.depth(o)
