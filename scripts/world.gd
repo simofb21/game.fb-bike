@@ -19,6 +19,7 @@ var terrain=[]
 var fields=[]
 var last_section=null
 var last_quality=-1
+var skyline
 var last_palette=-1.
 
 func setup():
@@ -39,6 +40,12 @@ func setup():
   ["#315f76","#c4d2c8","#415443","#9eaea3","#687b47","#71824d","#435e3c","#72844a","#657946","#859155","#28322d"],
   ["#172b4d","#8196b5","#273448","#526884","#3a5139","#45583c","#304b35","#566444","#47583a","#364b32","#15191e"]
  ]
+ skyline=group(self)
+ for i in range(-5,6):
+  var peak=group(skyline,Vector3(i*31,0,-184-12*cos(i*6.8)))
+  peak.scale.y=.74+.24*sin(i*1.7)
+  shape(peak,3,"526877",Vector3.ZERO,Vector3(102,1,93))
+  shape(peak,3,"f6fbff",Vector3(0,.84,0),Vector3(43,.18,40))
  rng.seed=528
  leaves=canopy()
  distant_leaves=canopy(true)
@@ -144,13 +151,16 @@ func point(d,origin,x=0.):
 func set_tilt(angle):
  rotation.x=angle
  asphalt.set_shader_parameter("road_axis",basis.z)
-func road(m):
- var key=floori(m/2000.)
- var blend=smoothstep(0.,120.,fposmod(m,2000.))
+func road(m,phase):
+ var key=floori(phase)
+ var blend=phase-key
  if last_palette!=key+blend:
   last_palette=key+blend
   var current=posmod(key,terrain.size())
   var following=posmod(key+1,terrain.size())
+  var heights=[1.,22.,61.,78.,16.,32.]
+  skyline.scale.y=lerpf(heights[current],heights[following],blend)
+  skyline.visible=skyline.scale.y>3.
   var biome=terrain[current]
   var next_biome=terrain[following]
   asphalt.set_shader_parameter("biome_tint",Color(biome[10]).lerp(Color(next_biome[10]),blend))
@@ -556,7 +566,7 @@ func release_idle_models():
   bucket.clear()
 
 func draw(r,dt):
- road(r.meters)
+ road(r.meters,r.scenery())
  # Reconcile by integer ID in linear time, including identical coin positions.
  for o in r.items:
   var z=r.depth(o)

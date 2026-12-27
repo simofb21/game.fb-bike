@@ -97,7 +97,7 @@ La lancetta indica la velocità massima raggiunta. Il contachilometri somma le d
 
 ## Ambientazioni
 
-Il percorso cambia atmosfera a fasce di 2 km, passando tra pianura, collina, montagna, neve, foresta e notte. Nei primi 120 metri di ogni fascia si fondono gradualmente i colori di cielo, foschia, campi e asfalto.
+Il percorso cambia atmosfera ogni minuto, passando tra pianura, collina, montagna, neve, foresta e notte. Negli ultimi sei secondi di ogni minuto si fondono gradualmente i colori di cielo, foschia, campi e asfalto.
 
 ## Eventi in corsa
 

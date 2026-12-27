@@ -17,6 +17,11 @@ func _initialize():
  var r=idle()
  r.tick(.01)
  check(absf(r.meters-r.speed*r.pace/360)<.00001 and r.energy<100,"integral")
+ var scenery=idle()
+ scenery.time=57.
+ check(is_equal_approx(scenery.scenery(),.5),"smooth landscape")
+ scenery.time=180.
+ check(scenery.scenery()==3.,"snow by time")
  var launch=idle()
  for i in 120: launch.tick(1./60)
  print("launch 2s: ",launch.meters," m")

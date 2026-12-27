@@ -556,7 +556,7 @@ static func road_pitch(grade):
 
 func draw_ride(dt,grade):
  var r=race
- update_biome(r.meters)
+ update_biome(r.scenery())
  var pitch=road_pitch(grade)
  world.set_tilt(pitch)
  world.draw(r,dt)
@@ -577,10 +577,10 @@ func draw_ride(dt,grade):
  sun.basis=world.basis*studio.road_light
 
 var sky_step=-1.
-func update_biome(distance):
+func update_biome(phase):
  if world.terrain.is_empty(): return
- var segment=floori(distance/2000.)
- var blend=smoothstep(0.,120.,fposmod(distance,2000.))
+ var segment=floori(phase)
+ var blend=phase-segment
  if segment+blend==sky_step: return
  sky_step=segment+blend
  var a=world.terrain[posmod(segment,world.terrain.size())]

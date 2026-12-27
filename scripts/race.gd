@@ -48,6 +48,9 @@ var rest_until=0.
 var tutorial=false
 var step=0
 var rng=RandomNumberGenerator.new()
+func scenery():
+ return floor(time/60.)+smoothstep(54.,60.,fposmod(time,60.))
+
 static func center(d):
  return 5*sin(d*.016)+2*sin(d*.032)
 # Timed relief, with smooth transitions into the climb and descent.

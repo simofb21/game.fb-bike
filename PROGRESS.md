@@ -258,3 +258,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Soglie cumulative da 1 a 60 km. Verificati saldo invariato al rifiuto e proprietà preesistenti. Test collisione isolato dai bonus casuali.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Paesaggi a tempo
+
+- Transizione sincronizzata di sei secondi tra cielo, terreno e montagne procedurali. Verificate metà transizione e neve al terzo minuto.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
