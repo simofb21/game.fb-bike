@@ -112,7 +112,11 @@ func _initialize():
  var f=Profile.new()
  check(not f.choose(0,9),"insufficient")
  f.p.coins=1500
+ check(not f.choose(0,1) and f.p.coins==1500,"distance required")
+ f.p.total=1000
  check(f.choose(0,1) and f.choose(0,1) and f.p.coins==0,"duplicate")
+ f.p.total=0
+ check(f.choose(0,1),"keep legacy bike")
  f.p.female=true
  f.p.look[1]=2
  f.p.look[7]=3
@@ -554,10 +558,11 @@ func scene_test():
  main.catalog_scroll.scroll_vertical=250
  check(main.catalog_scroll.scroll_vertical>0,"scroll catalog")
  main.p.coins=1500
+ main.p.total=1000
  main.purchase()
  check(not main.shopping and main.p.coins==0 and main.p.equip[0]==1,"buy and fit")
  main.catalog(4)
- check(main.available==[0],"workshop lists owned items")
+ check(main.available==[0,2],"workshop lists owned items")
  main.shop()
  for c in 5:
   main.catalog(c)
@@ -674,6 +679,7 @@ func scene_test():
   var n=main.world.model(k)
   n.queue_free()
  main.teach()
+ main.race.rng.seed=1234
  for act in [1,2,3]:
   main.race.action(act)
   for i in 15: main._process(.08)
@@ -681,6 +687,8 @@ func scene_test():
  check(not main.race.tutorial and main.race.coins>0,"tutorial")
  main.pause()
  main.resume()
+ main.race.power=0
+ main.race.grace=0
  main.race.add(4,1,main.race.meters)
  for i in 20: main._process(.08)
  check(main.state=="over","over")

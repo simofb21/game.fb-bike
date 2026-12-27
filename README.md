@@ -126,6 +126,8 @@ I 30 premi valgono in totale **30.275 FB**. A fine corsa il gioco salva i progre
 
 ## Costruisci la tua bici
 
+Per acquistare le bici successive servono sia le FB Coins sia 1, 3, 6, 10, 15, 22, 32, 45 e 60 km di carriera, in ordine di catalogo. Le bici già acquistate restano disponibili.
+
 Nel **Negozio** scegli una categoria e seleziona un articolo per vedere il prezzo, il dettaglio 3D e il confronto con la tua configurazione. Il pulsante “Acquista e monta” spende le FB Coins e applica il pezzo. Gli articoli con una distanza in km si sbloccano gratis.
 
 ![Prezzi e confronto nel Negozio](promo/shop.png)

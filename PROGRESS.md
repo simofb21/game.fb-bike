@@ -253,3 +253,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Scorrimento fino a 1,875× al minuto e 2,75× a tre minuti, con limite di 35 m/s. Le file continuano ad avvicinarsi verso 26–28 m e richiedono cambi più frequenti. Febbre dell’oro segue i minuti di gara con ×6, ×12, ×18 e così via.
 - Android e web hanno limiti di 380 mila, 850 mila e 1,5 milioni di pixel 3D. La qualità media recupera dopo 150 fotogrammi stabili. Alta resta selezionata anche in caso di rallentamenti, salvo avviso di memoria.
 - Godot 4.7 Compatibility, tools/test.sh con 21.655 verifiche superate, incluse 10.003 file e curva fino a 20 minuti. tools/package-web.sh completato. APK ARM64 1.0.3 codice 4 firmato e verificato. Socket locali di Godot bloccati nella sandbox durante l’esportazione. Nessuna prova su telefono fisico, restano da misurare fluidità e temperatura e da valutare la difficoltà con giocatori reali.
+
+## Accesso alle bici
+
+- Soglie cumulative da 1 a 60 km. Verificati saldo invariato al rifiuto e proprietà preesistenti. Test collisione isolato dai bonus casuali.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

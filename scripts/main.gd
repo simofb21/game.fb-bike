@@ -750,6 +750,8 @@ func display():
   if p.equip[category]!=index: button("@equip",535,631,347,60,purchase,true)
   else: label("@equipped",539,631,340,60,22,ACCENT)
   button("@customize",900,631,348,60,open_paint,true)
+ elif category==0 and p.total<R.BIKE_KM[index]*1000:
+  label("%.2f / %d km    +    %d FB"%[p.total/1000.,R.BIKE_KM[index],price],535,630,686,60,22,"ffce57")
  elif price<0: label(t("@unlock_at")+"   %d km"%-price,535,630,686,60,21,ACCENT)
  elif price>p.coins:
   label(t("@shortfall")+"   %d FB"%(price-p.coins),535,631,380,60,21,"ffce57")

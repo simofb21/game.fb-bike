@@ -92,6 +92,7 @@ func choose(c,i):
  var previous=p.duplicate(true)
  var cost=R.PRICES[c][i]
  if not owned(c,i):
+  if c==0 and p.total<R.BIKE_KM[i]*1000: return false
   if cost<0 or cost>p.coins: return false
   p.coins-=cost
   p.owned.append("%d-%d"%[c,i])
