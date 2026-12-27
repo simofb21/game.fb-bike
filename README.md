@@ -217,3 +217,5 @@ La serie cresce completando almeno una giornaliera, con un giorno di riposo per 
 Nel Giro si apre una tappa al giorno da lunedì. I risultati contano per tutte le tappe già aperte. Recupera entro domenica e chiudi con due cronometro sotto il limite. Ogni tappa vale 75 XP e il Giro completo altri 400 XP.
 
 Carriera → Bacheca raccoglie 12 maglie, incluse Aurora per la serie di sette giorni e quattro edizioni per i primi quattro Giri vinti. La divisa speciale cambia solo la grafica. Usa divisa normale ripristina il disegno originale.
+
+In Avventura le sfide a tempo premiano monete, file senza protezione, velocità, discese pulite e tenuta della corsia in volo. Una serie di successi moltiplica i 20 XP fino a ×5. Se fallisci conservi gli XP già guadagnati.

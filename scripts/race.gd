@@ -225,6 +225,7 @@ func generate():
    add(rng.randi_range(7,14),other,next)
   add(15,safe,next-8)
   items.back().other=other
+  row_exits.append(next+4.)
   for i in range(1,5): add(15,safe,next-8+i*3)
   if ride_event!="": add_event_items(next,safe,other)
   # In the gap before the trail, with space to jump or switch lanes.
@@ -306,6 +307,7 @@ func tick(dt):
   add(12+step,lane,meters+10)
  if route>=0: generate_trial()
  elif not tutorial: generate()
+ var passed=0
  var previous_passage=passage
  passage=null
  for i in range(items.size()-1,-1,-1):
@@ -369,7 +371,56 @@ func tick(dt):
   meters=length_m
   end="finish"
  if route>=0 and (end=="finish" or time+1e-8>=trace.size()/3*.1): record_position()
+ if not tutorial and route<0: update_task(dt,passed)
  if end!="": stop_event()
 func depth(o):
  var delta=o.d-meters
  return delta+(o.rate-1)*clampf(delta,-12,32)
+
+# Challenges run on the adventure clock and never change the road RNG.
+const TASK_TARGETS=[30,5,5,10,5]
+var task_id=-1
+var task_progress=0.
+var task_until=0.
+var next_task=6.
+var row_exits=[]
+var task_lane=0
+var task_serial=0
+var task_pickups=0
+var combo=0
+var combo_xp=0
+var combo_until=0.
+
+func begin_task(id,duration):
+ task_id=id
+ task_progress=0.
+ task_pickups=pickups
+ task_lane=lane
+ task_until=time+duration
+
+func update_task(dt,passed):
+ if task_id<0:
+  if time<next_task: return
+  var phase=fposmod(time,60.)
+  if power==4 and left>=5.2: begin_task(4,5.2)
+  elif phase>=45. and phase<50.: begin_task(2 if int(time/60.)%2==0 else 3,60.-phase)
+  elif phase<18.:
+   begin_task(task_serial%2,20.)
+   task_serial+=1
+  return
+ match task_id:
+  0: task_progress=pickups-task_pickups
+  1: task_progress=0. if power in [2,4] or grace>0 else task_progress+passed
+  2: task_progress=task_progress+dt if speed>=45 else 0.
+  3: task_progress=task_progress+dt if grade(time)<0 and bump<=0 else 0.
+  4:
+   if lane!=task_lane or power!=4: task_until=time
+   else: task_progress+=dt
+ if task_progress>=TASK_TARGETS[task_id] and end=="":
+  combo=mini(5,combo+1)
+  combo_xp+=20*combo
+  combo_until=time+2.5
+ elif time<task_until and end=="": return
+ else: combo=0
+ task_id=-1
+ next_task=time+6.

@@ -326,6 +326,11 @@ func start(course=-1):
  cam.fov=46 if tall else 67
  build_hud()
 func build_hud():
+ challenge_strip=rect(18 if tall else 341,screen_h-88 if tall else 646,684 if tall else 598,58)
+ challenge_text=label("",challenge_strip.position.x,challenge_strip.position.y,challenge_strip.size.x,58,23 if tall else 20,ACCENT)
+ challenge_text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ challenge_strip.visible=false
+ challenge_text.visible=false
  if tall:
   mobile_hud()
   return
@@ -368,6 +373,7 @@ func update_mission_banner():
  if mission_text.visible: mission_text.text=t("@mission_done")%t(mission_queue.front())
 
 func update_hud():
+ show_challenge()
  update_mission_banner()
  var r=race
  event_banner.visible=r.ride_event!=""
@@ -1505,3 +1511,16 @@ func trophies(page=0):
 func wear_jersey(id,page):
  profile.wear(id)
  trophies(page)
+
+var challenge_strip
+var challenge_text
+func show_challenge():
+ var r=race
+ challenge_strip.visible=r.task_id>=0 or r.time<r.combo_until
+ challenge_text.visible=challenge_strip.visible
+ if not challenge_strip.visible: return
+ if r.task_id<0:
+  challenge_text.text="COMBO  ×%d     +%d XP"%[r.combo,20*r.combo]
+  return
+ var names=[tr2("Monete","Coins"),tr2("File senza scudo","Rows without shield"),tr2("Oltre 45 km/h","Above 45 km/h"),tr2("Discesa pulita","Clean descent"),tr2("Vola in corsia","Hold flying lane")]
+ challenge_text.text="%s   %d/%d%s   •   %d s   ×%d"%[names[r.task_id],r.task_progress,Race.TASK_TARGETS[r.task_id]," s" if r.task_id>=2 else "",ceili(r.task_until-r.time),mini(5,r.combo+1)]

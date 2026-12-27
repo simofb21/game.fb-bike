@@ -171,7 +171,7 @@ func finish(r):
  var news=[]
  advance_daily(r,today())
  advance_week(r)
- p.bonus_xp+=r.bonuses*5+int(r.route>=0)*75
+ p.bonus_xp+=r.combo_xp+r.bonuses*5+int(r.route>=0)*75
  p.climbs+=r.climbs
  p.longest=maxf(p.longest,r.time)
  p.runs+=1

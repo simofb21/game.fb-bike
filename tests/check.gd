@@ -14,6 +14,17 @@ func idle():
  r.next=1e9
  return r
 func _initialize():
+ var sprint=Race.new()
+ sprint.begin_task(0,20.)
+ sprint.pickups=30
+ sprint.update_task(.01,0)
+ sprint.begin_task(1,20.)
+ sprint.update_task(.01,5)
+ check(sprint.combo_xp==60 and sprint.combo==2,"stack challenge XP")
+ sprint.begin_task(4,5.)
+ sprint.lane=1
+ sprint.update_task(.01,0)
+ check(sprint.combo==0 and sprint.combo_xp==60,"break combo only")
  var weekly=Profile.new(true)
  weekly.refresh_day(20003)
  var stage=Race.new()

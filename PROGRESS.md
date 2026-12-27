@@ -298,3 +298,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Dodici premi indossabili, incluse quattro edizioni del Giro. Verificati blocchi e ripristino della vernice. Dopo quattro Giri si continua a guadagnare XP e vittorie.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Sfide in corsa
+
+- Cinque sfide in Avventura con combo XP fino a ×5. Controllati incremento e interruzione, simulazione di dieci minuti senza incidenti sulla linea delle monete.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
