@@ -74,8 +74,12 @@ func _initialize():
  var career=Profile.new(true)
  career.p.total=36000
  check(career.level()==10 and career.rank_name()=="Esordiente","distance grants legacy levels")
+ check(career.choose_livery(2) and not career.choose_livery(3),"level livery gate")
+ check(career.race_colours().has("0-9") and career.race_colours().has("3-4"),"matching bike and helmet")
+ check(career.choose_livery(0) and career.race_colours().is_empty(),"livery removable")
  career.p.bonus_xp=50000
  check(career.level()==100 and career.rank_name()=="Leggenda","rank cap")
+ check(career.choose_livery(6),"last livery available at level cap")
  test_routes()
  var r=idle()
  r.tick(.01)

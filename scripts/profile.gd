@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"last_active":0,"streak":0,"rest_used":0,"streak_bank":0,"best_streak":0,"week":0,"tours":0,"jersey":0,"climbs":0,"longest":0,"stages":[0,0,0,0,0,0,0],"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"last_active":0,"streak":0,"rest_used":0,"streak_bank":0,"best_streak":0,"week":0,"tours":0,"jersey":0,"livery":0,"climbs":0,"longest":0,"stages":[0,0,0,0,0,0,0],"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -351,10 +351,14 @@ func wear(id):
 
 func race_colours():
  var i=int(p.jersey)-1
- if not jersey_ready(i): return p.designs
- var spec=TROPHIES[i]
  var layers=p.designs.duplicate()
- layers["4-%d"%p.equip[4]]=[spec[3]+"ff",spec[4]+"ff",spec[5],R.EMPTY_GRID]
+ if jersey_ready(i):
+  var spec=TROPHIES[i]
+  layers["4-%d"%p.equip[4]]=[spec[3]+"ff",spec[4]+"ff",spec[5],R.EMPTY_GRID]
+ var colour=livery()
+ if not colour.is_empty():
+  for c in [0,3]:
+   layers["%d-%d"%[c,p.equip[c]]]=[colour[3]+"ff",colour[4]+"ff",colour[5],R.EMPTY_GRID]
  return layers
 
 func claim_all():
@@ -370,4 +374,24 @@ func claim_all():
    credit_daily(i)
  p.coins+=int(p.streak_bank)
  p.streak_bank=0
+ return commit_change(previous)
+
+const LIVERIES=[
+ ["Laguna","Lagoon",5,"113553","27ebce",1,4],
+ ["Magma","Magma",10,"36141b","ff6232",3,1],
+ ["Ghiaccio","Ice",20,"eefaff","2089dc",2,0],
+ ["Velodromo","Velodrome",40,"292249","fe3970",1,2],
+ ["Titanio","Titanium",50,"b1bfd0","202737",3,3],
+ ["Oro rosa","Rose gold",75,"332527","ffa38d",2,1]]
+
+func livery():
+ var i=int(p.livery)-1
+ if i<0 or i>=LIVERIES.size() or level()<LIVERIES[i][2]: return []
+ return LIVERIES[i]
+
+func choose_livery(id):
+ if locked or id<0 or id>LIVERIES.size(): return false
+ if id>0 and level()<LIVERIES[id-1][2]: return false
+ var previous=p.duplicate(true)
+ p.livery=id
  return commit_change(previous)

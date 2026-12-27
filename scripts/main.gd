@@ -130,6 +130,8 @@ func preview(e):
  rider=Rider.new()
  add_child(rider)
  var appearance=p.look.duplicate()
+ var colours=profile.livery()
+ if state in ["home","ride","look"] and not colours.is_empty(): appearance[7]=colours[6]
  rider.female=p.female
  rider.portrait=state=="look" and portrait
  rider.glasses_model=p.glasses
@@ -1342,7 +1344,7 @@ func board(heading,leave=Callable()):
  rect(-320,-1000,1360,3000,"080e16fa")
  rect(22,25,6,43,ACCENT)
  dash(heading,45,11,490,68,34,display_face)
- button("‹  Menu" if leave.is_null() else tr2("‹  Carriera","‹  Career"),548,15,150,56,home if leave.is_null() else leave)
+ button("‹  Menu" if leave.is_null() else tr2("‹  Indietro","‹  Back"),548,15,150,56,home if leave.is_null() else leave)
 
 func trials(page=0):
  board(tr2("A TEMPO","TIME TRIAL"))
@@ -1517,8 +1519,9 @@ func trophies(page=0):
   if p.jersey==i+1: label("@equipped",484,y,194,68,21,ACCENT)
   elif profile.jersey_ready(i): button("@equip",473,y+6,211,56,wear_jersey.bind(i+1,page),true)
   else: label(tr2("Bloccata","Locked"),504,y,169,68,20,MUTED)
- button(tr2("Specialità","Specialties"),23,625,326,68,trophies.bind(0),page==0)
- button(tr2("Serie e Giri","Streak and Tours"),366,625,331,68,trophies.bind(1),page==1)
+ button(tr2("Specialità","Specialties"),22,625,216,68,trophies.bind(0),page==0)
+ button(tr2("Serie e Giri","Streak and Tours"),251,625,216,68,trophies.bind(1),page==1)
+ button(tr2("Livree","Liveries"),480,625,216,68,liveries)
 
 func wear_jersey(id,page):
  profile.wear(id)
@@ -1562,3 +1565,25 @@ func mode_buttons(x,y,w,h):
   var sub=tr2("Corsa infinita","Endless ride") if i==0 else tr2("10 percorsi  •  Fantasma","10 courses  •  Ghost")
   dash(title_text,left,y+h*.09,width,h*.49,37 if tall else 30,display_face,c,HORIZONTAL_ALIGNMENT_CENTER)
   dash(sub,left,y+h*.54,width,h*.34,21 if tall else 17,text_face,c if i==0 else ACCENT,HORIZONTAL_ALIGNMENT_CENTER)
+
+func liveries():
+ board(tr2("LIVREE","LIVERIES"),trophies)
+ label(tr2("Bici, casco e lenti","Bike, helmet and lenses"),26,80,337,58,22,ACCENT)
+ button(tr2("Colori originali","Original colours"),369,78,324,58,set_livery.bind(0))
+ for i in Profile.LIVERIES.size():
+  var spec=Profile.LIVERIES[i]
+  var y=151+i*76
+  rect(23,y,674,68)
+  rect(38,y+12,49,44,spec[3])
+  for stripe in 3:
+   rect(49+stripe*11,y+17,6,34,spec[4]).rotation=.22
+  label(spec[p.settings[0]],104,y,200,68,23)
+  label("Lv. %d"%spec[2],312,y,140,68,21,MUTED)
+  if p.livery==i+1: label("@equipped",484,y,194,68,21,ACCENT)
+  elif profile.level()>=spec[2]: button("@equip",473,y+6,211,56,set_livery.bind(i+1),true)
+  else: label(tr2("Bloccata","Locked"),504,y,169,68,20,MUTED)
+ button(tr2("Torna alle maglie","Back to jerseys"),23,625,674,68,trophies)
+
+func set_livery(id):
+ if profile.choose_livery(id): home()
+ else: liveries()

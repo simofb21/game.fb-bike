@@ -313,3 +313,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - 21.760 controlli. Riaperti i dieci record e i dieci fantasmi dal salvataggio di prova. Rimossa la sagoma al passaggio diretto ad Avventura. Verificati sei panorami verticali con dorsale procedurale, sfondo locale condiviso, neve e luce notturna.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Livree e build 1.1.0
+
+- Sei livree abbinate dal livello 5 al 75. Verifiche su selezione e ripristino, controllo grafico di Magma a 360×640. 21.766 controlli superati, archivio web di 10 file e APK Android ARM64 codice 5 firmato e verificato v2/v3. Nessuna pubblicazione esterna. Restano da valutare giocabilità e fluidità reali.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

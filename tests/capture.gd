@@ -109,11 +109,15 @@ func launch():
   game.home()
   await process_frame
   await capture("review-portrait")
-  for page in ["career","tour","trials","daily","trophies","streak_page"]:
+  for page in ["career","tour","trials","daily","trophies","liveries","streak_page"]:
    game.call(page)
    await process_frame
    await capture("review-"+page)
-  game.p.records["0"]=1.
+  game.p.livery=2
+  game.home()
+  await process_frame
+  await capture("review-magma")
+  game.p.records["0"]=.2
   game.p.ghosts["0"]=[0,0,0,420,120,0,650,160,0]
   game.start(0)
   game.set_process(false)

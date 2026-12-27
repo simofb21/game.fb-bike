@@ -221,3 +221,5 @@ Carriera → Bacheca raccoglie 12 maglie, incluse Aurora per la serie di sette g
 In Avventura le sfide a tempo premiano monete, file senza protezione, velocità, discese pulite e tenuta della corsia in volo. Una serie di successi moltiplica i 20 XP fino a ×5. Se fallisci conservi gli XP già guadagnati.
 
 Dalla home apri Avventura o A tempo, controlla Oggi e Giro oppure entra in Carriera per statistiche, obiettivi e Bacheca. Quando hai premi disponibili, Ritira tutto riscuote insieme missioni permanenti, giornaliere e serie.
+
+In Bacheca → Livree si sbloccano sei combinazioni per telaio, casco e tinta delle lenti ai livelli 5, 10, 20, 40, 50 e 75. Il casco da crono mantiene la visiera integrata. I colori sono visibili in home e in gara. Per mostrare le tue personalizzazioni scegli Colori originali.
