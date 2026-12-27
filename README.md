@@ -112,7 +112,7 @@ La corsia delle monete resta praticabile durante gli eventi.
 
 ## A tempo
 
-Dieci percorsi con pendenze legate alla distanza e ostacoli ripetibili. La difficoltà resta costante. Segui le monete per la linea sicura oppure resta sulla corsia del gel e rientra appena lo prendi. Arriva sotto il limite per aprire il tracciato successivo. Incidenti, esaurimento e ritiri annullano il tentativo e i relativi guadagni.
+Dieci percorsi con pendenze legate alla distanza e ostacoli ripetibili. Le file distano 18–21 m. Ogni borraccia blu e ogni gel rosso aggiungono una spinta cumulativa fino al traguardo, avvicinando la velocità a 132 km/h. Segui le monete per la linea sicura oppure resta sulla corsia del gel e rientra appena lo prendi. Arriva sotto il limite per aprire il tracciato successivo. Incidenti, esaurimento e ritiri annullano il tentativo e i relativi guadagni.
 
 Dal secondo tentativo dopo un arrivo valido, il ciclista azzurro ripete la tua miglior traiettoria. Il distacco positivo in metri indica che sei davanti. Il fantasma non può urtarti. La sagoma usa la configurazione attuale.
 

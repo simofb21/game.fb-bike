@@ -318,3 +318,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Sei livree abbinate dal livello 5 al 75. Verifiche su selezione e ripristino, controllo grafico di Magma a 360×640. 21.766 controlli superati, archivio web di 10 file e APK Android ARM64 codice 5 firmato e verificato v2/v3. Nessuna pubblicazione esterna. Restano da valutare giocabilità e fluidità reali.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Cronometro 1.1.1
+
+- Borracce e gel chiudono ogni volta l’8 per cento del divario residuo verso 132 km/h. File ogni 18–21 m, collisioni più severe. 21.797 controlli, dieci percorsi completati in simulazione con picchi 119,2–131,9 km/h. Un ritardo di 10 passi a 90 Hz dopo il gel causa un urto con 30 raccolte precedenti e lascia passare a bassa velocità. Indicatore verificato a 360×640, APK ARM64 codice 6 firmato v2/v3. Conservati record e limiti precedenti, tempi non direttamente comparabili con la versione 1.1.0.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

@@ -380,7 +380,7 @@ func update_mission_banner():
  if mission_text.visible: mission_text.text=t("@mission_done")%t(mission_queue.front())
 
 func update_hud():
- show_challenge()
+ if race.route<0: show_challenge()
  update_mission_banner()
  var r=race
  event_banner.visible=r.ride_event!=""
@@ -401,6 +401,12 @@ func update_hud():
  if r.drink>0 and not r.power: hud[5].text=t(POWERS[0])+"   +36%"
  if r.route>=0:
   hud[3].text="%.2f s    %d m"%[r.time,ceili(r.length_m-r.meters)]
+  challenge_strip.visible=true
+  challenge_text.visible=true
+  challenge_text.text=tr2("Spinta","Boost")+"  ×%d      +%.1f km/h"%[r.bottles,r.speed-r.pedal_speed]
+  var flash=smoothstep(.35,1.,r.boost_flash)
+  challenge_strip.color=Color("101824ec").lerp(Color("764220"),flash)
+  challenge_text.add_theme_color_override("font_color",Color(ACCENT).lerp(Color("ffe586"),flash))
   hud[4].text="%s    < %d s"%[Race.ROUTES[r.route][0],Race.ROUTES[r.route][2]]
  if ghost:
   event_banner.visible=true
@@ -1320,6 +1326,7 @@ func mobile_home():
 func mobile_hud():
  rect(0,0,720,138)
  hud=[label("",22,10,170,70,37),label("",198,14,185,62,23),rect(22,96,320,14,ACCENT),label("",365,13,242,55,24),label("",365,69,240,40,22,ACCENT),label("",16,200,688,66,33,INK)]
+ if race.route>=0: hud[0].add_theme_font_size_override("font_size",32)
  hud[5].horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  mission_banner=rect(8,139,356,54)
  mission_text=label("",15,139,345,54,18,ACCENT)
@@ -1348,8 +1355,8 @@ func board(heading,leave=Callable()):
 
 func trials(page=0):
  board(tr2("A TEMPO","TIME TRIAL"))
- label(tr2("Prendi il gel e cambia corsia. Un urto annulla la prova.","Take the gel and switch lanes. A crash voids the run."),25,82,680,38,21,MUTED)
- label(tr2("Batti il limite per aprire il percorso successivo.","Beat the target to unlock the next course."),25,119,680,38,20,ACCENT)
+ label(tr2("Borracce e gel aumentano la velocità fino al traguardo.","Bottles and gels build speed until the finish."),25,82,680,38,21,MUTED)
+ label(tr2("Evita gli urti e batti il limite per sbloccare la prossima.","Avoid crashes and beat the target to unlock the next course."),25,119,680,38,20,ACCENT)
  for i in range(page*5,page*5+5):
   var row=Race.ROUTES[i]
   var y=172+86*(i%5)

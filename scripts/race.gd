@@ -62,6 +62,12 @@ const ROUTES=[
  ["Lago",1200,113,.035,.05,3],["Notturna",1350,124,.055,.07,2],
  ["Passo Alto",1500,136,.065,.08,2],["Dolomiti",1650,145,.07,.085,3],
  ["Ghiacciaio",1800,156,.075,.09,2],["Cima FB",2000,170,.08,.09,4]]
+# Only time trials use this boost. Keep pedal physics independent of pickups.
+const TRIAL_LIMIT=132.
+const TRIAL_HAZARDS=[2,3,4,7,8,9,10,11,12,13,14]
+var bottles=0
+var pedal_speed=R.SPEED
+var boost_flash=0.
 var route=-1
 var length_m=0.
 var reserve_time=0.
@@ -94,14 +100,20 @@ func generate_trial():
  while next<minf(length_m-7.,meters+145.):
   var side=safe_lane
   safe_lane=(-1 if rng.randi()%2 else 1) if side==0 else 0
-  add(rng.randi_range(7,12),side,next)
-  add(rng.randi_range(7,12),-side-safe_lane,next)
-  # A visible gel before the turn invites a faster, riskier line.
-  if waves%2==1: add(17,side,next-16.)
-  if waves%4==0: add(16,safe_lane,next-3.)
+  # Both closed lanes are dangerous. The opening always moves one lane.
+  var hazard=TRIAL_HAZARDS[rng.randi()%TRIAL_HAZARDS.size()]
+  add(hazard,side,next)
+  add(TRIAL_HAZARDS[rng.randi()%TRIAL_HAZARDS.size()],-side-safe_lane,next)
+  # Red gels reward a late switch. Blue bottles are on the coin line.
+  if waves%2==1: add(17,side,next-10.5)
+  elif waves%4==0: add(16,safe_lane,next-2.)
   for j in 5: add(15,safe_lane,next-8.+3*j)
   waves+=1
-  next+=34.
+  next+=rng.randf_range(18.,21.)
+
+func boosted_speed():
+ # Each pickup closes part of the gap to the limit, even on a descent.
+ return lerpf(pedal_speed,TRIAL_LIMIT,1.-pow(.92,bottles))
 
 func scenery():
  if route>=0: return [0,1,4,3,0,5,2,2,3,2][route]+meters/length_m*1.6
@@ -132,7 +144,7 @@ func pedal(dt,slope):
  var mass=70.+stats[0]
  # Estimated effort at the pedals. The GPX contains elevation but no power samples.
  var effort=lerpf(R.CRUISE_WATTS,R.CLIMB_WATTS,smoothstep(0.,.07,slope))
- if power==1: effort+=R.GEL_WATTS if route<0 else 650.
+ if power==1: effort+=R.GEL_WATTS
  var fatigue=smoothstep(0.,60.,energy)
  effort*=.36+.64*fatigue
  var coast=smoothstep(42.,60.,speed)*smoothstep(0.,.035,-slope)
@@ -152,7 +164,6 @@ func pedal(dt,slope):
  # Preserve momentum over a crest. The final reserve tapers speed even downhill.
  var limit=lerpf(R.FLAT_LIMIT,R.MAX_SPEED,smoothstep(0.,.08,-slope))
  var ceiling=minf(maxf(limit,speed),R.MAX_SPEED*clampf(energy/22.,0.,1.))
- if route>=0 and power==1: ceiling=maxf(ceiling,68.)
  speed=clampf(speed+acceleration*3.6*dt,0.,ceiling)
 func equip(equipment):
  stats=R.stats(equipment)
@@ -248,6 +259,13 @@ func generate():
 func collect(b):
  bonuses+=1
  events.append(b)
+ if route>=0 and b in [0,1]:
+  bottles+=1
+  energy=minf(100.,energy+(R.WATER if b==0 else R.GEL_ENERGY))
+  boost_flash=1.
+  speed=boosted_speed()
+  peak=maxf(peak,speed)
+  return
  if b==0:
   drink=1.45
   energy=minf(100,energy+R.WATER)
@@ -266,10 +284,16 @@ func tick(dt):
  time+=dt
  if not tutorial: update_event()
  var slope=slope_now()
+ if route>=0: speed=pedal_speed
  pedal(dt,slope)
+ if route>=0:
+  pedal_speed=speed
+  speed=boosted_speed()
+  boost_flash=maxf(0.,boost_flash-dt)
  var scale=1. if tutorial or route>=0 else lerpf(1.,R.MAX_TIME_SCALE,progression(time))
  # Keep room for a lane change even in a boosted descent.
  pace=minf(scale,R.MAX_SCROLL/maxf(.01,speed/3.6)/R.DANGER_SCALE)
+ if route>=0: pace=1.
  if ride_event=="@danger_zone": pace*=R.DANGER_SCALE
  var ride_dt=dt*pace
  ride_time+=ride_dt
@@ -317,7 +341,9 @@ func tick(dt):
   if z< -10 or ((k<15 or k==21) and (power==2 and z<14 or (power==4 or grace>0) and z<6)):
    items.remove_at(i)
    continue
-  if absf(x-o.l*3)>(1.23 if k in [2,3,4,9,10,13,14] else .78): continue
+  var width=1.23 if k in [2,3,4,9,10,13,14] else .78
+  if route>=0 and k<15: width+=.23
+  if absf(x-o.l*3)>width: continue
   if absf(z)>(3.4 if k in [4,14] else (2.3 if k in [2,3] else (1.25 if k<7 else .7))): continue
   if k==21:
    if height<.23:

@@ -123,6 +123,9 @@ func launch():
   game.set_process(false)
   game.process_scene(.18)
   await capture("review-ghost")
+  for i in 20: game.race.collect(i%2)
+  game.process_scene(.2)
+  await capture("review-boost")
   game.p.first=false
   game.start()
   for moment in [0,60,120,180,240,300]:

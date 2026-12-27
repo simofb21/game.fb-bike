@@ -990,6 +990,29 @@ func scene_test():
  quit(1 if failures else 0)
 
 func test_routes():
+ for count in [0,30]:
+  var delayed=Race.new()
+  delayed.configure(0)
+  for i in count: delayed.collect(0)
+  delayed.add(17,0,0.)
+  delayed.add(4,0,10.5)
+  for i in 10: delayed.tick(1./90.)
+  delayed.action(1)
+  for i in 85: delayed.tick(1./90.)
+  check(delayed.end==("truck" if count else ""),"same delayed input only crashes at speed")
+ var rush=Race.new()
+ rush.configure(0)
+ for i in 16:
+  var old=rush.speed
+  rush.collect(i%2)
+  check(rush.speed>old,"each flask adds speed")
+ check(rush.speed>105 and rush.power==0,"stacked speed")
+ rush.add(4,0,9.)
+ for i in 40: rush.tick(1./90.)
+ check(rush.end=="truck","late switch crashes")
+ var plain=Race.new()
+ plain.collect(0)
+ check(plain.bottles==0 and plain.speed==R.SPEED,"adventure water unchanged")
  var f=Profile.new()
  for i in 10:
   check(f.unlocked(i) and not f.unlocked(i+1),"sequential qualification")
@@ -1002,7 +1025,8 @@ func test_routes():
      if item.l!=r.lane: r.action(signi(item.l-r.lane))
      break
    r.tick(1./90.)
-  print("Trial ",i," ",r.end," ",r.time)
+  print("Trial ",i," ",r.end," ",r.time," peak ",r.peak," bottles ",r.bottles," rows ",r.waves)
+  check(r.waves>=r.length_m/22. and r.peak>105.,"dense fast trial")
   check(r.pace==1. and r.end=="finish" and r.time<Race.ROUTES[i][2],"qualifying route "+str(i))
   check(f.trial_result(r),"store best")
   var trace=f.p.ghosts[str(i)]
