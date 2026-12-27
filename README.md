@@ -213,3 +213,5 @@ Ogni 10 m di carriera valgono 1 XP, anche nei vecchi salvataggi. Ogni bonus vale
 Ogni giorno trovi tre missioni in Carriera → Oggi. Ritira i premi prima della mezzanotte locale. Completando la riscossione ottieni 150 XP extra. Contano le singole monete, senza moltiplicatori.
 
 La serie cresce completando almeno una giornaliera, con un giorno di riposo per serie. I premi da 50 a 500 FB si ripetono ogni sette giorni e restano disponibili in Carriera → Serie.
+
+Nel Giro si apre una tappa al giorno da lunedì. I risultati contano per tutte le tappe già aperte. Recupera entro domenica e chiudi con due cronometro sotto il limite. Ogni tappa vale 75 XP e il Giro completo altri 400 XP.

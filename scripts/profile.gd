@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"last_active":0,"streak":0,"rest_used":0,"streak_bank":0,"best_streak":0,"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"last_active":0,"streak":0,"rest_used":0,"streak_bank":0,"best_streak":0,"week":0,"tours":0,"stages":[0,0,0,0,0,0,0],"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -34,6 +34,10 @@ func read_save():
   if k!="version" and typeof(DEFAULT[k])==TYPE_INT and typeof(v)==TYPE_FLOAT and v>=0 and v<1e15: p[k]=int(v) if k in ["runs","coins","powers","collected","last_coins","best_coins","danger_coins","best_bonuses","glasses"] else v
   elif typeof(v)==TYPE_BOOL and k in ["first","female"]: p[k]=v
   elif typeof(v)==TYPE_ARRAY and typeof(DEFAULT[k])==TYPE_ARRAY:
+   if k=="stages":
+    for i in mini(v.size(),7):
+     if typeof(v[i])==TYPE_FLOAT: p.stages[i]=clampi(v[i],0,STAGES[i][2])
+    continue
    if k in ["owned","awards","claimed"]:
     for id in v:
      if typeof(id)==TYPE_STRING: p[k].append(id)
@@ -166,6 +170,7 @@ func claim_mission(id):
 func finish(r):
  var news=[]
  advance_daily(r,today())
+ advance_week(r)
  p.bonus_xp+=r.bonuses*5+int(r.route>=0)*75
  p.runs+=1
  p.total+=r.meters
@@ -235,6 +240,10 @@ func refresh_day(day):
   p.streak=0
   p.rest_used=0
  p.day=day
+ var monday=day-posmod(day+3,7)
+ if p.week!=monday:
+  p.week=monday
+  p.stages.fill(0)
  p.daily_mask=0
  for key in DAILY_KEYS: p[key]=0
 
@@ -274,3 +283,30 @@ func claim_streak():
  p.coins+=int(p.streak_bank)
  p.streak_bank=0
  return commit_change(previous)
+
+const STAGES=[
+ ["Lun   Prologo  •  metri totali","Mon   Prologue  •  total metres",2000],
+ ["Mar   Pianura  •  monete","Tue   Flat  •  coins",150],
+ ["Mer   Collina  •  salite","Wed   Hills  •  climbs",3],
+ ["Gio   Crono  •  1 km in 85 s","Thu   Sprint  •  1 km in 85 s",1],
+ ["Ven   Montagna  •  secondi di fila","Fri   Mountain  •  seconds in one run",240],
+ ["Sab   Regina  •  metri in una corsa","Sat   Queen  •  metres in one run",5000],
+ ["Dom   Finale  •  cronometro vinte","Sun   Finale  •  qualifying trials",2]]
+
+func stages_done():
+ var count=0
+ for i in 7: count+=int(p.stages[i]>=STAGES[i][2])
+ return count
+
+func advance_week(r):
+ if stages_done()==7: return
+ var qualify=r.route>=0 and r.end=="finish" and r.time<r.ROUTES[r.route][2]
+ var values=[r.meters,r.pickups,r.climbs,int(r.first_km>0 and r.first_km<=85),r.time,r.meters,int(qualify)]
+ for i in clampi(int(p.day-p.week)+1,0,7):
+  var old=p.stages[i]
+  var value=maxf(old,values[i]) if i in [3,4,5] else old+values[i]
+  p.stages[i]=mini(STAGES[i][2],floori(value))
+  if old<STAGES[i][2] and p.stages[i]==STAGES[i][2]: p.bonus_xp+=75
+ if stages_done()==7:
+  p.tours+=1
+  p.bonus_xp+=400

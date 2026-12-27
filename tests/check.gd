@@ -14,6 +14,25 @@ func idle():
  r.next=1e9
  return r
 func _initialize():
+ var weekly=Profile.new(true)
+ weekly.refresh_day(20003)
+ var stage=Race.new()
+ stage.meters=5100
+ stage.time=260
+ stage.first_km=70
+ stage.climbs=4
+ stage.pickups=155
+ weekly.advance_week(stage)
+ check(weekly.stages_done()==1,"only Monday available")
+ weekly.refresh_day(20009)
+ weekly.advance_week(stage)
+ stage.configure(0)
+ stage.time=55
+ stage.end="finish"
+ for i in 3: weekly.advance_week(stage)
+ check(weekly.p.tours==1 and weekly.p.bonus_xp==925,"catch up and award tour once")
+ weekly.refresh_day(20010)
+ check(weekly.stages_done()==0 and weekly.p.tours==1,"Monday reset")
  var dailies=Profile.new(true)
  var ride_today=Race.new()
  ride_today.meters=3400

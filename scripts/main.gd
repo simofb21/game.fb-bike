@@ -1400,6 +1400,7 @@ func career():
  button("@goals",368,265,330,92,goals)
  button(daily_name(),22,373,330,90,daily)
  button(streak_name(),368,373,330,90,streak_page,p.streak_bank>0)
+ button(tour_name(),22,479,330,90,tour)
  button("@statistics",22,585,330,90,stats)
  button("@shop",368,585,330,90,shop)
 
@@ -1453,3 +1454,22 @@ func streak_page():
 func collect_streak():
  profile.claim_streak()
  streak_page()
+
+func tour_name():
+ return tr2("Giro","Tour")+"   %d / 7"%profile.stages_done()
+
+func tour():
+ profile.refresh_day(Profile.today())
+ board(tour_name(),career)
+ label(tr2("Recupera entro domenica. Ogni tappa vale 75 XP.","Catch up by Sunday. Each stage earns 75 XP."),25,82,670,45,21,MUTED)
+ for i in 7:
+  var y=136+i*65
+  var spec=Profile.STAGES[i]
+  var done=p.stages[i]>=spec[2]
+  var closed=i>p.day-p.week
+  rect(23,y,674,59,"18362e" if done else "142232")
+  label(spec[p.settings[0]],34,y,466,54,20,MUTED if closed else "ffffff")
+  label("—" if closed else "%d / %d"%[p.stages[i],spec[2]],493,y,185,54,21,ACCENT if done else MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+  rect(24,y+54,670.*p.stages[i]/spec[2],4,ACCENT)
+ label(tr2("Giri vinti","Tours won")+"    %d    •    +400 XP"%p.tours,29,610,389,66,21,ACCENT)
+ button(tr2("A tempo","Time trial"),435,607,258,74,trials,true)

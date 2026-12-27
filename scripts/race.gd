@@ -20,6 +20,9 @@ var reward_until=0.
 var coins=0
 var pickups=0
 var hurdles=0
+var climbs=0
+var was_climbing=false
+var first_km=0.
 var exposed=0.
 var longest_exposed=0.
 var bonuses=0
@@ -274,6 +277,9 @@ func tick(dt):
  peak=maxf(peak,speed)
  var previous_meters=meters
  meters+=speed*ride_dt/3.6
+ if meters>=1000 and first_km==0.: first_km=time
+ if was_climbing and slope<=0.: climbs+=1
+ was_climbing=slope>0.
  if not tutorial and route<0:
   var quarters=floori(meters/250.)-floori(previous_meters/250.)
   if quarters>0:

@@ -288,3 +288,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Premi conservati anche al reset. Verificati giorno di riposo, secondo salto, completamenti multipli e pagamento unico.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Giro settimanale
+
+- Verificati apertura lunedì, recupero domenicale, premio unico e ripartenza settimanale. Conta la data locale di fine corsa.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
