@@ -755,6 +755,9 @@ func scene_test():
  main.pause()
  main.finish()
  check(main.ghost==null and main.p.records["0"]==.2,"ghost survives withdrawal")
+ main.start(0)
+ main.start()
+ check(main.ghost==null and main.race.route<0,"adventure clears ghost")
  main.p.records.clear()
  main.p.ghosts.clear()
  main.teach()
@@ -983,7 +986,7 @@ func scene_test():
  quit(1 if failures else 0)
 
 func test_routes():
- var f=Profile.new(true)
+ var f=Profile.new()
  for i in 10:
   check(f.unlocked(i) and not f.unlocked(i+1),"sequential qualification")
   var r=Race.new()
@@ -1003,3 +1006,8 @@ func test_routes():
   check(trace.size()==3*(ceili(r.time*10.)+1),"ghost samples")
   r.end="car"
   check(not f.trial_result(r),"void crash")
+ f.save()
+ var saved_trials=Profile.new()
+ saved_trials.read_save()
+ check(saved_trials.p.ghosts.size()==10 and saved_trials.p.records.size()==10,"reload every ghost")
+ check(saved_trials.unlocked(9) and saved_trials.jersey_ready(4),"persist time trial trophies")

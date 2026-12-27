@@ -119,6 +119,13 @@ func launch():
   game.set_process(false)
   game.process_scene(.18)
   await capture("review-ghost")
+  game.p.first=false
+  game.start()
+  for moment in [0,60,120,180,240,300]:
+   game.race.time=moment
+   game.draw_ride(.1,0.)
+   game.update_hud()
+   await capture("review-scenery%d"%moment)
   quit()
   return
  await capture("home")

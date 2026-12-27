@@ -308,3 +308,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - 21.757 verifiche, incluse due riscossioni consecutive. Ispezione grafica 960×540 e 360×640 di home, carriera, Giro, serie, giornaliere, bacheca, cronometro e fantasma sintetico.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Verifica panorami e persistenza
+
+- 21.760 controlli. Riaperti i dieci record e i dieci fantasmi dal salvataggio di prova. Rimossa la sagoma al passaggio diretto ad Avventura. Verificati sei panorami verticali con dorsale procedurale, sfondo locale condiviso, neve e luce notturna.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

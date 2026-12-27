@@ -19,6 +19,7 @@ func setup(game):
  uniform sampler2D plate: source_color,filter_linear,repeat_disable;
  uniform float offset_y=0.;
  uniform bool studio;
+ uniform vec3 weather=vec3(0.);
  void vertex(){POSITION=vec4(VERTEX.xy,-.99999,1.);}
  void fragment(){
  vec2 uv=vec2(UV.x,1.-UV.y);
@@ -30,7 +31,16 @@ func setup(game):
   uv=vec2(uv.x*.93+.035,uv.y*span+start);
  }
  vec3 base=texture(plate,uv).rgb;
- ALBEDO=studio ? base : mix(base,vec3(.55,.69,.76),smoothstep(.59,.98,uv.y)*.78);
+ if(!studio){
+  float luma=dot(base,vec3(.21,.72,.07));
+  float frost=smoothstep(.04,.65,luma);
+  vec3 snow=vec3(.68,.81,.97)*(.22+.78*frost);
+  base=mix(base,snow,weather.x*.92);
+  base=mix(base,base*vec3(.6,.95,.72),weather.y);
+  base=mix(base,vec3(.55,.69,.76),smoothstep(.59,.98,uv.y)*.78);
+  base=mix(base,vec3(.013,.027,.077)+base*vec3(.09,.13,.24),weather.z);
+ }
+ ALBEDO=base;
  }"""
  back.material_override=surface
  game.add_child(lamp)

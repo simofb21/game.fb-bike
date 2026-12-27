@@ -47,12 +47,7 @@ func setup():
  for i in 16:
   for j in 2: box(finish_line,WHITE if (i+j)%2 else DARK,(i-7.5)*.62,4.+j*.55,0,.62,.55,.18)
  batch_rigid(finish_line)
- skyline=group(self)
- for i in range(-5,6):
-  var peak=group(skyline,Vector3(i*31,0,-184-12*cos(i*6.8)))
-  peak.scale.y=.74+.24*sin(i*1.7)
-  shape(peak,3,"526877",Vector3.ZERO,Vector3(102,1,93))
-  shape(peak,3,"f6fbff",Vector3(0,.84,0),Vector3(43,.18,40))
+ skyline=build_ridge()
  rng.seed=528
  leaves=canopy()
  distant_leaves=canopy(true)
@@ -165,7 +160,7 @@ func road(m,phase):
   last_palette=key+blend
   var current=posmod(key,terrain.size())
   var following=posmod(key+1,terrain.size())
-  var heights=[1.,22.,61.,78.,16.,32.]
+  var heights=[1.,19.,62.,73.,15.,12.]
   skyline.scale.y=lerpf(heights[current],heights[following],blend)
   skyline.visible=skyline.scale.y>3.
   var biome=terrain[current]
@@ -703,3 +698,39 @@ func grass():
   st.set_color(Color.WHITE)
   st.add_vertex(root+Vector3(gen.randf_range(-.13,.14),height,.08))
  return st.commit()
+
+func build_ridge():
+ # One shared height field, scaled as the landscape changes.
+ var noise=FastNoiseLite.new()
+ noise.seed=186
+ noise.frequency=.017
+ noise.fractal_octaves=5
+ noise.fractal_type=FastNoiseLite.FRACTAL_RIDGED
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for j in 35:
+  for i in 121:
+   var x=(i-60)*3.
+   var z=138.+j*3.
+   var stone=noise.get_noise_2d(x,z)
+   var ridge=1.-absf(j-23.+6.*sin(x*.057))/27.
+   var y=maxf(0.,ridge)*(.73+.34*stone)*smoothstep(0.,10.,j)
+   var snow=smoothstep(.55,.78,y+.17*stone)
+   var base=Color("2b4853").lerp(Color("738597"),clampf(y,0.,1.))
+   st.set_color(base.lerp(Color("edf6ff"),snow))
+   st.add_vertex(Vector3(x,y-.04,-z))
+   if i>0 and j>0:
+    var k=j*121+i
+    for v in [k-122,k-121,k,k-122,k,k-1]: st.add_index(v)
+ st.generate_normals()
+ var node=MeshInstance3D.new()
+ node.mesh=st.commit()
+ node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var mat=StandardMaterial3D.new()
+ mat.vertex_color_use_as_albedo=true
+ mat.albedo_color=Color("adbac5")
+ mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+ mat.roughness=1.
+ node.material_override=mat
+ add_child(node)
+ return node

@@ -155,6 +155,7 @@ func clear(s):
  if OS.has_feature("web"):
   OS.low_processor_usage_mode=s=="look"
   if previous in ["look","home"] or s in ["look","home"]: quality()
+ if s=="ride": sky_step=-1.
  studio.show_scene(self,s not in ["ride","over","pause","fall"])
  gesture=null
  home_pointer=-1
@@ -305,6 +306,9 @@ func language():
  profile.save()
  home()
 func start(course=-1):
+ if ghost:
+  ghost.queue_free()
+  ghost=null
  if course>=0 and not profile.unlocked(course): return
  if not world.asphalt: world.setup()
  clear("ride")
@@ -621,6 +625,13 @@ func update_biome(phase):
  var blend=phase-segment
  if segment+blend==sky_step: return
  sky_step=segment+blend
+ var weather=[Vector3.ZERO,Vector3.ZERO,Vector3(.15,0,0),Vector3.RIGHT,Vector3.UP,Vector3.BACK]
+ var mood=weather[segment%6].lerp(weather[(segment+1)%6],blend)
+ studio.surface.set_shader_parameter("weather",mood)
+ world.foliage.set_shader_parameter("weather",mood)
+ sun.light_color=Color("fff0d6").lerp(Color("acc8ff"),mood.z)
+ sun.light_energy=.64-.30*mood.z
+ cam.environment.fog_light_energy=.64-.23*mood.z
  var a=world.terrain[posmod(segment,world.terrain.size())]
  var b=world.terrain[posmod(segment+1,world.terrain.size())]
  biome_palette.sky_top_color=Color(a[0]).lerp(Color(b[0]),blend)

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform bool foliage;
+uniform vec3 weather;
 uniform bool ground=false;
 uniform vec3 soil_color : source_color;
 varying vec3 local;
@@ -22,7 +23,9 @@ void fragment(){
   // Only the outer sprays have a cutout silhouette.
   if(UV.x>0. && speckle<.30+.24*UV.x)discard;
   float brightness=.34+.75*speckle+.64*broad;
-  ALBEDO=tint*brightness*(.8+.24*UV.x);
+  vec3 leaves=mix(tint,tint*vec3(.45,1.22,.69),weather.y);
+  float snow=weather.x*smoothstep(-.35,.35,local.y+speckle-.45);
+  ALBEDO=mix(leaves,vec3(.69,.81,.94),snow)*brightness*(.8+.24*UV.x);
   NORMAL=normalize(NORMAL+vec3(fine-.5,clusters-.5,.2));
   EMISSION=tint*.09;
   SPECULAR=.08;
