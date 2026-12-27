@@ -283,3 +283,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Tre obiettivi ruotano in base al calendario locale. Testati premi singoli, tris e cambio giorno. La data dipende dal dispositivo offline.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Serie di attività
+
+- Premi conservati anche al reset. Verificati giorno di riposo, secondo salto, completamenti multipli e pagamento unico.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.

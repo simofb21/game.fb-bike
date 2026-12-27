@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"last_active":0,"streak":0,"rest_used":0,"streak_bank":0,"best_streak":0,"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -231,6 +231,9 @@ static func today():
 
 func refresh_day(day):
  if day<=p.day: return
+ if day-p.last_active>2-int(p.rest_used):
+  p.streak=0
+  p.rest_used=0
  p.day=day
  p.daily_mask=0
  for key in DAILY_KEYS: p[key]=0
@@ -248,6 +251,12 @@ func advance_daily(r,day):
   var key=DAILY_KEYS[i]
   var value=values[task(i)]
   p[key]=minf(DAILY[task(i)][2],maxf(p[key],value) if i==2 else p[key]+value)
+ if day>p.last_active and (daily_done(0) or daily_done(1) or daily_done(2)):
+  if day-p.last_active==2 and p.streak>0: p.rest_used=1
+  p.last_active=day
+  p.streak+=1
+  p.best_streak=maxi(p.best_streak,p.streak)
+  p.streak_bank+=STREAK_REWARDS[(int(p.streak)-1)%7]
 
 func take_daily(i,day):
  refresh_day(day)
@@ -256,4 +265,12 @@ func take_daily(i,day):
  p.daily_mask=int(p.daily_mask)|(1<<i)
  p.coins+=PRIZES[i]
  if p.daily_mask==7: p.bonus_xp+=150
+ return commit_change(previous)
+
+const STREAK_REWARDS=[50,100,150,200,300,400,500]
+func claim_streak():
+ if locked or p.streak_bank<=0: return false
+ var previous=p.duplicate(true)
+ p.coins+=int(p.streak_bank)
+ p.streak_bank=0
  return commit_change(previous)

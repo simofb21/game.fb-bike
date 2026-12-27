@@ -1399,6 +1399,7 @@ func career():
  button(mission_title(),22,265,330,92,missions,available_rewards()>0)
  button("@goals",368,265,330,92,goals)
  button(daily_name(),22,373,330,90,daily)
+ button(streak_name(),368,373,330,90,streak_page,p.streak_bank>0)
  button("@statistics",22,585,330,90,stats)
  button("@shop",368,585,330,90,shop)
 
@@ -1429,3 +1430,26 @@ func daily():
 func claim_day(i):
  profile.take_daily(i,Profile.today())
  daily()
+
+func streak_name():
+ return tr2("Serie","Streak")+"    %d"%p.streak
+
+func streak_page():
+ profile.refresh_day(Profile.today())
+ board(streak_name(),career)
+ label(tr2("Completa una missione al giorno.","Complete one daily mission each day."),26,100,660,50,25)
+ label(tr2("Giorno di riposo disponibile","Rest day available") if not p.rest_used else tr2("Riposo già usato","Rest day used"),26,151,650,40,20,ACCENT)
+ var current=posmod(int(p.streak)-1,7) if p.streak else -1
+ for i in 7:
+  var x=24+i*97
+  var c=ACCENT if i<=current else MUTED
+  rect(x,224,88,143,"143b32" if i<=current else "162435")
+  label(str(i+1),x,235,88,50,28,c).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  label("%d FB"%Profile.STREAK_REWARDS[i],x,295,88,45,17).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ label(tr2("Record personale","Personal best")+"   %d"%p.best_streak,27,389,640,48,22,MUTED)
+ if p.streak_bank>0: button(t("@claim")+"   +%d FB"%p.streak_bank,25,470,669,80,collect_streak,true)
+ button(daily_name(),25,589,669,85,daily)
+
+func collect_streak():
+ profile.claim_streak()
+ streak_page()

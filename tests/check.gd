@@ -24,6 +24,12 @@ func _initialize():
  check(dailies.p.bonus_xp==150,"daily set bonus")
  dailies.refresh_day(20001)
  check(dailies.p.daily_mask==0 and not dailies.daily_done(0),"daily reset")
+ dailies.advance_daily(ride_today,20002)
+ dailies.advance_daily(ride_today,20002)
+ check(dailies.p.streak==2 and dailies.p.rest_used==1 and dailies.p.streak_bank==150,"single rest day")
+ check(dailies.claim_streak() and not dailies.claim_streak(),"series payout once")
+ dailies.advance_daily(ride_today,20004)
+ check(dailies.p.streak==1 and dailies.p.best_streak==2,"reset after second rest")
  var career=Profile.new(true)
  career.p.total=36000
  check(career.level()==10 and career.rank_name()=="Esordiente","distance grants legacy levels")
