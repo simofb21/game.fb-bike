@@ -215,3 +215,5 @@ Ogni giorno trovi tre missioni in Carriera → Oggi. Ritira i premi prima della 
 La serie cresce completando almeno una giornaliera, con un giorno di riposo per serie. I premi da 50 a 500 FB si ripetono ogni sette giorni e restano disponibili in Carriera → Serie.
 
 Nel Giro si apre una tappa al giorno da lunedì. I risultati contano per tutte le tappe già aperte. Recupera entro domenica e chiudi con due cronometro sotto il limite. Ogni tappa vale 75 XP e il Giro completo altri 400 XP.
+
+Carriera → Bacheca raccoglie 12 maglie, incluse Aurora per la serie di sette giorni e quattro edizioni per i primi quattro Giri vinti. La divisa speciale cambia solo la grafica. Usa divisa normale ripristina il disegno originale.

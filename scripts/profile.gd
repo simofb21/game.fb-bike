@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"last_active":0,"streak":0,"rest_used":0,"streak_bank":0,"best_streak":0,"week":0,"tours":0,"stages":[0,0,0,0,0,0,0],"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"last_active":0,"streak":0,"rest_used":0,"streak_bank":0,"best_streak":0,"week":0,"tours":0,"jersey":0,"climbs":0,"longest":0,"stages":[0,0,0,0,0,0,0],"day":0,"daily_a":0,"daily_b":0,"daily_c":0,"daily_mask":0,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -172,6 +172,8 @@ func finish(r):
  advance_daily(r,today())
  advance_week(r)
  p.bonus_xp+=r.bonuses*5+int(r.route>=0)*75
+ p.climbs+=r.climbs
+ p.longest=maxf(p.longest,r.time)
  p.runs+=1
  p.total+=r.meters
  p.time+=r.time
@@ -310,3 +312,44 @@ func advance_week(r):
  if stages_done()==7:
   p.tours+=1
   p.bonus_xp+=400
+
+# Cosmetic layers are separate from purchased kit and workshop paint.
+const TROPHIES=[
+ ["Gialla","Yellow","Lv. 25","fadc12","2c2832",0],
+ ["Verde","Green","10 000 FB","1ab655","bfff75",1],
+ ["Pois","Polka dots","30 ↑","ffffff","e32234",5],
+ ["Bianca","White","3 crono","f9ffff","abc8dc",1],
+ ["Iridata","Rainbow","10 crono","ffffff","e82832",6],
+ ["Nera","Black","300 s","141824","575969",3],
+ ["Aurora","Aurora","7","bd59fb","67ffee",3],
+ ["Leggenda","Legend","Lv. 100","241d24","ffd552",2],
+ ["Giro I","Tour I","1","ff7fa9","762149",1],
+ ["Giro II","Tour II","2","0270b5","d9ffff",3],
+ ["Giro III","Tour III","3","ed4923","ffca50",2],
+ ["Giro IV","Tour IV","4","183749","e1c05e",1]]
+
+func jersey_ready(i):
+ match i:
+  0: return level()>=25
+  1: return p.collected>=10000
+  2: return p.climbs>=30
+  3: return unlocked(3)
+  4: return unlocked(9) and p.records.get("9",INF)<preload("race.gd").ROUTES[9][2]
+  5: return p.longest>=300
+  6: return p.best_streak>=7
+  7: return level()==100
+ return i>=8 and i<TROPHIES.size() and p.tours>=i-7
+
+func wear(id):
+ if locked or (id!=0 and not jersey_ready(id-1)): return false
+ var previous=p.duplicate(true)
+ p.jersey=id
+ return commit_change(previous)
+
+func race_colours():
+ var i=int(p.jersey)-1
+ if not jersey_ready(i): return p.designs
+ var spec=TROPHIES[i]
+ var layers=p.designs.duplicate()
+ layers["4-%d"%p.equip[4]]=[spec[3]+"ff",spec[4]+"ff",spec[5],R.EMPTY_GRID]
+ return layers

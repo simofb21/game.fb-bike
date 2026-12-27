@@ -136,7 +136,7 @@ func preview(e):
  if state=="glasses":
   appearance[7]=tint_preview
   rider.glasses_model=glasses_preview
- rider.setup(e,appearance,not ((OS.has_feature("web") or OS.has_feature("android")) and state in ["home","ride"] and p.settings[1]<2),p.designs,state!="ride")
+ rider.setup(e,appearance,not ((OS.has_feature("web") or OS.has_feature("android")) and state in ["home","ride"] and p.settings[1]<2),profile.race_colours() if state in ["home","ride","look"] else p.designs,state!="ride")
  if state in ["home","ride"]: rider.batch_bike()
  if state in ["workshop","paint"]:
   rider.phase=-1.24 if not closeup else (-.17 if category==0 else .54)
@@ -1401,6 +1401,7 @@ func career():
  button(daily_name(),22,373,330,90,daily)
  button(streak_name(),368,373,330,90,streak_page,p.streak_bank>0)
  button(tour_name(),22,479,330,90,tour)
+ button(tr2("Bacheca","Trophies"),368,479,330,90,trophies)
  button("@statistics",22,585,330,90,stats)
  button("@shop",368,585,330,90,shop)
 
@@ -1448,6 +1449,7 @@ func streak_page():
   label(str(i+1),x,235,88,50,28,c).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   label("%d FB"%Profile.STREAK_REWARDS[i],x,295,88,45,17).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  label(tr2("Record personale","Personal best")+"   %d"%p.best_streak,27,389,640,48,22,MUTED)
+ label(tr2("7 giorni  •  Aurora","7 days  •  Aurora"),385,389,305,48,20,ACCENT)
  if p.streak_bank>0: button(t("@claim")+"   +%d FB"%p.streak_bank,25,470,669,80,collect_streak,true)
  button(daily_name(),25,589,669,85,daily)
 
@@ -1473,3 +1475,33 @@ func tour():
   rect(24,y+54,670.*p.stages[i]/spec[2],4,ACCENT)
  label(tr2("Giri vinti","Tours won")+"    %d    •    +400 XP"%p.tours,29,610,389,66,21,ACCENT)
  button(tr2("A tempo","Time trial"),435,607,258,74,trials,true)
+
+func trophies(page=0):
+ board(tr2("BACHECA","TROPHIES"),career)
+ var count=0
+ for i in Profile.TROPHIES.size(): count+=int(profile.jersey_ready(i))
+ label(tr2("Maglie","Jerseys")+"   %d / 12"%count,27,83,300,51,24,ACCENT)
+ button(tr2("Usa divisa normale","Use standard kit"),369,78,324,58,wear_jersey.bind(0,page))
+ for i in range(page*6,page*6+6):
+  var y=151+(i%6)*76
+  var spec=Profile.TROPHIES[i]
+  var requirement=spec[2]
+  if i==2: requirement=tr2("30 salite","30 climbs")
+  if i in [3,4]: requirement=("%d "%[3 if i==3 else 10])+tr2("limiti battuti","targets beaten")
+  if i==6: requirement=tr2("Serie di 7 giorni","7-day streak")
+  if i>=8: requirement=tr2("Giri vinti","Tours won")+"  ×"+spec[2]
+  rect(23,y,674,68)
+  rect(43,y+13,36,45,spec[3])
+  rect(33,y+13,56,19,spec[3])
+  rect(43,y+36,36,7,spec[4])
+  label(spec[p.settings[0]],104,y,158,68,23)
+  label(requirement,264,y,211,68,19,MUTED)
+  if p.jersey==i+1: label("@equipped",484,y,194,68,21,ACCENT)
+  elif profile.jersey_ready(i): button("@equip",473,y+6,211,56,wear_jersey.bind(i+1,page),true)
+  else: label(tr2("Bloccata","Locked"),504,y,169,68,20,MUTED)
+ button(tr2("Specialità","Specialties"),23,625,326,68,trophies.bind(0),page==0)
+ button(tr2("Serie e Giri","Streak and Tours"),366,625,331,68,trophies.bind(1),page==1)
+
+func wear_jersey(id,page):
+ profile.wear(id)
+ trophies(page)

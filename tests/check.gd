@@ -31,6 +31,9 @@ func _initialize():
  stage.end="finish"
  for i in 3: weekly.advance_week(stage)
  check(weekly.p.tours==1 and weekly.p.bonus_xp==925,"catch up and award tour once")
+ check(weekly.wear(9) and not weekly.wear(10),"exclusive tour jersey")
+ check(weekly.race_colours().has("4-19") and weekly.p.designs.is_empty(),"preserve paint")
+ check(weekly.wear(0) and weekly.race_colours().is_empty(),"restore kit")
  weekly.refresh_day(20010)
  check(weekly.stages_done()==0 and weekly.p.tours==1,"Monday reset")
  var dailies=Profile.new(true)

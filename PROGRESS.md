@@ -293,3 +293,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - Verificati apertura lunedì, recupero domenicale, premio unico e ripartenza settimanale. Conta la data locale di fine corsa.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Bacheca e divise
+
+- Dodici premi indossabili, incluse quattro edizioni del Giro. Verificati blocchi e ripristino della vernice. Dopo quattro Giri si continua a guadagnare XP e vittorie.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
