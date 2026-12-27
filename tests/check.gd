@@ -14,6 +14,11 @@ func idle():
  r.next=1e9
  return r
 func _initialize():
+ var career=Profile.new(true)
+ career.p.total=36000
+ check(career.level()==10 and career.rank_name()=="Esordiente","distance grants legacy levels")
+ career.p.bonus_xp=50000
+ check(career.level()==100 and career.rank_name()=="Leggenda","rank cap")
  test_routes()
  var r=idle()
  r.tick(.01)

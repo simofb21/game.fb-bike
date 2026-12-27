@@ -254,6 +254,7 @@ func home():
   prev=distance
  dial.progress=clampf((p.total/1000.-prev)/(goal-prev),0.,1.)
  place(dial,0,0,660,720)
+ button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),424,17,220,53,career)
  button(tr2("A tempo","Time trial"),660,17,162,53,trials)
  var center=HORIZONTAL_ALIGNMENT_CENTER
  rect(0,0,1280,86,"090e13e8")
@@ -412,7 +413,9 @@ func finish():
   trial_over()
   return
  race.stop_event()
+ var before=profile.xp()
  news=profile.finish(race)
+ label("+%d XP    •    Lv. %d"%[profile.xp()-before,profile.level()],50,180,400,34,20,"ffce57")
  var completed=pending_missions.filter(func(id):return profile.mission_complete(id))
  if not mission_queue.is_empty(): completed.append_array(mission_queue)
  pending_missions.clear()
@@ -1272,6 +1275,7 @@ func layout_controls():
   n.position=pos*factor+offset
 
 func mobile_home():
+ button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),24,122,300,70,career)
  button(tr2("A tempo","Time trial"),450,122,245,70,trials)
  rect(0,0,720,104)
  dash("FB-BIKE",28,16,254,70,53,display_face)
@@ -1341,6 +1345,7 @@ func trials(page=0):
 
 func trial_over():
  var i=race.route
+ var before=profile.xp()
  var improved=profile.trial_result(race)
  var valid=race.end=="finish"
  board(Race.ROUTES[i][0])
@@ -1352,6 +1357,7 @@ func trial_over():
  var best=p.records.get(str(i),0.)
  label("Record    %.2f s"%best if best else "—",46,379,620,53,24,MUTED)
  if profile.error: label("@save_error",46,435)
+ elif valid: label("+%d XP   •   +%d FB"%[profile.xp()-before,race.coins],46,431,600,42,21,ACCENT)
  if profile.unlocked(i+1): button(tr2("Continua","Continue")+"   ›   "+Race.ROUTES[i+1][0],35,478,650,80,start.bind(i+1),true)
  button("@retry",35,582,313,84,start.bind(i))
  button(tr2("Percorsi","Courses"),372,582,313,84,trials.bind(i/5))
@@ -1380,3 +1386,16 @@ func draw_ghost(dt):
  if not ghost.visible: return
  ghost.position=world.point(sample.x,race.meters,sample.y)+Vector3.UP*sample.z
  ghost.animate(dt,race.speed,0.,0.,false,false)
+
+func career():
+ board(tr2("CARRIERA","CAREER"))
+ rect(22,96,676,148,"152536")
+ dash("Lv. %d    %s"%[profile.level(),profile.rank_name()],44,104,550,58,32,display_face)
+ label("%d XP"%profile.xp(),490,111,180,44,22,ACCENT).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+ rect(44,172,624,9,"334858")
+ rect(44,172,624*(1. if profile.level()==100 else profile.xp()%400/400.),9,ACCENT)
+ label(tr2("10 m = 1 XP     •     Bonus +5     •     Crono +75","10 m = 1 XP     •     Pickups +5     •     Finish +75"),44,190,624,42,20,MUTED)
+ button(mission_title(),22,265,330,92,missions,available_rewards()>0)
+ button("@goals",368,265,330,92,goals)
+ button("@statistics",22,585,330,90,stats)
+ button("@shop",368,585,330,90,shop)

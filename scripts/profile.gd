@@ -2,7 +2,7 @@ extends RefCounted
 const R=preload("res://data/rules.gd")
 const PATH="user://profile.json"
 const LOOK_LIMITS=[5,3,4,4,3,3,3,6]
-const DEFAULT={"version":3,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
+const DEFAULT={"version":3,"bonus_xp":0,"records":{},"ghosts":{},"female":false,"glasses":0,"designs":{},"collected":0,"last_coins":0,"best_coins":0,"danger_coins":0,"best_bonuses":0,"claimed":[],"coins":0,"total":0,"time":0,"best":0,"peak":0,"runs":0,"powers":0,"owned":[],"awards":[],"equip":[0,0,0,0,0],"look":[1,1,0,0,0,1,1,5],"settings":[0,1,7,3,7,1],"first":true}
 var p=DEFAULT.duplicate(true)
 var error=false
 var locked=false
@@ -165,6 +165,7 @@ func claim_mission(id):
 
 func finish(r):
  var news=[]
+ p.bonus_xp+=r.bonuses*5+int(r.route>=0)*75
  p.runs+=1
  p.total+=r.meters
  p.time+=r.time
@@ -202,3 +203,16 @@ func trial_result(r):
   p.ghosts[key]=r.trace.duplicate()
  finish(r)
  return improved
+
+func xp():
+ return floori(p.total/10.)+int(p.bonus_xp)
+
+func level():
+ return mini(100,1+xp()/400)
+
+func rank_name():
+ var titles=[["Amatore","Amateur"],["Esordiente","Rookie"],["Dilettante","Club rider"],["Professionista","Professional"],["Capitano","Captain"],["Campione","Champion"],["Fuoriclasse","Elite"],["Leggenda","Legend"]]
+ var tier=0
+ for threshold in [10,20,30,40,50,75,100]:
+  if level()>=threshold: tier+=1
+ return titles[tier][p.settings[0]]

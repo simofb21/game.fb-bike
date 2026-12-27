@@ -273,3 +273,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 
 - 21.723 controlli. Dieci campioni al secondo con interpolazione, traccia distinta per percorso. Test di arrivo, riproduzione e ritiro. La sagoma usa la bici attuale e la pedalata è indicativa.
 - Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
+
+## Livelli della carriera
+
+- 100 livelli e otto titoli, XP retroattivi sulla distanza. Controllati passaggio al livello 10 e limite a 100.
+- Godot 4.7 Compatibility, tools/test.sh superato e tools/package-web.sh verificato. Prove automatiche locali, nessuna misura su telefono.
