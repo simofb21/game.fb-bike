@@ -73,7 +73,7 @@ func setup(e,a,detail=true,designs={},indoor=false):
  var geo=ROAD_FRAMES.get(b,[])
  cut=R.KITS[e[4]][0]
  tt=b==R.CRONO_BIKE
- var kit="213449" if e[4]==0 else R.COLORS[e[4]]
+ var kit=R.original(4,e[4])[0].left(6)
  var accent=[ACCENT,"2148bf","ef3634",WHITE][e[4]%4]
  skin=["da9671","b87450","955639","673921","412419"][a[0]]
  size_factor=.94+a[5]*.06
@@ -209,8 +209,8 @@ func setup(e,a,detail=true,designs={},indoor=false):
   decal.font_size=42
   decal.pixel_size=.00168 if aero else .00078
   decal.outline_size=4
-  decal.modulate=Color(DARK if Color(frame).get_luminance()>.55 else WHITE)
-  decal.outline_modulate=Color(WHITE if decal.modulate==Color(DARK) else DARK)
+  decal.modulate=Color.WHITE
+  decal.outline_modulate=Color("0e9f6e")
   decal.position=crank.lerp(joint,.513 if aero else .61)+Vector3(width*.484*side,0,0)
   decal.rotation=Vector3(0,side*PI/2,side*atan2(axis.y,-axis.z))
   add_child(decal)
@@ -412,13 +412,10 @@ func dress(e,a,kit,accent,indoor):
   [0,.38,.9,0],[.09,.72,.95,0],[.26,.934,.96,.04],[.45,1.,.959,.047],
   [.62,.98,.963,.036],[.83,.916,.879,.018],[1,.81,.82,.014]],
   Vector3(0,.01,0),Vector3(.326*build,.238,.278))
- var patch=Label3D.new()
+ var patch=Sprite3D.new()
  jersey_logo=patch
- patch.text="FB"
- patch.font_size=42
- patch.pixel_size=.0022
- patch.modulate=Color("f1f6fc" if e[4] not in [1,11,12] else bib)
- patch.outline_size=0
+ patch.texture=preload("res://assets/fb-bike.png")
+ patch.pixel_size=.00049
  patch.position=Vector3(0,.36,.405*torso.scale.z)
  body.add_child(patch)
  var neck_width=.096 if female else .112

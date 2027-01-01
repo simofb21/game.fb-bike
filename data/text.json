@@ -4,6 +4,41 @@
   "@ride_bonuses": ["Prendi %d bonus in una corsa.", "Get %d bonuses in one run."],
   "@danger_pickups": ["Zona pericolosa · %d monete totali", "Danger zone · %d career coins"],
   "@more_missions": ["Altre missioni completate · %d", "More missions completed · %d"],
+  "@tier5": ["Costanza", "Consistency"],
+  "@runs_goal_10": ["Costanza I", "Consistency I"],
+  "@runs_goal_20": ["Costanza II", "Consistency II"],
+  "@runs_goal_35": ["Costanza III", "Consistency III"],
+  "@runs_goal_50": ["Costanza IV", "Consistency IV"],
+  "@runs_goal_75": ["Costanza V", "Consistency V"],
+  "@runs_goal_100": ["Costanza VI", "Consistency VI"],
+  "@tier6": ["Fondo", "Endurance"],
+  "@best_goal_7000": ["Fondo I", "Endurance I"],
+  "@best_goal_8000": ["Fondo II", "Endurance II"],
+  "@best_goal_9000": ["Fondo III", "Endurance III"],
+  "@best_goal_10000": ["Fondo IV", "Endurance IV"],
+  "@best_goal_12500": ["Fondo V", "Endurance V"],
+  "@best_goal_15000": ["Fondo VI", "Endurance VI"],
+  "@tier7": ["Viaggio", "Journey"],
+  "@total_goal_150000": ["Viaggio I", "Journey I"],
+  "@total_goal_200000": ["Viaggio II", "Journey II"],
+  "@total_goal_250000": ["Viaggio III", "Journey III"],
+  "@total_goal_300000": ["Viaggio IV", "Journey IV"],
+  "@total_goal_400000": ["Viaggio V", "Journey V"],
+  "@total_goal_500000": ["Viaggio VI", "Journey VI"],
+  "@tier8": ["Raccolta", "Collection"],
+  "@collected_goal_1000": ["Raccolta I", "Collection I"],
+  "@collected_goal_3000": ["Raccolta II", "Collection II"],
+  "@collected_goal_5000": ["Raccolta III", "Collection III"],
+  "@collected_goal_10000": ["Raccolta IV", "Collection IV"],
+  "@collected_goal_20000": ["Raccolta V", "Collection V"],
+  "@collected_goal_50000": ["Raccolta VI", "Collection VI"],
+  "@tier9": ["Sprint", "Sprint"],
+  "@best_coins_goal_350": ["Sprint I", "Sprint I"],
+  "@best_coins_goal_750": ["Sprint II", "Sprint II"],
+  "@best_coins_goal_1000": ["Sprint III", "Sprint III"],
+  "@best_coins_goal_1500": ["Sprint IV", "Sprint IV"],
+  "@best_coins_goal_2000": ["Sprint V", "Sprint V"],
+  "@best_coins_goal_2500": ["Sprint VI", "Sprint VI"],
   "@tier0": ["Esordienti", "Rookie"],
   "@tier1": ["Intermedio", "Intermediate"],
   "@tier2": ["Esperto", "Expert"],
@@ -136,16 +171,16 @@
     "Swipe down"
   ],
   "@d_change_lane": [
-    "D  /  →    Cambia corsia",
-    "D  /  →    Change lane"
+    "D o freccia destra   ·   Cambia corsia",
+    "D or right arrow   ·   Change lane"
   ],
   "@w_jump": [
-    "W  /  ↑    Salta",
-    "W  /  ↑    Jump"
+    "W o freccia su   ·   Salta",
+    "W or up arrow   ·   Jump"
   ],
   "@s_tuck": [
-    "S  /  ↓    Abbassati",
-    "S  /  ↓    Tuck"
+    "S o freccia giù   ·   Abbassati",
+    "S or down arrow   ·   Tuck"
   ],
   "@collect_the_gold_coin_for_the_shop": [
     "Raccogli la moneta dorata per il negozio.",

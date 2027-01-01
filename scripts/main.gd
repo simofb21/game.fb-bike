@@ -40,9 +40,10 @@ var clock=0.
 var pause_on_blur=true
 var slow_frames=0
 var reduced_ride=false
+var software_web=false
 const ACCENT=R.ACCENT
-const INK="101824"
-const MUTED="b0c1cd"
+const INK="064e3b"
+const MUTED="bce8d9"
 const POWERS=["@water_bottle","@power_gel","@team_car","@downhill_boost","@wings"]
 func t(s):
  return words[s][p.settings[0]] if words.has(s) else s
@@ -52,6 +53,12 @@ func _ready():
   DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
   Engine.max_fps=60
  if OS.has_feature("android"): Engine.max_fps=30
+ if OS.has_feature("web"):
+  software_web=bool(JavaScriptBridge.eval("""(() => {
+   const gl=document.getElementById('canvas').getContext('webgl2');
+   const ext=gl && gl.getExtension('WEBGL_debug_renderer_info');
+   return !!ext && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+  })()"""))
  profile.read_save()
  p=profile.p
  add_child(sound)
@@ -112,7 +119,7 @@ func adapt_ride(dt):
   reduced_ride=true
   quality()
 func quality():
- var q=0 if reduced_ride else p.settings[1]
+ var q=0 if reduced_ride or (software_web and p.settings[1]==1) else p.settings[1]
  world.quality=q
  var viewport=get_viewport()
  var scale_3d=[.56,.8,1.][q]
@@ -121,6 +128,10 @@ func quality():
   var pixels=maxf(1.,float(get_window().size.x)*get_window().size.y)
   scale_3d=minf([.68,.92,1.][q],sqrt([380000.,850000.,1500000.][q]/pixels))
 
+ if OS.has_feature("web") and q<2:
+  # Bound fragment work on high-DPI screens and software WebGL.
+  scale_3d=minf(scale_3d,.52 if q==0 else .76)
+  if software_web and state=="ride": scale_3d=minf(scale_3d,sqrt(130000./maxf(1.,get_window().size.x*get_window().size.y)))
  viewport.scaling_3d_scale=scale_3d
  sun.shadow_enabled=q==2 and not light_render
  viewport.msaa_3d=Viewport.MSAA_2X if q==2 and not light_render else Viewport.MSAA_DISABLED
@@ -143,6 +154,11 @@ func preview(e):
  if state in ["workshop","paint"]:
   rider.phase=-1.24 if not closeup else (-.17 if category==0 else .54)
   rider.animate(0,0,0,0,false,false)
+func mark_home_ready():
+ await RenderingServer.frame_post_draw
+ if state=="home":
+  JavaScriptBridge.eval("document.getElementById('canvas').dataset.screen='home'")
+
 func clear(s):
  if ghost and s not in ["ride","pause","fall"]:
   ghost.queue_free()
@@ -155,8 +171,10 @@ func clear(s):
  var previous=state
  state=s
  if OS.has_feature("web"):
+  if s=="home": mark_home_ready.call_deferred()
+  else: JavaScriptBridge.eval("document.getElementById('canvas').dataset.screen='"+s+"'")
   OS.low_processor_usage_mode=s=="look"
-  if previous in ["look","home"] or s in ["look","home"]: quality()
+  if previous in ["look","home","ride"] or s in ["look","home","ride"]: quality()
  if s=="ride": sky_step=-1.
  studio.show_scene(self,s not in ["ride","over","pause","fall"])
  gesture=null
@@ -172,15 +190,20 @@ func place(n,x,y,w,h):
  n.size=Vector2(w,h)
  n.mouse_filter=Control.MOUSE_FILTER_IGNORE
  return n
-func rect(x,y,w,h,c="101824ec"):
+func rect(x,y,w,h,c="053e31f5"):
  var n=ColorRect.new()
- n.color=Color(c)
+ n.color=Color("ffffff" if state=="home" and c in ["053e31f5","ffffff25","ffffff35"] else c)
  return place(n,x,y,w,h)
 func label(s,x,y,w=400,h=42,size=23,c="ffffff"):
  var n=Label.new()
  n.text=t(s)
  n.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
  n.add_theme_font_size_override("font_size",size)
+ if state!="home" and c==ACCENT: c="73f2c6"
+ if state=="home":
+  if c in ["ffffff","f0f4f6","ffdf89","ffce57"]: c=INK
+  elif c=="a4b9ce": c="42695e"
+  elif c==ACCENT: c="057653"
  n.add_theme_color_override("font_color",Color(c))
  return place(n,x,y,w,h)
 func button(s,x,y,w,h,fn,primary=false):
@@ -190,12 +213,15 @@ func button(s,x,y,w,h,fn,primary=false):
  n.add_theme_font_size_override("font_size",21)
  for mode in ["normal","hover","pressed"]:
   var style=StyleBoxFlat.new()
-  style.bg_color=Color((ACCENT if primary else "162638f5") if mode=="normal" else ("84eaa6" if primary else "39516a"))
+  style.bg_color=Color((ACCENT if primary else "096448") if mode=="normal" else "087654")
+  if state=="home" and not primary:
+   style.bg_color=Color("effaf5" if mode=="normal" else "d4f4e7")
   style.set_corner_radius_all(15)
   style.set_border_width_all(1)
-  style.border_color=Color(ACCENT if primary or mode!="normal" else "34495d")
+  style.border_color=Color(ACCENT if primary or mode!="normal" else "27876b")
+  if state=="home" and not primary: style.border_color=Color("cbe9df")
   n.add_theme_stylebox_override(mode,style)
-  n.add_theme_color_override("font_"+("" if mode=="normal" else mode+"_")+"color",Color(INK if primary else "ffffff"))
+  n.add_theme_color_override("font_"+("" if mode=="normal" else mode+"_")+"color",Color(INK if state=="home" and not primary else "ffffff"))
  place(n,x,y,w,h)
  n.mouse_filter=Control.MOUSE_FILTER_STOP
  n.pressed.connect(sound.click)
@@ -206,7 +232,7 @@ func back():
 func icon(id,x,y,side=28,c=ACCENT):
  var mark=preload("icon.gd").new()
  mark.id=id
- mark.ink=Color(c)
+ mark.ink=Color(ACCENT if state=="home" else c)
  return place(mark,x,y,side,side)
 func title(s,x,y,size_px,w=460):
  var n=label(s,x,y,w,size_px*1.35,size_px)
@@ -217,11 +243,11 @@ func title(s,x,y,size_px,w=460):
  n.add_theme_font_override("font",font)
  return n
 func badge(x,y):
- rect(x,y,161,49,"0c1018de")
+ rect(x,y,161,49,"053e31f5")
  icon("coin",x+13,y+10,29,"ffce57")
  label("%d FB"%p.coins,x+47,y,114,49,mini(20,165/("%d FB"%p.coins).length()))
 func panel(w):
- rect(0,0,w,720,"080d15f2")
+ rect(0,0,w,720,"02372efa")
  rect(w,0,1,720,"cedbea33")
 func dashboard_font(weight,width=100):
  var font=FontVariation.new()
@@ -237,11 +263,17 @@ func dash(text,x,y,w,h,px,face,color="ffffff",align=HORIZONTAL_ALIGNMENT_LEFT):
  n.horizontal_alignment=align
  return n
 
+func brand(x,y,side):
+ var logo=TextureRect.new()
+ logo.texture=preload("res://assets/fb-bike.svg")
+ logo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+ place(logo,x,y,side,side)
+
 func home():
  profile.refresh_day(Profile.today())
  clear("home")
  race=Race.new()
- if world.asphalt: world.draw(race,0)
+ if world.team: world.draw(race,0)
  angle=2.16
  preview(p.equip)
  if tall:
@@ -258,15 +290,13 @@ func home():
  dial.progress=clampf((p.total/1000.-prev)/(goal-prev),0.,1.)
  place(dial,0,0,660,720)
  var center=HORIZONTAL_ALIGNMENT_CENTER
- rect(0,0,1280,86,"090e13e8")
+ rect(0,0,1280,86,"ffffff")
  rect(0,85,1280,1,"ffffff25")
- for i in 3:
-  var stripe=rect(52+13*i,24,8,36,ACCENT if i<2 else "ffffff")
-  stripe.rotation=.34
+ brand(36,15,54)
  dash("FB-BIKE",98,8,205,66,44,display_face)
  if profile.demo: dash("DEV DEMO",265,19,162,48,19,number_face,ACCENT)
  button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),385,13,215,56,career)
- rect(393,73,199,4,"334357")
+ rect(393,73,199,4,"cfeee3")
  rect(393,73,199*xp_fraction(),4,ACCENT)
  reward_shortcut(614,13,203,56)
  icon("coin",831,27,32,"ffce57")
@@ -288,7 +318,7 @@ func home():
  dash("%.2f / %d km"%[p.total/1000.,goal],235,482,283,43,22,number_face,"ffffff",HORIZONTAL_ALIGNMENT_RIGHT)
  var link=button("",42,477,484,76,goals)
  link.flat=true
- rect(0,596,1280,124,"090e13fa")
+ rect(0,596,1280,124,"ffffff")
  rect(0,596,1280,1,"ffffff35")
  for i in 5:
   var x=14+132*i
@@ -296,7 +326,7 @@ func home():
   tab.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
   icon(["bike","cart","user","chart","cup"][i],x+44,620,37)
   dash(["@workshop","@shop","@rider",daily_name(),tour_name()][i],x,658,126,39,19,display_face,"f0f4f6",center)
-  if i>0: rect(x-5,628,1,58,"33404b")
+  if i>0: rect(x-5,628,1,58,"cfeee3")
  mode_buttons(700,612,553,92)
  if profile.error: label("@save_error",650,98)
 func language():
@@ -310,7 +340,21 @@ func start(course=-1):
   ghost.queue_free()
   ghost=null
  if course>=0 and not profile.unlocked(course): return
- if not world.asphalt: world.setup()
+ if not world.team:
+  clear("loading")
+  rider.visible=false
+  var width=720 if tall else 1280
+  var progress=label("",0,screen_h*.5-44,width,88,31)
+  progress.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  while not world.team:
+   progress.text=tr2("Preparo il percorso","Preparing route")+"   %d%%"%int(world.segments.size()*100/14.)
+   await get_tree().process_frame
+   if state!="loading": return
+   # A slow WebGL frame can cost more than several section builds.
+   var deadline=Time.get_ticks_msec()+32
+   world.prepare_step()
+   while not world.team and Time.get_ticks_msec()<deadline:
+    world.prepare_step()
  clear("ride")
  race=Race.new()
  pending_missions=R.MISSIONS.keys().filter(func(id):return not profile.mission_complete(id))
@@ -403,7 +447,7 @@ func update_hud():
   challenge_text.visible=true
   challenge_text.text=tr2("Spinta","Boost")+"  ×%d      +%.1f km/h"%[r.bottles,r.speed-r.pedal_speed]
   var flash=smoothstep(.35,1.,r.boost_flash)
-  challenge_strip.color=Color("101824ec").lerp(Color("764220"),flash)
+  challenge_strip.color=Color("053e31f5").lerp(Color("764220"),flash)
   challenge_text.add_theme_color_override("font_color",Color(ACCENT).lerp(Color("ffe586"),flash))
   hud[4].text="%s    < %d s"%[Race.ROUTES[r.route][0],Race.ROUTES[r.route][2]]
  if ghost:
@@ -486,7 +530,9 @@ func drag_home(e):
 
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
-  if e.keycode==KEY_ESCAPE:
+  if state=="home" and e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+   start()
+  elif e.keycode==KEY_ESCAPE:
    if state=="inspect": display()
    elif state=="paint": display()
    elif state=="glasses" and not glasses_catalog: look(true)
@@ -515,6 +561,8 @@ func _input(e):
    turn(d.x*.009/.44)
    gesture=e.position
 func _process(dt):
+ if state=="loading": return
+ if state=="home" and not world.team: world.prepare_step()
  process_scene(dt)
  if not tall or state in ["ride","fall","pause","over"]: return
  cam.h_offset=0.
@@ -756,7 +804,7 @@ func catalog_header(selected):
   var x=29+i*step
   var tab=button("",x,85,step-8,57,catalog.bind(i),selected==i)
   tab.tooltip_text=t(R.CATEGORY[i] if i<R.CATEGORY.size() else "@glasses")
-  icon(icons[i],x+(step-40)*.5,97,32,INK if selected==i else "ffffff")
+  icon(icons[i],x+(step-40)*.5,97,32,"ffffff")
 
 func display():
  clear("workshop")
@@ -785,8 +833,8 @@ func display():
   var selected=i==index
   var row=button("",0,pos*65,423,57,select_item.bind(i),selected)
   row.reparent(rows,false)
-  label(item_name(i),14,0,263,57,18,INK if selected else "ffffff").reparent(row,false)
-  var price_label=label(price_tag(i),277,0,132,57,17,INK if selected else ("ffce57" if not profile.owned(category,i) else MUTED))
+  label(item_name(i),14,0,263,57,18,"ffffff").reparent(row,false)
+  var price_label=label(price_tag(i),277,0,132,57,17,"ffffff" if selected else ("ffce57" if not profile.owned(category,i) else MUTED))
   price_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
   price_label.reparent(row,false)
  catalog_scroll.set_deferred("scroll_vertical",maxi(0,available.find(index)-2)*65)
@@ -794,7 +842,7 @@ func display():
  button("@workshop" if shopping else "@shop",230,628,252,61,toggle_store)
  preview_controls()
  button("3D",1014,14,67,49,inspect_model)
- rect(510,466,770,254,"080e16f5")
+ rect(510,466,770,254,"02372efc")
  label("@comparison",538,475,711,31,16,MUTED)
  var a=R.stats(p.equip)
  var b=R.stats(e)
@@ -901,8 +949,8 @@ func show_glasses(model):
   row+=1
   var selected=i==model and not blocked
   button("",42,y,430,53,show_glasses.bind(i),selected).disabled=blocked
-  dash(R.GLASSES[i],60,y,185,56,23,number_face,INK if selected else "ffffff")
-  dash(status,244,y,209,56,19,text_face,INK if selected else MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
+  dash(R.GLASSES[i],60,y,185,56,23,number_face,"ffffff")
+  dash(status,244,y,209,56,19,text_face,"ffffff" if selected else MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
  if glasses_catalog:
   button("‹   Menu",28,628,190,61,home)
   button("@workshop" if shopping else "@shop",230,628,252,61,toggle_store)
@@ -965,7 +1013,7 @@ func missions(page=-1):
     break
  mission_page=posmod(page,pages)
  clear("missions")
- rect(0,0,1280,720,"080e16f5")
+ rect(0,0,1280,720,"02372efc")
  title(t("@missions").to_upper(),48,19,40)
  label(t("@available")+"   %d"%available_rewards(),505,22,430,54,22,MUTED)
  badge(1036,24)
@@ -976,11 +1024,11 @@ func missions(page=-1):
   var done=progress==m.target
   var paid=id in p.claimed
   var ready=done and not paid
-  rect(48,y,1184,80,"182331")
+  rect(48,y,1184,80,"084c3c")
   label(id,70,y+5,415,34,22)
   label(t(m.description)%m.target,70,y+39,440,32,18,MUTED)
   label("%d / %d"%[progress,m.target],532,y+7,230,38,21)
-  rect(532,y+51,223,6,"34475c")
+  rect(532,y+51,223,6,"246957")
   rect(532,y+51,223.*progress/m.target,6,ACCENT)
   label("+%d FB"%m.reward,810,y+14,148,50,23,ACCENT if ready else MUTED)
   if ready:
@@ -990,7 +1038,7 @@ func missions(page=-1):
   y+=87
  back()
  button("‹",747,628,82,57,missions.bind(posmod(mission_page-1,pages)))
- var tier=label("%s   %d/%d"%[t(["@tier0","@tier1","@tier2","@tier3","@tier4"][mission_page]),mission_page+1,pages],829,628,310,57,23,ACCENT)
+ var tier=label("%s   %d/%d"%[t(["@tier0","@tier1","@tier2","@tier3","@tier4","@tier5","@tier6","@tier7","@tier8","@tier9"][mission_page]),mission_page+1,pages],829,628,310,57,23,ACCENT)
  tier.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  button("›",1139,628,82,57,missions.bind(mission_page+1))
  if profile.error or profile.locked: label("@save_error",490,625,250,60,15,"ff8963")
@@ -1029,7 +1077,7 @@ func settings():
   label(value,312,y,102,60,19,ACCENT).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
   button("+",428,y,62,60,change.bind(i,1))
   if i in [2,3,4]:
-   rect(110,y+54,304,4,"344557")
+   rect(110,y+54,304,4,"cfeee3")
    rect(110,y+54,30.4*v,4,ACCENT)
  var view=tr2("Dinamica","Dynamic") if p.close_camera else tr2("Classica","Classic")
  button(tr2("Visuale","Camera")+"    /    "+view,32,418,458,57,toggle_camera)
@@ -1161,7 +1209,7 @@ func edit_finish():
  button("@cancel",28,628,212,59,display)
  button("@factory",252,628,230,59,restore_paint)
  preview_controls()
- rect(510,466,770,254,"080e16f5")
+ rect(510,466,770,254,"02372efc")
  label(t("@colour")+"   %d FB      /      "%R.PAINT_COST+t("@graphics")+"   %d FB"%R.DESIGN_COST,536,477,713,35,18,MUTED)
  for j in R.MOTIFS.size():
   var b=button(R.MOTIFS[j],536+144*j,520,136,51,change_motif.bind(j),draft[2]==j)
@@ -1258,7 +1306,7 @@ func layout_controls():
    var at=n.get_meta("origin")
    n.position=at+Vector2(0 if tall else 280,(screen_h-720)*.5 if tall else 0)
   return
- if state in ["home","ride","fall"]: return
+ if state in ["home","ride","fall","loading"]: return
  for n in ui.get_children():
   if not n.has_meta("desktop"):
    n.set_meta("desktop",n.position)
@@ -1342,11 +1390,12 @@ func bike_status(i):
 
 func mobile_home():
  button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),24,119,330,76,career)
- rect(30,197,318,6,"344557")
+ rect(30,197,318,6,"cfeee3")
  rect(30,197,318*xp_fraction(),6,ACCENT)
  reward_shortcut(368,119,328,76)
  rect(0,0,720,104)
- dash("FB-BIKE",28,16,254,70,53,display_face)
+ brand(22,21,62)
+ dash("FB-BIKE",94,16,187,70,43,display_face)
  badge(286,28)
  button("IT / EN",470,16,128,72,language)
  button("",614,16,82,72,settings)
@@ -1354,7 +1403,7 @@ func mobile_home():
  var y=screen_h-420
  dash(R.NAMES[0][p.equip[0]].to_upper(),24,210,672,76,48,display_face,"ffffff",HORIZONTAL_ALIGNMENT_CENTER)
  bike_target(24,y-94,672)
- rect(0,y,720,420,"090e13f8")
+ rect(0,y,720,420,"ffffff")
  dash("%d km/h   ·   Record  %d m"%[p.peak,p.best],24,y+8,363,68,25,number_face)
  button(tr2("Traguardi","Milestones")+"  ·  %.2f km  ›"%(p.total/1000.),396,y+10,300,65,goals)
  for i in 5:
@@ -1391,7 +1440,7 @@ func tr2(it,en):
 
 func board(heading,leave=Callable()):
  clear("board")
- rect(-320,-1000,1360,3000,"080e16fa")
+ rect(-320,-1000,1360,3000,"02372efc")
  rect(22,25,6,43,ACCENT)
  dash(heading,45,11,490,68,34,display_face)
  button("‹  Menu" if leave.is_null() else tr2("‹  Indietro","‹  Back"),548,15,150,56,home if leave.is_null() else leave)
@@ -1460,10 +1509,10 @@ func draw_ghost(dt):
 func career():
  profile.refresh_day(Profile.today())
  board(tr2("CARRIERA","CAREER"))
- rect(22,96,676,148,"152536")
+ rect(22,96,676,148,"084c3c")
  dash("Lv. %d    %s"%[profile.level(),profile.rank_name()],44,104,550,58,32,display_face)
  label("%d XP"%profile.xp(),490,111,180,44,22,ACCENT).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
- rect(44,172,624,9,"334858")
+ rect(44,172,624,9,"246957")
  rect(44,172,624*(1. if profile.level()==100 else profile.xp()%400/400.),9,ACCENT)
  label(tr2("10 m = 1 XP     •     Bonus +5     •     Crono +75","10 m = 1 XP     •     Pickups +5     •     Finish +75"),44,190,624,42,20,MUTED)
  button(mission_title(),22,265,330,92,missions,available_rewards()>0)
@@ -1491,7 +1540,7 @@ func daily():
   rect(22,y,676,105)
   label(spec[p.settings[0]],38,y+4,450,42,21)
   label("%d / %d    •    +%d FB"%[value,spec[2],Profile.PRIZES[i]],38,y+45,420,38,19,MUTED)
-  rect(38,y+89,400,5,"384557")
+  rect(38,y+89,400,5,"246957")
   rect(38,y+89,400*value/spec[2],5,ACCENT)
   if int(p.daily_mask)&(1<<i): label("@claimed",478,y+26,205,51,21,ACCENT)
   elif profile.daily_done(i): button("@claim",470,y+18,208,69,claim_day.bind(i),true)
@@ -1515,7 +1564,7 @@ func streak_page():
  for i in 7:
   var x=24+i*97
   var c=ACCENT if i<=current else MUTED
-  rect(x,224,88,143,"143b32" if i<=current else "162435")
+  rect(x,224,88,143,"143b32" if i<=current else "084c3c")
   label(str(i+1),x,235,88,50,28,c).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   label("%d FB"%Profile.STREAK_REWARDS[i],x,295,88,45,17).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  label(tr2("Record personale","Personal best")+"   %d"%p.best_streak,27,389,640,48,22,MUTED)
@@ -1539,7 +1588,7 @@ func tour():
   var spec=Profile.STAGES[i]
   var done=p.stages[i]>=spec[2]
   var closed=i>p.day-p.week
-  rect(23,y,674,59,"18362e" if done else "142232")
+  rect(23,y,674,59,"18362e" if done else "084c3c")
   label(spec[p.settings[0]],34,y,466,54,20,MUTED if closed else "ffffff")
   label("—" if closed else "%d / %d"%[p.stages[i],spec[2]],493,y,185,54,21,ACCENT if done else MUTED).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
   rect(24,y+54,670.*p.stages[i]/spec[2],4,ACCENT)
@@ -1609,10 +1658,10 @@ func mode_buttons(x,y,w,h):
  var width=(w-14)*.5
  for i in 2:
   var left=x+i*(width+14)
-  var c=INK if i==0 else "ffffff"
+  var c="ffffffff" if i==0 else INK
   button("",left,y,width,h,start if i==0 else trials,i==0)
   var title_text=tr2("AVVENTURA","ADVENTURE") if i==0 else tr2("A TEMPO","TIME TRIAL")
-  var sub=tr2("Corsa infinita","Endless ride") if i==0 else tr2("10 percorsi  •  Fantasma","10 courses  •  Ghost")
+  var sub=(tr2("Corsa infinita","Endless ride") if tall else tr2("Invio per partire","Enter to start")) if i==0 else tr2("10 percorsi  •  Fantasma","10 courses  •  Ghost")
   dash(title_text,left,y+h*.09,width,h*.49,37 if tall else 30,display_face,c,HORIZONTAL_ALIGNMENT_CENTER)
   dash(sub,left,y+h*.54,width,h*.34,21 if tall else 17,text_face,c if i==0 else ACCENT,HORIZONTAL_ALIGNMENT_CENTER)
 

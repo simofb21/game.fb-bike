@@ -23,6 +23,7 @@ const server=http.createServer((req,res)=>{
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,320))}});
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',req=>{if(/^https?:/.test(req.url())&&!req.url().startsWith('http://127.0.0.1:')) errors.push(req.url())});
+ const screen=name=>page.waitForFunction(value=>document.querySelector('canvas').dataset.screen===value,name,{timeout:90000});
  const wait=ms=>page.waitForTimeout(ms)
  const shot=async n=>{await wait(1050);await page.screenshot({timeout:90000,path:'/tmp/'+n+'.png'});console.log(n)}
  if(demo){
@@ -32,10 +33,11 @@ const server=http.createServer((req,res)=>{
    IDBFactory.prototype.open=()=>{window.storageRequests++;return {}};
   });
  }
- await page.goto('http://127.0.0.1:'+server.address().port+'/web/');
+ await page.goto(process.env.FB_LOCAL_URL || 'http://127.0.0.1:'+server.address().port+'/web/');
  await page.waitForFunction(()=>window.storageRequests>0 || !document.querySelector('#status'),null,{timeout:60000});
  if(demo && await page.evaluate(()=>window.storageRequests))throw Error('Demo blocked waiting for IndexedDB');
  await page.waitForSelector('#status',{state:'detached',timeout:60000});
+ await screen('home');
  await wait(1300);
  if(demo && !process.argv.includes('--faces')){
   await shot('demo-home');
@@ -52,13 +54,13 @@ const server=http.createServer((req,res)=>{
  if(portrait){
   await shot('portrait-home');
   await page.touchscreen.tap(191,787);
-  await shot('portrait-ride');
+  await screen('ride');await shot('portrait-ride');
   const input=await page.context().newCDPSession(page);
   for(const [type,x] of [['touchStart',115],['touchMove',252],['touchEnd',252]])
    await input.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:430}]});
   await shot('portrait-swipe');
   await page.touchscreen.tap(354,36);
-  await shot('portrait-pause');
+  await screen('pause');await shot('portrait-pause');
   await page.setViewportSize({width:360,height:640});
   await shot('portrait-small');
   if(errors.length)throw Error(errors.join('\n').slice(0,800));
@@ -69,7 +71,7 @@ const server=http.createServer((req,res)=>{
   const {PNG}=require('../.localdev/node_modules/playwright-core/lib/utilsBundle.js');
   const green=(img,x,y)=>{
    const i=(img.width*y+x)*4;
-   return img.data[i+1]>175 && img.data[i]<135 && img.data[i+2]<165;
+   return img.data[i+1]>145 && img.data[i]<135 && img.data[i+2]<165;
   };
   for(const [x,y,name] of [[437,655,'portrait'],[386,105,'female'],[240,336,'hair'],[240,336,'waves'],[350,39,'full'],[122,653,'menu']]){
    await page.touchscreen.tap(Math.round(x*.75),Math.round(y*.75));
@@ -117,7 +119,7 @@ const server=http.createServer((req,res)=>{
   if(errors.length)throw Error(errors.join('\n').slice(0,800));
   return;
  }
- await page.mouse.click(801,493);await shot('ride')
+ await page.mouse.click(622,493);await screen('ride');await shot('ride')
  const cdp=await page.context().newCDPSession(page);
  for(const [type,x] of [['touchStart',320],['touchMove',475],['touchEnd',475]])
   await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:260}]});
@@ -127,7 +129,7 @@ const server=http.createServer((req,res)=>{
  await page.mouse.click(849,478);await wait(700)
  console.log('RAF 960',await page.evaluate(()=>new Promise(resolve=>{let start=performance.now(),n=0;function frame(t){n++;if(t-start>=5000)resolve(n*1000/(t-start));else requestAnimationFrame(frame)}requestAnimationFrame(frame)})))
  await shot('road')
- await page.keyboard.press('Escape');await shot('pause')
+ await page.keyboard.press('Escape');await screen('pause');await shot('pause')
  await page.setViewportSize({width:1280,height:720});await shot('desktop')
  await page.setViewportSize({width:1040,height:730});await shot('letterbox')
  if(errors.length)throw Error(errors.join('\n').slice(0,800))

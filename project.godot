@@ -4,7 +4,7 @@ config/name="fb-bike-game"
 config/icon="res://assets/fb-bike.svg"
 boot_splash/image="res://assets/fb-bike.png"
 boot_splash/fullsize=false
-boot_splash/bg_color=Color(0.06275,0.09412,0.1451,1)
+boot_splash/bg_color=Color(1,1,1,1)
 run/main_scene="res://scenes/main.tscn"
 [display]
 window/size/viewport_width=1280

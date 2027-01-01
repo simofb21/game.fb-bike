@@ -11,11 +11,26 @@ html=page.read_text(encoding='utf-8')
 marker='const GODOT_THREADS_ENABLED = false;'
 if html.count(marker)!=1:
     raise RuntimeError("Avvio Godot non riconosciuto nel template Web")
-startup='''const savedLanguage = localStorage.getItem('fb-bike-language');
+startup='''let savedLanguage;
+try { savedLanguage = localStorage.getItem('fb-bike-language'); } catch {}
+const gameCanvas = document.getElementById('canvas');
+gameCanvas.tabIndex = 0;
+gameCanvas.style.touchAction = 'none';
+gameCanvas.addEventListener('pointerdown', () => gameCanvas.focus({preventScroll:true}));
+const readyObserver = new MutationObserver(() => {
+    if (gameCanvas.dataset.screen === 'home' && !document.getElementById('status')) {
+        readyObserver.disconnect();
+        gameCanvas.focus({preventScroll:true});
+    }
+});
+readyObserver.observe(document.body, { childList:true });
+readyObserver.observe(gameCanvas, { attributes:true, attributeFilter:['data-screen'] });
+document.getElementById('status').style.background = '#fff';
+document.getElementById('status-progress').style.accentColor = '#0e9f6e';
 const loadingLabel = document.createElement('div');
 loadingLabel.id = 'loading-label';
 loadingLabel.textContent = savedLanguage === 'en' ? 'Loading…' : 'Caricamento…';
-loadingLabel.style.cssText = 'position:absolute;bottom:14%;color:#f5f4ed;font:600 19px system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 2px 8px #000';
+loadingLabel.style.cssText = 'position:absolute;bottom:14%;color:#067451;font:600 19px system-ui,sans-serif;letter-spacing:.04em;';
 document.getElementById('status').appendChild(loadingLabel);
 '''
 if startup not in html:

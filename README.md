@@ -55,6 +55,7 @@ Nella home, tieni premuto sulla bici e trascina a destra o a sinistra con il dit
 
 | Azione | Tastiera e mouse | Touch |
 | --- | --- | --- |
+| Avvia Avventura dalla home | Invio, spazio o clic su Avventura | Tocca Avventura |
 | Sinistra e destra | A e D oppure ← e → | Scorri di lato |
 | Salto | W, ↑ o spazio | Scorri verso l'alto |
 | Posizione aerodinamica | S o ↓ | Scorri verso il basso |
@@ -118,7 +119,7 @@ Dal secondo tentativo dopo un arrivo valido, il ciclista azzurro ripete la tua m
 
 ## Missioni
 
-Apri **Carriera → Missioni**. Le frecce scorrono cinque livelli da sei sfide ciascuno. Puoi completare le 30 missioni in qualsiasi ordine. Se hai premi disponibili si apre la prima pagina con un premio da riscuotere.
+Apri **Carriera → Missioni**. Le frecce scorrono dieci livelli da sei sfide ciascuno. Puoi completare le 60 missioni in qualsiasi ordine. Se hai premi disponibili si apre la prima pagina con un premio da riscuotere.
 
 | Livello | Esempio | Premio per missione |
 | --- | --- | --- |
@@ -127,8 +128,9 @@ Apri **Carriera → Missioni**. Le frecce scorrono cinque livelli da sei sfide c
 | Esperto | Percorri 4.200 m in una corsa | 350–650 FB |
 | Campione | Prendi 40 bonus in una corsa | 850–1.600 FB |
 | Leggenda | Percorri 6 km in una corsa o raggiungi 120 km in carriera | 2.100–4.500 FB |
+| Costanza, Fondo, Viaggio, Raccolta, Sprint | Completa 10–100 corse, percorri fino a 15 km in una corsa o a 500 km in carriera, raccogli monete in totale o in una corsa | 100–600 FB |
 
-I 30 premi valgono in totale **30.275 FB**. A fine corsa il gioco salva i progressi. Premi **Riscuoti** per aggiungere ciascun premio una sola volta. I premi non contano come monete raccolte in gara. I salvataggi precedenti conservano record, totali e premi riscossi. Il record di bonus per corsa e le monete di Zona pericolosa iniziano da zero se non erano ancora registrati.
+I 60 premi valgono in totale **40.775 FB**. A fine corsa il gioco salva i progressi. Premi **Riscuoti** per aggiungere ciascun premio una sola volta. I premi non contano come monete raccolte in gara. I salvataggi precedenti conservano record, totali e premi riscossi. Il record di bonus per corsa e le monete di Zona pericolosa iniziano da zero se non erano ancora registrati.
 
 ## Costruisci la tua bici
 

@@ -384,7 +384,7 @@ func test_missions():
  f.finish(idle())
  var saved=Profile.new()
  saved.read_save()
- check(R.MISSIONS.size()==30,"five mission tiers")
+ check(R.MISSIONS.size()==60,"ten mission tiers")
  for id in R.MISSIONS.keys().slice(0,6):
   check(saved.mission_complete(id),"persisted mission "+id)
  var trial=Profile.new(true)
@@ -937,7 +937,15 @@ func scene_test():
  main.profile=Profile.new(true)
  main.p=main.profile.p
  main.p.runs=4
- main.start()
+ main.home()
+ var keyboard=InputEventKey.new()
+ keyboard.pressed=true
+ keyboard.keycode=KEY_ENTER
+ main._input(keyboard)
+ check(main.state=="ride","keyboard starts adventure from home")
+ keyboard.keycode=KEY_RIGHT
+ main._input(keyboard)
+ check(main.race.lane==1,"right arrow steers after keyboard launch")
  main.race.meters=1000.
  main.race.coins=50
  main.race.start_event("@gold_rush")
@@ -970,13 +978,13 @@ func scene_test():
  prev[0].pressed.emit()
  main.sound.ready_audio=false
  for voice in main.sound.voices.values(): voice.stop()
- check(main.mission_page==4,"back from first page opens legend")
- for page in 5:
+ check(main.mission_page==9,"back from first page opens sprint")
+ for page in 10:
   main.missions(page)
   check(main.mission_page==page,"mission page")
   for id in R.MISSIONS.keys().slice(6*page,6*page+6):
    check(main.ui.get_children().any(func(n):return n is Label and n.text==main.t(id)),"mission row "+id)
- main.missions(5)
+ main.missions(10)
  check(main.mission_page==0,"mission pages wrap")
  main.start()
  main.race.meters=1100.

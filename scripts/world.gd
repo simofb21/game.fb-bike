@@ -24,6 +24,18 @@ var finish_line
 var last_palette=-1.
 
 func setup():
+ while not team: prepare_step()
+
+# Build one section at a time so WebGL can process input between sections.
+func prepare_step():
+ if not asphalt:
+  prepare_materials()
+ elif segments.size()<14:
+  prepare_segment(segments.size())
+ elif not team:
+  prepare_team()
+
+func prepare_materials():
  asphalt=ShaderMaterial.new()
  asphalt.shader=preload("kit/road.gdshader")
  var grain=FastNoiseLite.new()
@@ -52,82 +64,85 @@ func setup():
  leaves=canopy()
  distant_leaves=canopy(true)
  verge=grass()
- for i in 14:
-  var seg=group(self)
-  segments.append(seg)
-  for j in 4:
-   var slab=group(seg)
-   box(slab,"595959",0,-.093,0,11.4,.18,5.01).material_override=asphalt
-  for s in [-1,1]:
-   for j in 3:
-    var tuft=ball(seg,["948344","887539","a59550"][j],s*(6.09+j*.71),-.08,-.2,1.,1.,1.)
-    tuft.mesh=verge
-    tuft.rotation.y=PI if (i+j)%2 else 0.
-   for j in 14:
-    var bush_x=rng.randf_range(6.7,9.1)*s
-    if rng.randf()<.52:
-     ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2).mesh=leaves
-   if (i+s)%3==0:
-    for row in 6:
-     var x=s*(10.3+row*2.35)
-     for post in 5:
-      box(seg,"776549",x,.34,post*4.8-9.6,.096,1.52,.096)
-     for vine in 9:
-      ball(seg,"6f792f",x,.62,vine*2.2-8.8,.89,1.27,2.77).mesh=leaves
-   for j in 6:
-    var tree=group(seg,Vector3(s*rng.randf_range(6.7,30),-.41,rng.randf_range(-10,10)))
-    var h=rng.randf_range(3.,8.)
-    pipe(tree,"584439",Vector3.ZERO,Vector3.UP*h*.62,.19+h*.019)
-    if j%2:
-     for tier in 3:
-      var size=1.48-.39*tier
-      ball(tree,"374732",0,h*(.42+.226*tier),0,size,h*.513,size).mesh=leaves
-    else:
-     for k in 5:
-      var end=Vector3(sin(k*2.4)*1.23,h*(.57+.061*k),cos(k*2.4)*1.28)
-      pipe(tree,"49382a",Vector3.UP*h*.285,end,.139)
-      ball(tree,["49512a","646e3a","464e2b","697442","78804a"][k],end.x,end.y,end.z,3.38,2.77,3.04).mesh=leaves
-   if (i+s)%5==0:
-    var farm=group(seg,Vector3(26*s,0,0))
-    box(farm,"e8ce9a",0,2,0,8,5,11)
-    box(farm,"a58a69",0,.05,0,8.15,.85,11.12)
-    box(farm,"654a35",0,4.41,0,8.68,.19,11.61)
-    for k in [-1,1]:
-     box(farm,"9e4832",2.15*k,5,0,4.7,.32,11.8).rotation.z=-k*.29
-     for j in 24:
-      box(farm,"8c4838",2.15*k,5.165,j*.49-5.67,4.69,.046,.09).rotation.z=-k*.29
-     for z in [-4,0,4]:
-      for y in [1.18,3.24]:
-       var window=group(farm,Vector3(4*k,y,z))
-       window.rotation.y=k*PI/2
-       farmhouse_window(window)
-     for x in [-2,2]:
-      var window=group(farm,Vector3(x,3.24,5.5*k))
-      window.rotation.y=PI if k<0 else 0
+
+func prepare_segment(i):
+ var seg=group(self)
+ segments.append(seg)
+ for j in 4:
+  var slab=group(seg)
+  box(slab,"595959",0,-.093,0,11.4,.18,5.01).material_override=asphalt
+ for s in [-1,1]:
+  for j in 3:
+   var tuft=ball(seg,["948344","887539","a59550"][j],s*(6.09+j*.71),-.08,-.2,1.,1.,1.)
+   tuft.mesh=verge
+   tuft.rotation.y=PI if (i+j)%2 else 0.
+  for j in 14:
+   var bush_x=rng.randf_range(6.7,9.1)*s
+   if rng.randf()<.52:
+    ball(seg,"58662d",bush_x,.07,rng.randf_range(-10,10),1.6,rng.randf_range(.62,1.8),2.2).mesh=leaves
+  if (i+s)%3==0:
+   for row in 6:
+    var x=s*(10.3+row*2.35)
+    for post in 5:
+     box(seg,"776549",x,.34,post*4.8-9.6,.096,1.52,.096)
+    for vine in 9:
+     ball(seg,"6f792f",x,.62,vine*2.2-8.8,.89,1.27,2.77).mesh=leaves
+  for j in 6:
+   var tree=group(seg,Vector3(s*rng.randf_range(6.7,30),-.41,rng.randf_range(-10,10)))
+   var h=rng.randf_range(3.,8.)
+   pipe(tree,"584439",Vector3.ZERO,Vector3.UP*h*.62,.19+h*.019)
+   if j%2:
+    for tier in 3:
+     var size=1.48-.39*tier
+     ball(tree,"374732",0,h*(.42+.226*tier),0,size,h*.513,size).mesh=leaves
+   else:
+    for k in 5:
+     var end=Vector3(sin(k*2.4)*1.23,h*(.57+.061*k),cos(k*2.4)*1.28)
+     pipe(tree,"49382a",Vector3.UP*h*.285,end,.139)
+     ball(tree,["49512a","646e3a","464e2b","697442","78804a"][k],end.x,end.y,end.z,3.38,2.77,3.04).mesh=leaves
+  if (i+s)%5==0:
+   var farm=group(seg,Vector3(26*s,0,0))
+   box(farm,"e8ce9a",0,2,0,8,5,11)
+   box(farm,"a58a69",0,.05,0,8.15,.85,11.12)
+   box(farm,"654a35",0,4.41,0,8.68,.19,11.61)
+   for k in [-1,1]:
+    box(farm,"9e4832",2.15*k,5,0,4.7,.32,11.8).rotation.z=-k*.29
+    for j in 24:
+     box(farm,"8c4838",2.15*k,5.165,j*.49-5.67,4.69,.046,.09).rotation.z=-k*.29
+    for z in [-4,0,4]:
+     for y in [1.18,3.24]:
+      var window=group(farm,Vector3(4*k,y,z))
+      window.rotation.y=k*PI/2
       farmhouse_window(window)
-     box(farm,"49372b",0,.9,5.51*k,1.59,2.48,.13)
-    box(farm,"cfb393",2,5.5,3,.75,2,.75)
-    box(farm,"74412e",2,6.53,3,.97,.18,.97)
-   for z in [-8,0,8]:
-    box(seg,WHITE,5.23*s,.32,z,.13,.93,.15)
-    box(seg,"b23429",5.23*s,.68,z,.14,.15,.16)
-   if i%3==0:
-    for edge in [-1,1]:
-     box(seg,"888e90",5.23*s,.49+edge*.074,0,.055,.16,20.).rotation.z=edge*s*.48
-     box(seg,"c1c6c6",5.18*s,.49+edge*.15,0,.065,.028,20.)
-    for j in 5:
-     box(seg,"656665",s*5.31,.24,j*4-8,.09,.63,.1)
-  if i%4==0: warning_sign(seg)
-  batch(seg)
-  # Ground follows the same recycled section as the trees, including pitch.
-  for side in [-1,1]:
-   var field=box(seg,"998653",side*38,-.64,0,70,1.04,21.)
-   if soil.size()<6:
-    var surface=landscape.duplicate()
-    surface.set_shader_parameter("ground",true)
-    soil.append(surface)
-   field.material_override=soil[fields.size()%6]
-   fields.append(field)
+    for x in [-2,2]:
+     var window=group(farm,Vector3(x,3.24,5.5*k))
+     window.rotation.y=PI if k<0 else 0
+     farmhouse_window(window)
+    box(farm,"49372b",0,.9,5.51*k,1.59,2.48,.13)
+   box(farm,"cfb393",2,5.5,3,.75,2,.75)
+   box(farm,"74412e",2,6.53,3,.97,.18,.97)
+  for z in [-8,0,8]:
+   box(seg,WHITE,5.23*s,.32,z,.13,.93,.15)
+   box(seg,"b23429",5.23*s,.68,z,.14,.15,.16)
+  if i%3==0:
+   for edge in [-1,1]:
+    box(seg,"888e90",5.23*s,.49+edge*.074,0,.055,.16,20.).rotation.z=edge*s*.48
+    box(seg,"c1c6c6",5.18*s,.49+edge*.15,0,.065,.028,20.)
+   for j in 5:
+    box(seg,"656665",s*5.31,.24,j*4-8,.09,.63,.1)
+ if i%4==0: warning_sign(seg)
+ batch(seg)
+ # Ground follows the same recycled section as the trees, including pitch.
+ for side in [-1,1]:
+  var field=box(seg,"998653",side*38,-.64,0,70,1.04,21.)
+  if soil.size()<6:
+   var surface=landscape.duplicate()
+   surface.set_shader_parameter("ground",true)
+   soil.append(surface)
+  field.material_override=soil[fields.size()%6]
+  fields.append(field)
+
+func prepare_team():
  team=vehicle(2,ACCENT)
  for s in [-1,1]:
   box(team,DARK,s*.46,1.59,0,.06,.12,2.5)
@@ -325,18 +340,37 @@ func vehicle(k,c):
     pipe(g,SILVER,hub,hub+Vector3(0,.202*sin(angle),.202*cos(angle)),.046)
    ball(g,SILVER,hub.x,hub.y,hub.z,.08,.113,.113)
  return g
+# Keep source vertices on the CPU. Reading back a SphereMesh forces WebGL
+# to wait for outstanding GPU work when the first road is being prepared.
+func sphere_triangles(sides,rings):
+ var points=PackedVector3Array()
+ var triangles=PackedVector3Array()
+ for row in range(rings+2):
+  var lat=PI*(float(row)/(rings+1)-.5)
+  for col in sides:
+   var angle=TAU*col/sides
+   points.append(.5*Vector3(cos(lat)*cos(angle),sin(lat),cos(lat)*sin(angle)))
+ for row in range(rings+1):
+  for col in sides:
+   var a=row*sides+col
+   var b=row*sides+(col+1)%sides
+   if row>0:
+    triangles.append(points[a])
+    triangles.append(points[b])
+    triangles.append(points[a+sides])
+   if row<rings:
+    triangles.append(points[b])
+    triangles.append(points[b+sides])
+    triangles.append(points[a+sides])
+ return triangles
+
 var stone
 func stone_mesh():
  if stone: return stone
- var source=SphereMesh.new()
- source.radial_segments=7
- source.rings=4
- var data=source.get_mesh_arrays()
  var st=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  st.set_smooth_group(-1)
- for index in data[Mesh.ARRAY_INDEX]:
-  var vertex=data[Mesh.ARRAY_VERTEX][index]
+ for vertex in sphere_triangles(7,4):
   st.add_vertex(vertex*(1.+.27*sin(vertex.x*24+vertex.z*7+vertex.y*14)))
  st.generate_normals()
  stone=st.commit()
@@ -657,12 +691,7 @@ func canopy(distant=false):
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  var seedling=RandomNumberGenerator.new()
  seedling.seed=294
- var base=SphereMesh.new()
- base.radial_segments=7 if distant else 11
- base.rings=3 if distant else 6
- var arrays=base.get_mesh_arrays()
- for index in arrays[Mesh.ARRAY_INDEX]:
-  var v=arrays[Mesh.ARRAY_VERTEX][index]
+ for v in sphere_triangles(7 if distant else 11,3 if distant else 6):
   var n=sin(v.x*37+v.z*22)*sin(v.y*32+v.x*19)
   st.set_normal(v.normalized())
   st.set_uv(Vector2.ZERO)

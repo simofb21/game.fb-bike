@@ -20,6 +20,7 @@ func setup(game):
  uniform float pan=0.;
  uniform float offset_y=0.;
  uniform bool studio;
+ uniform bool home;
  uniform vec3 weather=vec3(0.);
  void vertex(){POSITION=vec4(VERTEX.xy,-.99999,1.);}
  void fragment(){
@@ -40,6 +41,16 @@ func setup(game):
   base=mix(base,base*vec3(.6,.95,.72),weather.y);
   base=mix(base,vec3(.55,.69,.76),smoothstep(.59,.98,uv.y)*.78);
   base=mix(base,vec3(.013,.027,.077)+base*vec3(.09,.13,.24),weather.z);
+ }
+ if(home){
+  float aspect=VIEWPORT_SIZE.x/VIEWPORT_SIZE.y;
+  vec2 center=aspect<1. ? vec2(.5,.41) : vec2(.73,.47);
+  vec2 delta=(vec2(UV.x,1.-UV.y)-center)*vec2(aspect,1.);
+  float radius=length(delta)/min(aspect,1.);
+  float disk=1.-smoothstep(.325,.328,radius);
+  float ring=1.-smoothstep(.001,.003,abs(radius-.354));
+  base=mix(vec3(1.),vec3(.81,.966,.904),disk);
+  base=mix(base,vec3(.67,.91,.816),ring);
  }
  ALBEDO=base;
  }"""
@@ -72,12 +83,13 @@ func show_scene(game,showroom):
  var env=game.cam.environment
  env.fog_enabled=not showroom
  var home=game.state=="home"
+ surface.set_shader_parameter("home",home)
  var portrait=game.state=="look" and game.portrait
  lamp.light_color=Color("fff3eb" if portrait else "ffcc91")
  lamp.position=Vector3(-1.1,2.1,-1.85) if portrait else Vector3(-1,2.4,-1.7)
  game.sun.light_color=Color("f3f6ff" if portrait else "fff0d6")
- env.ambient_light_energy=.23 if home else (.31 if showroom else .30)
- lamp.light_energy=1.18 if home else .78
+ env.ambient_light_energy=.47 if home else (.31 if showroom else .30)
+ lamp.light_energy=.78 if home else .78
  game.sun.light_energy=.52 if home else .64
  if portrait:
   env.ambient_light_energy=.32

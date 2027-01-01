@@ -29,7 +29,7 @@ const NAMES=[
 ["Classic Black","Alpine White","Italian Racing","Midnight Blue","Forest Green","Carbon Red","Golden Edition","Ocean Blue","Sunset Orange","Mountain Pro","Winter Black","Winter Alpine","Aero White","Aero Black","Time Trial Red","Time Trial Silver","Gravel Olive","Endurance Blue","Heritage Edition","FB-BIKE Factory Racing"]]
 const BIKE_KM=[0,1,3,6,10,15,22,32,45,60]
 const PRICES=[[0,1500,2500,4500,5000,6000,7500,9000,12000,15000],[0,300,1200,2400,4000],[0,100,150,200,300,500],[0,150,220,340,450],[0,80,-1,100,120,160,-5,180,200,220,240,260,280,300,320,350,380,420,490,-10]]
-const ACCENT="45d675"
+const ACCENT="0e9f6e"
 const COLORS=["202336","f8fafc","159968","162758","155138","cb253b","efbb50","008ecb","ff5622","917dda","10161c","a7dcef","ffffff","252525","f53332","97aabb","696d37","2249cd","9d374a",ACCENT]
 # kg, aero, economy, acceleration, handling, climbing, descending
 const GEO=[[11,0,0,0,0,0,0],[9,1,1,2,2,1,0],[9,1,5,1,1,2,1],[9,7,2,2,0,0,5],[7,1,4,5,4,9,0],[8,4,2,3,7,3,1],[8,5,6,2,2,3,4],[8,6,3,7,4,4,4],[6,3,5,6,5,8,2],[9,10,3,1,-2,0,7]]
@@ -57,11 +57,11 @@ const EMPTY_GRID="00000000000000000000000000000000000000000000000000000000000000
 static func original(c,i):
  var base
  match c:
-  0: base=COLORS[[8,1,7,12,4,9,6,14,15,10][i]]
+  0: base=COLORS[[19,1,7,12,4,9,6,14,15,10][i]]
   1: base=["a6b0bd","505565","202531","333847","524734"][i]
   2: base=["f5f4ed","161b25","f5f4ed","a6b0bd","f5f4ed","f5f4ed"][i]
   3: base=["263143","a7abb7","b63723","f1e8d2","eeeef2"][i]
-  4: base="213449" if i==0 else COLORS[i]
+  4: base="073e32" if i==0 else COLORS[i]
  return [base+"ff",ACCENT+"ff",0,EMPTY_GRID]
 
 # Stable IDs double as translation keys. Rewards are paid once per profile.
@@ -95,7 +95,37 @@ const MISSIONS={
  "@best_bonuses_100":{"metric":"best_bonuses","target":60,"reward":2100,"description":"@ride_bonuses"},
  "@danger_coins_6000":{"metric":"danger_coins","target":1800,"reward":2800,"description":"@danger_pickups"},
  "@total_2000000":{"metric":"total","target":120000,"reward":4000,"description":"@career_distance"},
- "@collected_100000":{"metric":"collected","target":100000,"reward":4500,"description":"@career_pickups"}
+ "@collected_100000":{"metric":"collected","target":100000,"reward":4500,"description":"@career_pickups"},
+ "@runs_goal_10":{"metric":"runs","target":10,"reward":100,"description":"@finish_rides"},
+ "@runs_goal_20":{"metric":"runs","target":20,"reward":200,"description":"@finish_rides"},
+ "@runs_goal_35":{"metric":"runs","target":35,"reward":300,"description":"@finish_rides"},
+ "@runs_goal_50":{"metric":"runs","target":50,"reward":400,"description":"@finish_rides"},
+ "@runs_goal_75":{"metric":"runs","target":75,"reward":500,"description":"@finish_rides"},
+ "@runs_goal_100":{"metric":"runs","target":100,"reward":600,"description":"@finish_rides"},
+ "@best_goal_7000":{"metric":"best","target":7000,"reward":100,"description":"@ride_km"},
+ "@best_goal_8000":{"metric":"best","target":8000,"reward":200,"description":"@ride_km"},
+ "@best_goal_9000":{"metric":"best","target":9000,"reward":300,"description":"@ride_km"},
+ "@best_goal_10000":{"metric":"best","target":10000,"reward":400,"description":"@ride_km"},
+ "@best_goal_12500":{"metric":"best","target":12500,"reward":500,"description":"@ride_km"},
+ "@best_goal_15000":{"metric":"best","target":15000,"reward":600,"description":"@ride_km"},
+ "@total_goal_150000":{"metric":"total","target":150000,"reward":100,"description":"@career_distance"},
+ "@total_goal_200000":{"metric":"total","target":200000,"reward":200,"description":"@career_distance"},
+ "@total_goal_250000":{"metric":"total","target":250000,"reward":300,"description":"@career_distance"},
+ "@total_goal_300000":{"metric":"total","target":300000,"reward":400,"description":"@career_distance"},
+ "@total_goal_400000":{"metric":"total","target":400000,"reward":500,"description":"@career_distance"},
+ "@total_goal_500000":{"metric":"total","target":500000,"reward":600,"description":"@career_distance"},
+ "@collected_goal_1000":{"metric":"collected","target":1000,"reward":100,"description":"@career_pickups"},
+ "@collected_goal_3000":{"metric":"collected","target":3000,"reward":200,"description":"@career_pickups"},
+ "@collected_goal_5000":{"metric":"collected","target":5000,"reward":300,"description":"@career_pickups"},
+ "@collected_goal_10000":{"metric":"collected","target":10000,"reward":400,"description":"@career_pickups"},
+ "@collected_goal_20000":{"metric":"collected","target":20000,"reward":500,"description":"@career_pickups"},
+ "@collected_goal_50000":{"metric":"collected","target":50000,"reward":600,"description":"@career_pickups"},
+ "@best_coins_goal_350":{"metric":"best_coins","target":350,"reward":100,"description":"@ride_pickups"},
+ "@best_coins_goal_750":{"metric":"best_coins","target":750,"reward":200,"description":"@ride_pickups"},
+ "@best_coins_goal_1000":{"metric":"best_coins","target":1000,"reward":300,"description":"@ride_pickups"},
+ "@best_coins_goal_1500":{"metric":"best_coins","target":1500,"reward":400,"description":"@ride_pickups"},
+ "@best_coins_goal_2000":{"metric":"best_coins","target":2000,"reward":500,"description":"@ride_pickups"},
+ "@best_coins_goal_2500":{"metric":"best_coins","target":2500,"reward":600,"description":"@ride_pickups"}
 }
 
 # Distances in metres, durations in real ride seconds.

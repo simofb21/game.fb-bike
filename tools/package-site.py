@@ -46,7 +46,7 @@ for system, suffix, signature in [("windows", "exe", b"MZ"), ("linux", "x86_64",
 if len(sys.argv)>1:
     sys.exit(0)
 
-for path in [source / "style.css", Path("assets/UbuntuSans.ttf"), Path("assets/UbuntuSans-LICENSE.txt"),
+for path in [source / "style.css", Path("assets/fb-bike.svg"), Path("assets/UbuntuSans.ttf"), Path("assets/UbuntuSans-LICENSE.txt"),
              Path("promo/cover.png"), Path("promo/ride.png"), Path("promo/garage.png")]:
     shutil.copyfile(path, site / path.name)
 (site / "index.html").write_text(html)
