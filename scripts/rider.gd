@@ -230,17 +230,20 @@ func setup(e,a,detail=true,designs={},indoor=false):
  else:
   preload("kit/cockpit.gd").build(self,head,detail)
  for s in [-1,1]:
-  var hand=Vector3(s*.088,.971,-.729) if tt else Vector3(s*.207,.9,-.53)
+  # Wrist and palm are separate: the palm rests on the rubber hood,
+  # while the fingertips wrap over the pivot, leaving the blade clear.
+  var wrist=Vector3(s*.088,.971,-.729) if tt else Vector3(s*.207,.943,-.511)
+  var hand=wrist if tt else Vector3(s*.207,.929,-.557)
   if tt: extensions(s,hand)
   ball(cyclist,skin,hand.x,hand.y+.019,hand.z,.082,.052,.098).rotation.x=.28
   ball(cyclist,skin,hand.x-.031*s,hand.y+.002,hand.z-.005,.024,.044,.052).rotation.x=.34
   ball(cyclist,kit,hand.x,hand.y+.036,hand.z+.018,.081,.033,.074).rotation.x=.36
   for finger in 4:
-   var tip=hand+Vector3((finger-1.5)*.016,-.018,-.048+.003*absf(finger-1.5))
+   var tip=hand+Vector3((finger-1.5)*.016,0,(-.048 if tt else -.057)+.003*absf(finger-1.5))
    ball(cyclist,skin,tip.x,hand.y+.005,tip.z,.015,.048,.021).rotation.x=-.26
    ball(cyclist,skin,tip.x,hand.y-.015,tip.z+.009,.014,.017,.027).rotation.x=.47
   var winter=cut==3
-  arms.append([s,hand,make_limb(false,kit,accent,winter)])
+  arms.append([s,wrist,make_limb(false,kit,accent,winter)])
   finishes[4].append(arms.back()[2])
   var shoe=group(cyclist)
   var upper=[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]]
@@ -337,11 +340,15 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
   pose(leg[2],hip,knee,ankle)
   rod(leg[3],Vector3(s*.104,.31,.06),pedal,.027)
   var arm=arms[i]
-  var shoulder=body.transform*Vector3(.148*s*build,.423,.004)
-  var reach=arm[1]-shoulder
-  var flex=sqrt(maxf(0.,.30*.30-reach.length_squared()*.25))
-  var elbow=shoulder+reach*.5+Vector3(.15*s,reach.z,-reach.y).normalized()*flex
-  if tt: elbow=Vector3(s*.096,.926,-.458)
+  var shoulder=body.transform*Vector3(.148*s*build,.423,.023)
+  var elbow=Vector3(s*.096,.926,-.458)
+  if not tt:
+   # Solve the two bone lengths in the plane of the grip, with a little flare.
+   var reach=arm[1]-shoulder
+   var along=.5+(.325*.325-.275*.275)/(2.*reach.length_squared())
+   var flex=sqrt(maxf(0.,.325*.325-reach.length_squared()*along*along))
+   var direction=Vector3(.045*s,reach.z,-reach.y).slide(reach.normalized()).normalized()
+   elbow=shoulder+reach*along+direction*flex
   pose(arm[2],shoulder,elbow,arm[1])
 
 # Rings run from hip or shoulder to the distal joint in local +Y.
@@ -409,13 +416,24 @@ func tailored(parent,id,colour,profile,at,dimensions):
  return n
 func dress(e,a,kit,accent,indoor):
  var bib="101421"
- var torso=tailored(body,"race-fit",kit,[
+ # Offset each section along the spine. A single tilted straight tube
+ # leaves a hollow above the pelvis and a hard ridge at the shoulders.
+ var profile=[
   [0,.57,.72,0],[.052,.83,.76,0],[.13,.862,.76,0],[.21,.812,.73,.01],
   [.25,.806,.749,.012],[.275,.813,.731,.013],[.31,.796,.73,.019],
   [.38,.783,.748,.022],[.47,.823,.732,.03],[.56,.885,.72,.036],
   [.65,.944,.69,.041],[.73,.973,.69,.046],[.78,1.,.658,.05],
   [.83,.967,.629,.055],[.877,.846,.62,.053],[.93,.568,.751,.027],
-  [1,.392,1.,.005]],Vector3(0,.239,0),Vector3(.406*build,.61,.397))
+  [1,.392,1.,.005]]
+ if not portrait:
+  # Sagittal limits in metres, relative to the hip-to-neck axis.
+  var back=[.075,.104,.131,.154,.163,.168,.174,.181,.185,.182,.174,.162,.151,.137,.119,.095,.070]
+  var front=[-.084,-.116,-.126,-.117,-.111,-.108,-.106,-.105,-.106,-.111,-.117,-.12,-.12,-.115,-.106,-.092,-.077]
+  for i in profile.size():
+   var ring=profile[i]
+   ring[2]=(back[i]-front[i])/(.397*ring[1])
+   ring[3]=(back[i]+front[i])/(2.*.397)
+ var torso=tailored(body,"race-fit" if portrait else "road-fit",kit,profile,Vector3(0,.239,0),Vector3(.406*build,.61,.397))
  torso.scale.x*=[1.,1.035,.967,1.065,.95,1.12][cut]
  torso.scale.z*=[1.,1.03,.96,1.08,.945,1.12][cut]
  var weave=ShaderMaterial.new()
@@ -439,7 +457,7 @@ func dress(e,a,kit,accent,indoor):
  neck_mat.shader=preload("kit/neck.gdshader")
  neck_mat.set_shader_parameter("complexion",Color(skin))
  neck.material_override=neck_mat
- paintable(pipe(body,kit,Vector3(0,.513,0),Vector3(0,.551,0),.171),4)
+ paintable(pipe(body,kit,Vector3(0,.513,0),Vector3(0,.551,0),.171 if portrait else .144),4)
  var skull=group(body,Vector3(0,.694,-.029) if portrait else Vector3(0,.666,-.052))
  skull.name="Head"
  var face=MeshInstance3D.new()

@@ -580,6 +580,15 @@ func test_pedal_fit(main):
   for step in 72:
    rider.phase=step*TAU/72.
    rider.animate(0,40.,0.,0.,false,false,380.)
+   for arm in rider.arms:
+    var shoulder=arm[2].get_shader_parameter("root_joint")
+    var elbow=arm[2].get_shader_parameter("bend")
+    var wrist=arm[2].get_shader_parameter("tip")
+    check(wrist.is_equal_approx(arm[1]),"wrist stays on grip during pedal stroke")
+    if not rider.tt:
+     check(is_equal_approx(shoulder.distance_to(elbow),.325) and is_equal_approx(elbow.distance_to(wrist),.275),"arm lengths stay constant")
+    else:
+     check(elbow.is_equal_approx(Vector3(arm[0]*.096,.926,-.458)),"time trial elbows stay on pads")
    for leg in rider.legs:
     var hip=leg[2].get_shader_parameter("root_joint")
     var knee=leg[2].get_shader_parameter("bend")

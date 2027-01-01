@@ -349,3 +349,8 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Reggisella più alto sulle dieci bici, bacino riferito alla sella, busto più inclinato e gomiti flessi. Aggancio della tacchetta separato dalla caviglia, tallone e calza raccordati. Logo integrato nel tessuto della maglia. Geometria del telaio e fisica di gara invariate.
 - Godot 4.7 Compatibility. tools/capture.sh --pedal ha prodotto una vista della home e 24 viste laterali su Acciaio, Y e Da Crono. Verifiche geometriche su entrambe le gambe in 72 posizioni per ciascuna bici con corporatura standard. Posa stilizzata, nessuna misurazione biomeccanica o prova su dispositivo fisico.
 - tools/test.sh con 27.811 controlli superati nella copia di lavoro, inclusi 5.760 nuovi controlli di pedalata. tools/package-web.sh ha verificato 10 file (14,1 MB). Modifiche preesistenti ai salti e relativi test escluse dal commit.
+
+## Schiena e presa sulle leve
+
+- Raccordato il profilo dorsale in sella tra bacino e spalle, con sezione addominale dedicata. Polsi e palmi hanno punti di appoggio distinti sui comandi da strada. Geometria delle leve, prolunghe da crono, sella e pedalata invariate.
+- Godot 4.7 Compatibility. tools/capture.sh --pedal ha prodotto 24 viste laterali e la home. tools/test.sh ha superato 30.691 controlli nella copia di lavoro, inclusi 2.880 nuovi controlli di polsi, lunghezza delle braccia e appoggi da crono. tools/package-web.sh ha verificato 10 file (14,1 MB). Controlli geometrici con corporatura standard, senza prova su telefono. Escluse dal commit le modifiche locali preesistenti ai salti e ai relativi test.
