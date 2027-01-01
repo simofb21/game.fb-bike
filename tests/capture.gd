@@ -18,6 +18,30 @@ func launch():
   return
  game.p.settings[1]=2
  game.quality()
+ if "--themes" in OS.get_cmdline_user_args():
+  for size in [Vector2i(1040,730),Vector2i(1280,540),Vector2i(360,640)]:
+   root.size=size
+   await create_timer(.4).timeout
+   for night in [false,true]:
+    game.p.dark=night
+    for page in ["home","settings","career","shop"]:
+     game.call(page)
+     await process_frame
+     await process_frame
+     await capture("review-%s-%d-%d"%[page,size.x,int(night)])
+  root.size=Vector2i(1280,720)
+  await create_timer(.4).timeout
+  game.p.first=false
+  game.start()
+  game.set_process(false)
+  for direction in [1.,2.]:
+   game.race.items.clear()
+   for i in 3: game.race.add(2+i,i-1,(7.+i)/direction,direction)
+   game.draw_ride(.12,0.)
+   game.update_hud()
+   await capture("review-traffic%d"%direction)
+  quit()
+  return
  if "--faces" in OS.get_cmdline_user_args():
   for sex in 2:
    game.p.female=sex==1

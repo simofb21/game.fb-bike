@@ -39,6 +39,32 @@ const server=http.createServer((req,res)=>{
  await page.waitForSelector('#status',{state:'detached',timeout:60000});
  await screen('home');
  await wait(1300);
+ if(process.argv.includes('--layout')){
+  const {PNG}=require('../.localdev/node_modules/playwright-core/lib/utilsBundle.js');
+  for(const [width,height] of [[1040,730],[1280,540]]){
+   await page.setViewportSize({width,height});
+   await shot('layout-'+width);
+   const img=PNG.sync.read(fs.readFileSync('/tmp/layout-'+width+'.png'));
+   for(const [x,y] of [[1,height>>1],[width-2,height>>1],[width>>1,1],[width>>1,height-2]]){
+    const i=4*(y*width+x);
+    if(img.data[i+1]<100) throw Error('Black margin at '+[width,x,y]);
+   }
+  }
+  await page.keyboard.press('f');
+  await page.waitForFunction(()=>!!document.fullscreenElement);
+  await page.keyboard.press('f');
+  await page.waitForFunction(()=>!document.fullscreenElement);
+  await page.setViewportSize({width:960,height:540});
+  await wait(1000);
+  await page.mouse.click(907,33);
+  await screen('settings');
+  await page.mouse.click(190,340);
+  await shot('theme-dark');
+  const img=PNG.sync.read(fs.readFileSync('/tmp/theme-dark.png'));
+  if(img.data[4*(img.width*50+10)+1]>90) throw Error('Theme did not change');
+  if(errors.length)throw Error(errors.join('\n').slice(0,800));
+  return;
+ }
  if(demo && !process.argv.includes('--faces')){
   await shot('demo-home');
   await page.touchscreen.tap(89,490);

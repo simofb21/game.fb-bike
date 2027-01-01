@@ -15,6 +15,15 @@ startup='''let savedLanguage;
 try { savedLanguage = localStorage.getItem('fb-bike-language'); } catch {}
 const gameCanvas = document.getElementById('canvas');
 gameCanvas.tabIndex = 0;
+document.addEventListener('keydown', async event => {
+    if (event.code !== 'KeyF' || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+        document.activeElement !== gameCanvas || !document.fullscreenEnabled) return;
+    event.preventDefault();
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch { gameCanvas.focus({preventScroll:true}); }
+}, true);
 gameCanvas.style.touchAction = 'none';
 gameCanvas.addEventListener('pointerdown', () => gameCanvas.focus({preventScroll:true}));
 const readyObserver = new MutationObserver(() => {

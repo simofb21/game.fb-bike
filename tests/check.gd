@@ -233,12 +233,15 @@ func _initialize():
  g=Profile.new()
  g.read_save()
  check(not g.p.female,"legacy profile defaults to male")
+ check(not g.p.dark,"legacy profile opens in light mode")
+ g.p.dark=true
  check(g.p.look==[3,2,1,3,1,2,0,5],"legacy rider retains appearance")
  check(g.p.collected==1520 and g.p.coins==120,"migrate collected coins")
  g.choose(2,1)
  g=Profile.new()
  g.read_save()
  check(g.p.collected==1520 and g.p.coins==20,"purchase does not reduce career pickups")
+ check(g.p.dark,"dark theme persists after save and reload")
  test_designs()
  file=FileAccess.open(Profile.PATH,FileAccess.WRITE)
  file.store_string('{"look":[null],"equip":7,"coins":-5}')
@@ -583,12 +586,12 @@ func test_home_drag(main):
    press.button_index=MOUSE_BUTTON_LEFT
    move.button_mask=MOUSE_BUTTON_MASK_LEFT
   press.pressed=true
-  press.position=Vector2(360,40)
+  press.position=main.ui.offset+Vector2(360,40)
   main._input(press)
   move.position=Vector2(500,300)
   main._input(move)
   check(is_equal_approx(main.angle,initial),"home header excluded")
-  press.position=Vector2(180,420) if touch else Vector2(740,320)
+  press.position=main.ui.offset+(Vector2(180,420) if touch else Vector2(740,320))
   main._input(press)
   move.position=press.position+Vector2(180 if touch else 155,0)
   main._input(move)

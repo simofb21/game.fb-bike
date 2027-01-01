@@ -56,11 +56,14 @@ Nella home, tieni premuto sulla bici e trascina a destra o a sinistra con il dit
 | Azione | Tastiera e mouse | Touch |
 | --- | --- | --- |
 | Avvia Avventura dalla home | Invio, spazio o clic su Avventura | Tocca Avventura |
+| Attiva o disattiva lo schermo intero nel browser | F | — |
 | Sinistra e destra | A e D oppure ← e → | Scorri di lato |
 | Salto | W, ↑ o spazio | Scorri verso l'alto |
 | Posizione aerodinamica | S o ↓ | Scorri verso il basso |
 | Pausa | Esc | Tocca il pulsante di pausa |
 | Ruota la bici in officina | Trascina con il mouse | Trascina sul modello |
+
+In **Impostazioni → Tema** puoi scegliere Chiaro o Scuro. Il gioco ricorda la scelta sul dispositivo. Su PC la scena riempie la finestra e il tasto F alterna la visualizzazione a schermo intero nel browser.
 
 La prima corsa include una guida interattiva. Puoi saltarla o ripeterla dalle impostazioni, dove trovi anche italiano e inglese, tre livelli di qualità grafica, vibrazioni della telecamera e controlli audio.
 

@@ -263,65 +263,81 @@ func saloon(g,c):
  box(g,"ab2019",0,1.447,1.003,.43,.034,.045)
  box(g,SILVER,0,.814,2.007,.152,.048,.028)
 
+func shuttle(g,c):
+ # One continuous window belt and a short sloping nose.
+ bodywork(g,c,[[-2.,.76,.33,.79],[-1.88,.9,.24,1.01],[-1.43,.93,.23,1.15],[1.68,.93,.24,1.18],[1.98,.85,.31,1.12]])
+ bodywork(g,"193440",[[-1.52,.88,1.,1.14],[-.91,.91,1.,1.94],[-.65,.91,1.,2.08],[1.66,.91,1.,2.08],[1.95,.85,1.,1.95]],true)
+ bodywork(g,"edf4ef",[[-.94,.66,1.93,2.01],[-.64,.78,2.,2.17],[1.64,.8,2.,2.18],[1.98,.72,1.91,2.09]])
+ for side in [-1,1]:
+  pipe(g,c,Vector3(.84*side,1.11,-1.47),Vector3(.69*side,1.99,-.87),.078)
+  for z in [-.21,1.02,1.82]:
+   pipe(g,c,Vector3(.89*side,1.1,z),Vector3(.72*side,2.05,z),.1)
+  box(g,DARK,.92*side,.36,0,.065,.13,2.48)
+  box(g,"e5efe9",.93*side,.8,0,.018,.059,3.54)
+  for z in [-.39,.17]: box(g,DARK,.928*side,.95,z,.039,.043,.19)
+  box(g,"951821",.757*side,1.15,1.973,.145,.83,.078)
+  box(g,"ff433e",.78*side,1.19,2.018,.042,.72,.025)
+  ball(g,c,1.01*side,1.21,-1.19,.25,.165,.22)
+ box(g,"1e2b30",0,.353,1.98,1.71,.19,.111)
+ box(g,WHITE,0,.64,2.,.47,.132,.04)
+ box(g,"ea2725",0,1.951,2.,.62,.052,.025)
+ box(g,DARK,0,1.14,1.971,.78,.036,.03).rotation.z=.085
+
+func cargo_truck(g,c):
+ # Cab, aerodynamic fairing and insulated cargo box on separate chassis rails.
+ box(g,"263035",0,.59,0,1.82,.38,5.84)
+ bodywork(g,c,[[-3.,.94,.41,1.58],[-2.87,1.07,.35,1.69],[-1.34,1.08,.35,1.69]])
+ bodywork(g,"1a3542",[[-2.99,1.,1.46,1.61],[-2.78,1.05,1.46,2.48],[-1.4,1.04,1.46,2.49]],true)
+ bodywork(g,c,[[-2.84,.85,2.31,2.47],[-2.57,.96,2.36,2.73],[-1.42,1.04,2.36,3.21]])
+ bodywork(g,"e4e9e5",[[-1.3,1.04,.79,3.26],[-1.22,1.1,.74,3.35],[2.91,1.1,.74,3.35],[3.,1.06,.78,3.29]])
+ box(g,DARK,0,1.22,-3.,1.55,.53,.052)
+ for i in 4: box(g,"849499",0,1.05+i*.105,-3.035,1.42,.022,.03)
+ box(g,"43525b",0,1.985,3.,2.06,2.5,.04)
+ for side in [-1,1]:
+  pipe(g,c,Vector3(.98*side,1.48,-2.945),Vector3(.84*side,2.48,-2.74),.101)
+  box(g,c,.936*side,1.96,-1.62,.155,1.,.4)
+  pipe(g,DARK,Vector3(.93*side,2.32,-2.65),Vector3(1.21*side,2.32,-2.73),.05)
+  box(g,DARK,1.2*side,2.14,-2.74,.146,.436,.165)
+  box(g,"f9b743",side*.75,2.5,-2.828,.18,.049,.048)
+  box(g,"eef1ea",side*.502,1.99,3.033,.961,2.37,.054)
+  box(g,"637279",side*.28,1.99,3.075,.055,2.31,.048)
+  box(g,DARK,side*.37,1.4,3.109,.25,.07,.057)
+  for y in [1.01,2.04,2.99]: box(g,"819097",side*.946,y,3.073,.16,.07,.06)
+  box(g,c,1.101*side,1.42,.84,.026,.29,4.14)
+  box(g,c,.503*side,1.06,3.07,.95,.11,.031)
+  for z in [-1.,.8,2.73]: box(g,"ffa92b",side*1.092,.94,z,.05,.077,.156)
+ box(g,"354554",0,.55,2.985,2.16,.31,.16)
+ box(g,WHITE,0,.55,3.078,.46,.13,.025)
+
 func vehicle(k,c):
  var g=group(self)
  var big=k in [4,14]
- var h=2.95 if big else (2.24 if k==3 else 1.49)
  var length=6. if big else 4.
  var w=2.2 if big else 1.86
  if k==14:
   box(g,c,0,2.39,0,w,1.78,length)
   for s in [-1,1]:
    box(g,DARK,s*1.02,.86,0,.18,1.58,length)
-   box(g,ACCENT,0,1.56,2.99,2.2,.12,.08)
    box(g,WHITE,s*.17,1.92,3.03,.47,.105,.05).rotation.z=s*.67
+  box(g,ACCENT,0,1.56,2.99,2.2,.12,.08)
  else:
   if k==2:
    saloon(g,c)
-  else:
-   box(g,c,0,.62,0,w,.78,length)
-   box(g,"253446",0,1.19,.1,w*.92,.57,length*.65)
-   box(g,c,0,1.5,.1,w*.94,.11,length*.66)
+   for s in [-1,1]:
+    box(g,DARK,s*.78,1.23,.23,.09,.54,.11)
+    ball(g,c,s*.988,1.12,-.97,.23,.13,.23)
+   box(g,"64121a",0,.789,2.011,1.56,.092,.032)
+   box(g,"ff433b",0,.804,2.031,1.52,.024,.016)
+  elif k==3: shuttle(g,c)
+  else: cargo_truck(g,c)
   for s in [-1,1]:
-   box(g,c,s*.44*w,1.23,.23,.09,.64,.12)
-   ball(g,c,s*w*.54,1.12,-.97,.23,.13,.23)
-  if k==4:
-   box(g,c,0,1.6,-2.16,w,2.4,1.69)
-   box(g,"1b3249",0,2.03,-3.02,1.96,.81,.048)
-   box(g,"262b32",0,1.18,-3.02,1.63,.65,.062)
-   for line in 5: box(g,SILVER,0,.95+line*.11,-3.06,1.47,.029,.045)
-   for j in [-1,1]:
-    box(g,DARK,j*1.22,2.2,-2.92,.17,.53,.19)
-    box(g,"1b3249",j*1.11,2.03,-2.27,.033,.81,1.17)
-    box(g,"ffaf23",j*.87,2.72,-3.04,.26,.087,.024)
-   h=3.35
-  if k in [3,4]:
-   var rear=length*.5
-   var paint="a9a69d" if big else c
-   var bottom=.68 if big else .4
-   var height=h-bottom
-   var centre=bottom+height*.5
-   box(g,paint,0,centre,.8,w,height,length-1.6)
-   box(g,"34393b",0,centre,rear+.01,w-.08,height-.09,.04)
-   box(g,"303337",0,.358,rear, w-.07,.182,.2)
-   box(g,"b7b7ab",0,.573,rear+.125,.451,.114,.019)
-   for j in [-1,1]:
-    box(g,paint,j*w*.236,centre,rear+.041,w*.455,height-.18,.04)
-    box(g,"454941",j*.32,centre,rear+.078,.057,height-.16,.047)
-    box(g,SILVER,j*.32,centre,rear+.103,.032,height-.17,.031)
-    box(g,DARK,j*.43,1.18,rear+.119,.22,.059,.047)
-    box(g,"dd981d",j*w*.506,.78,.85,.035,.086,length-1.74)
-    for t in [.19,.51,.86]:
-     box(g,"646869",j*w*.446,bottom+height*t,rear+.09,.163,.061,.061)
-    if big:
-     for line in 12:
-      box(g,"85827c",j*w*.5,.92+line*.195,.82,.035,.043,4.32)
-    else:
-     box(g,"26363e",j*.53,1.71,rear+.073,.623,.639,.026)
-   box(g,SILVER,0,h,.8,w,.076,length-1.54)
-  for s in [-1,1]:
-   box(g,"fff3bd",s*.31*w,.81,-length*.5,.48,.19,.06)
-   var lamp=Vector3(s*.341*w,.793 if k==2 else .557,length*.5+.066)
+   var x=s*.316*w
+   var z=-length*.5
+   box(g,"162330",x,.738,z,.478,.144,.069)
+   box(g,"e0fafb",x,.769,z-.041,.41,.047,.03)
+   box(g,"ecfafa",x+s*.186,.718,z-.041,.039,.085,.03)
+   if k==3: continue
+   var lamp=Vector3(s*.341*w,.793 if k==2 else .557,-z+.066)
    box(g,"372329",lamp.x,lamp.y,lamp.z,.413,.176,.059)
    box(g,"a31017",lamp.x,lamp.y,lamp.z+.034,.384,.142,.042)
    box(g,"ff6451",lamp.x,lamp.y+.04,lamp.z+.061,.346,.024,.016)

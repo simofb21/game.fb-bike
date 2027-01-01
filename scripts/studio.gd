@@ -4,7 +4,6 @@ var back=MeshInstance3D.new()
 var surface=ShaderMaterial.new()
 var lamp=OmniLight3D.new()
 var shade=MeshInstance3D.new()
-var workshop=preload("res://assets/garage.png")
 var country=preload("res://assets/tuscany.png")
 func setup(game):
  game.cam.add_child(back)
@@ -21,19 +20,20 @@ func setup(game):
  uniform float offset_y=0.;
  uniform bool studio;
  uniform bool home;
+ uniform bool dark;
  uniform vec3 weather=vec3(0.);
  void vertex(){POSITION=vec4(VERTEX.xy,-.99999,1.);}
  void fragment(){
  vec2 uv=vec2(UV.x,1.-UV.y);
- if(studio){uv.x=.5+(uv.x-.5)*min(1.,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y*.5625);}
  if(!studio){
   // Keep the valley in frame as the downhill vanishing point drops.
   float start=min(offset_y,.55);
   float span=mix(1.25,.62,smoothstep(.335,.55,start));
   uv=vec2(uv.x*.93+.035+pan,uv.y*span+start);
  }
- vec3 base=texture(plate,uv).rgb;
+ vec3 base=dark ? vec3(.063,.118,.11) : vec3(1.);
  if(!studio){
+  base=texture(plate,uv).rgb;
   float luma=dot(base,vec3(.21,.72,.07));
   float frost=smoothstep(.04,.65,luma);
   vec3 snow=vec3(.68,.81,.97)*(.22+.78*frost);
@@ -44,13 +44,14 @@ func setup(game):
  }
  if(home){
   float aspect=VIEWPORT_SIZE.x/VIEWPORT_SIZE.y;
-  vec2 center=aspect<1. ? vec2(.5,.41) : vec2(.73,.47);
+  float scale=min(1.,aspect*9./16.);
+  vec2 center=aspect<1. ? vec2(.5,.41) : vec2(.5)+vec2(.409/aspect,-.03)*scale;
   vec2 delta=(vec2(UV.x,1.-UV.y)-center)*vec2(aspect,1.);
-  float radius=length(delta)/min(aspect,1.);
+  float radius=length(delta)/(aspect<1. ? aspect : scale);
   float disk=1.-smoothstep(.325,.328,radius);
   float ring=1.-smoothstep(.001,.003,abs(radius-.354));
-  base=mix(vec3(1.),vec3(.81,.966,.904),disk);
-  base=mix(base,vec3(.67,.91,.816),ring);
+  base=mix(base,dark ? vec3(.086,.26,.212) : vec3(.81,.966,.904),disk);
+  base=mix(base,dark ? vec3(.08,.48,.354) : vec3(.67,.91,.816),ring);
  }
  ALBEDO=base;
  }"""
@@ -77,13 +78,14 @@ func setup(game):
 func show_scene(game,showroom):
  game.world.visible=not showroom
  lamp.visible=showroom
- shade.visible=showroom
- surface.set_shader_parameter("plate",workshop if showroom else country)
+ shade.visible=showroom and game.state not in ["board","missions","loading"]
+ surface.set_shader_parameter("plate",country)
  surface.set_shader_parameter("studio",showroom)
  var env=game.cam.environment
  env.fog_enabled=not showroom
  var home=game.state=="home"
  surface.set_shader_parameter("home",home)
+ surface.set_shader_parameter("dark",game.p.dark)
  var portrait=game.state=="look" and game.portrait
  lamp.light_color=Color("fff3eb" if portrait else "ffcc91")
  lamp.position=Vector3(-1.1,2.1,-1.85) if portrait else Vector3(-1,2.4,-1.7)
