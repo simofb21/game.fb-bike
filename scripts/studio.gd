@@ -17,6 +17,7 @@ func setup(game):
  surface.shader.code="""shader_type spatial;
  render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never;
  uniform sampler2D plate: source_color,filter_linear,repeat_disable;
+ uniform float pan=0.;
  uniform float offset_y=0.;
  uniform bool studio;
  uniform vec3 weather=vec3(0.);
@@ -28,7 +29,7 @@ func setup(game):
   // Keep the valley in frame as the downhill vanishing point drops.
   float start=min(offset_y,.55);
   float span=mix(1.25,.62,smoothstep(.335,.55,start));
-  uv=vec2(uv.x*.93+.035,uv.y*span+start);
+  uv=vec2(uv.x*.93+.035+pan,uv.y*span+start);
  }
  vec3 base=texture(plate,uv).rgb;
  if(!studio){

@@ -160,9 +160,13 @@ func road(m,phase):
   last_palette=key+blend
   var current=posmod(key,terrain.size())
   var following=posmod(key+1,terrain.size())
-  var heights=[1.,19.,62.,73.,15.,12.]
+  var heights=[12.,24.,62.,73.,19.,15.]
   skyline.scale.y=lerpf(heights[current],heights[following],blend)
-  skyline.visible=skyline.scale.y>3.
+  var alpine=smoothstep(25.,60.,skyline.scale.y)
+  var hills=Color("658057").lerp(Color("acc2d8"),alpine)
+  skyline.material_override.albedo_color=hills
+  skyline.material_override.emission_enabled=true
+  skyline.material_override.emission=Color("527080").lerp(Color("1d3043"),float(current==5)*(1.-blend)+float(following==5)*blend)
   var biome=terrain[current]
   var next_biome=terrain[following]
   asphalt.set_shader_parameter("biome_tint",Color(biome[10]).lerp(Color(next_biome[10]),blend))
@@ -170,6 +174,7 @@ func road(m,phase):
    var gradient=Color(biome[4+i]).lerp(Color(next_biome[4+i]),blend)
    soil[i].set_shader_parameter("soil_color",gradient)
  asphalt.set_shader_parameter("distance_offset",fposmod(m,280.))
+ skyline.position.x=-Race.center(m)*.65-12.*sin(m*.003)
  var first=floori(m/20)-1
  var rebuild=first!=last_section or quality!=last_quality
  last_section=first
@@ -715,9 +720,10 @@ func build_ridge():
    var stone=noise.get_noise_2d(x,z)
    var ridge=1.-absf(j-23.+6.*sin(x*.057))/27.
    var y=maxf(0.,ridge)*(.73+.34*stone)*smoothstep(0.,10.,j)
-   var snow=smoothstep(.55,.78,y+.17*stone)
+   var snow=smoothstep(.67,.90,y+.17*stone)
    var base=Color("2b4853").lerp(Color("738597"),clampf(y,0.,1.))
-   st.set_color(base.lerp(Color("edf6ff"),snow))
+   var rock=base.lerp(Color("edf6ff"),snow)
+   st.set_color(rock.darkened(.22*(1.-stone)))
    st.add_vertex(Vector3(x,y-.04,-z))
    if i>0 and j>0:
     var k=j*121+i
@@ -729,6 +735,7 @@ func build_ridge():
  var mat=StandardMaterial3D.new()
  mat.vertex_color_use_as_albedo=true
  mat.albedo_color=Color("adbac5")
+ mat.disable_fog=true
  mat.cull_mode=BaseMaterial3D.CULL_DISABLED
  mat.roughness=1.
  node.material_override=mat

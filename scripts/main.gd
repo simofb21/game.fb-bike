@@ -82,7 +82,7 @@ func _ready():
  env.ambient_light_sky_contribution=0.
  env.ambient_light_energy=.36
  env.fog_enabled=true
- env.fog_density=.0062
+ env.fog_density=.0045
  env.fog_light_color=Color("a8cee3")
  cam.environment=env
  cam.far=440
@@ -190,10 +190,10 @@ func button(s,x,y,w,h,fn,primary=false):
  n.add_theme_font_size_override("font_size",21)
  for mode in ["normal","hover","pressed"]:
   var style=StyleBoxFlat.new()
-  style.bg_color=Color((ACCENT if primary else "182231f5") if mode=="normal" else ("84eaa6" if primary else "39516a"))
-  style.set_corner_radius_all(9)
+  style.bg_color=Color((ACCENT if primary else "162638f5") if mode=="normal" else ("84eaa6" if primary else "39516a"))
+  style.set_corner_radius_all(15)
   style.set_border_width_all(1)
-  style.border_color=Color(ACCENT if primary or mode!="normal" else "394658")
+  style.border_color=Color(ACCENT if primary or mode!="normal" else "34495d")
   n.add_theme_stylebox_override(mode,style)
   n.add_theme_color_override("font_"+("" if mode=="normal" else mode+"_")+"color",Color(INK if primary else "ffffff"))
  place(n,x,y,w,h)
@@ -248,7 +248,6 @@ func home():
   mobile_home()
   return
  var dial=preload("instruments.gd").new()
- dial.font=text_face
  dial.peak=p.peak
  var goal=R.MILE.back()
  var prev=0
@@ -276,20 +275,19 @@ func home():
  lang.add_theme_font_override("font",number_face)
  button("",1180,17,60,53,settings)
  icon("tune",1195,28,30,"ffffff")
- dash(t("@top_speed").to_upper(),90,217,248,34,18,number_face,"cad6dc",center)
- dash("%02d"%roundi(p.peak),95,235,238,115,98,display_face,"ffffff",center)
- dash("km/h",154,342,120,32,22,number_face,ACCENT,center)
- dash("%06d m"%int(p.total),76,394,276,42,25,number_face,"e4edf0",center)
- var readouts=[["@collected",str(p.collected),"coin"],["Record","%d m"%p.best,"cup"],["@rides",str(p.runs),"chart"],["@last_coins","%d FB"%p.last_coins,"bike"]]
- for i in readouts.size():
-  var row=readouts[i]
-  var y=122+i*86
-  icon(row[2],414,y+6,25,ACCENT)
-  dash(row[0],451,y,216,34,21,text_face,"c9d3dc")
-  dash(row[1],451,y+28,216,45,33,number_face)
-  if i<3: rect(414,y+78,190,1,"ffffff2b")
- dash("@next_goal" if p.total<goal*1000 else "@goals",47,487,265,44,22,text_face,"c9d3dc")
- dash("%.2f / %d km"%[p.total/1000.,goal],294,487,310,44,24,number_face,"ffffff",HORIZONTAL_ALIGNMENT_RIGHT)
+ dash(tr2("BICI ATTIVA","ACTIVE BIKE"),48,106,492,34,19,number_face,ACCENT)
+ dash(R.NAMES[0][p.equip[0]].to_upper(),44,134,550,99,76,display_face)
+ var stats_list=[["@top_speed","%d km/h"%roundi(dial.peak)],["Record","%d m"%p.best],["@rides",str(p.runs)],["@collected",str(p.collected)],["@last_coins","%d FB"%p.last_coins],[tr2("Distanza","Distance"),"%06d m"%int(p.total)]]
+ for i in 6:
+  var x=48+174*(i%3)
+  var y=238+75*int(i/3)
+  dash(stats_list[i][0],x,y,171,26,17,text_face,"a4b9ce")
+  dash(stats_list[i][1],x,y+24,171,40,28,number_face)
+ bike_target(48,397,470)
+ dash(tr2("Traguardi  ›","Milestones  ›"),48,482,190,43,21,number_face,ACCENT)
+ dash("%.2f / %d km"%[p.total/1000.,goal],235,482,283,43,22,number_face,"ffffff",HORIZONTAL_ALIGNMENT_RIGHT)
+ var link=button("",42,477,484,76,goals)
+ link.flat=true
  rect(0,596,1280,124,"090e13fa")
  rect(0,596,1280,1,"ffffff35")
  for i in 5:
@@ -526,7 +524,7 @@ func _process(dt):
  elif state in ["workshop","paint","inspect"]:
   var distance=1. if state=="inspect" and bar_view else (5.8 if not closeup or category==0 else 3.43)
   span=2.*distance*tan(deg_to_rad(cam.fov)*.5)
- var center=(screen_h-316.)*.5/screen_h if state=="home" else (.5 if state=="inspect" else .5*(screen_h-panel_height())/screen_h)
+ var center=(screen_h-230.)*.5/screen_h if state=="home" else (.5 if state=="inspect" else .5*(screen_h-panel_height())/screen_h)
  var available_h=screen_h-panel_height()
  if state in ["workshop","paint"]:
   available_h-=310
@@ -536,7 +534,7 @@ func _process(dt):
   center=(available_h*.5+22.)/screen_h
  if state!="inspect":
   var required=650. if state in ["look","glasses"] else 520.
-  if state=="home": available_h=screen_h-524.
+  if state=="home": available_h=screen_h-800.
   var zoom=maxf(1.,required/maxf(available_h,120.))
   cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(cam.fov)*.5)*zoom))
   span*=zoom
@@ -572,7 +570,7 @@ func process_scene(dt):
    cam.v_offset=0.
   return
  if state!="ride":
-  cam.fov=(43 if tall else 46) if state=="home" else 36
+  cam.fov=(43 if tall else 44) if state=="home" else 36
   cam.position=Vector3(3.43*sin(angle),1.26,3.43*cos(angle))
   cam.look_at(Vector3(0,.84,0))
   cam.h_offset=-1.05 if state=="home" else -.74
@@ -614,15 +612,21 @@ func draw_ride(dt,grade):
  rider.rotation.x=pitch
  tuck=move_toward(tuck,1. if r.tucked else 0.,dt*10)
  rider.animate(dt*r.pace,r.speed,tuck,clampf((r.x-r.lane*3)*.17,-.28,.28),r.energy<22,r.power==4,r.watts)
- chase=chase.lerp(Vector3(r.x*.64,(2.95 if tall else 2.46)+r.height*.76,5.75 if tall else 4.55),minf(1,dt*7))
+ var bend=(Race.center(r.meters+12.)-Race.center(r.meters))*smoothstep(1.,16.,r.meters) if p.close_camera else 0.
+ var sway=p.settings[5]*sin(rider.phase)*.036*smoothstep(0.,80.,r.watts)*smoothstep(1.,8.,r.meters)
+ var view=Vector3(r.x*.72-bend*.38+sway,2.42 if tall else 2.05,4.76 if tall else 3.92)
+ if not p.close_camera: view=Vector3(r.x*.64,2.95 if tall else 2.46,5.75 if tall else 4.55)
+ view.y+=r.height*.76
+ chase=chase.lerp(view,minf(1,dt*7))
  # Keep a visible angle between the view and the road without dipping below it.
  var follow=pitch*(.80 if pitch>0. else .86)
  var pivot=Vector3.UP*(1.01+r.height*.64)
  var anchor=pivot.rotated(Vector3.RIGHT,pitch)
  cam.position=anchor+(chase-pivot).rotated(Vector3.RIGHT,follow)
  cam.fov=lerpf(cam.fov,(42 if tall else 63)+r.speed*.105+(3 if r.power else 0),dt*2)
- cam.look_at(anchor+Vector3(chase.x*.72,0,-5).rotated(Vector3.RIGHT,follow))
+ cam.look_at(anchor+Vector3(r.x*.62+bend*.42,0,-5).rotated(Vector3.RIGHT,follow))
  cam.v_offset=p.settings[5]*(.008*sin(clock*34)+.052*r.bump*sin(28*r.bump))
+ studio.surface.set_shader_parameter("pan",clampf(.012*bend+.004*chase.x,-.032,.032))
  studio.surface.set_shader_parameter("offset_y",.335-.26*follow+r.height*.014)
  sun.basis=world.basis*studio.road_light
 
@@ -807,8 +811,9 @@ func display():
   if p.equip[category]!=index: button("@equip",535,631,347,60,purchase,true)
   else: label("@equipped",539,631,340,60,22,ACCENT)
   button("@customize",900,631,348,60,open_paint,true)
- elif category==0 and p.total<R.BIKE_KM[index]*1000:
-  label("%.2f / %d km    +    %d FB"%[p.total/1000.,R.BIKE_KM[index],price],535,630,686,60,22,"ffce57")
+ elif category==0 and (p.total<R.BIKE_KM[index]*1000 or price>p.coins):
+  label(tr2("Totale","Total")+"   %d / %d m     •     %d / %d FB"%[p.total,R.BIKE_KM[index]*1000,p.coins,price],539,624,700,34,20)
+  label(bike_status(index),539,659,700,40,23,"ffce57")
  elif price<0: label(t("@unlock_at")+"   %d km"%-price,535,630,686,60,21,ACCENT)
  elif price>p.coins:
   label(t("@shortfall")+"   %d FB"%(price-p.coins),535,631,380,60,21,"ffce57")
@@ -1003,11 +1008,12 @@ func goals():
  clear("goals")
  rect(0,0,536,720)
  label("@goals",44,38,440,66,42)
- label("%d m    /    +100 FB"%p.total,49,108)
+ label(tr2("+100 FB per ogni distanza totale","+100 FB per distance milestone"),49,100,460,38,21,ACCENT)
+ label("%d m"%p.total,49,134)
  for i in 9:
   var km=R.MILE[i]
   var id=str(km)+" km"
-  label(id+("    "+R.NAMES[4][R.PRICES[4].find(-km)] if i<3 else ""),48,177+i*46,460,40,24,ACCENT if id in p.awards else MUTED)
+  label(("✓   " if id in p.awards else "")+id+("    "+R.NAMES[4][R.PRICES[4].find(-km)] if i<3 else ""),48,177+i*46,460,40,24,ACCENT if id in p.awards else MUTED)
  button(mission_title(),232,628,263,57,missions,available_rewards()>0)
  back()
 func settings():
@@ -1017,12 +1023,27 @@ func settings():
   var v=p.settings[i]
   var s=["@language","@quality","Volume","@music","@effects","@camera_shake"][i]
   var value=[["IT","EN"][p.settings[0]],t(["@low","@medium","@high"][p.settings[1]]),str(v),str(v),str(v),["Off","On"][p.settings[5]]][i]
-  button(t(s)+"    /    "+value,45,43+i*73,421,60,change.bind(i))
+  var y=12+i*67
+  button("−",32,y,62,60,change.bind(i,-1))
+  label(s,110,y,212,60,19)
+  label(value,312,y,102,60,19,ACCENT).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+  button("+",428,y,62,60,change.bind(i,1))
+  if i in [2,3,4]:
+   rect(110,y+54,304,4,"344557")
+   rect(110,y+54,30.4*v,4,ACCENT)
+ var view=tr2("Dinamica","Dynamic") if p.close_camera else tr2("Classica","Classic")
+ button(tr2("Visuale","Camera")+"    /    "+view,32,418,458,57,toggle_camera)
  button("Tutorial",45,485,421,57,teach)
  button("@reset_progress",45,554,421,57,confirm_reset)
  back()
-func change(i):
- p.settings[i]=(p.settings[i]+1)%[2,3,11,11,11,2][i]
+func toggle_camera():
+ p.close_camera=not p.close_camera
+ profile.save()
+ settings()
+func change(i,direction=1):
+ var limit=[2,3,11,11,11,2][i]
+ var next=p.settings[i]+direction
+ p.settings[i]=posmod(next,limit) if limit==2 else clampi(next,0,limit-1)
  quality()
  profile.save()
  settings()
@@ -1300,6 +1321,25 @@ func layout_controls():
   n.scale=Vector2.ONE*factor
   n.position=pos*factor+offset
 
+func bike_target(x,y,w):
+ var i=1
+ while i<R.BIKE_KM.size() and profile.owned(0,i): i+=1
+ var complete=i==R.BIKE_KM.size()
+ button("",x,y,w,82,workshop if complete else shop)
+ var heading=tr2("Collezione completa","Collection complete") if complete else tr2("Prossima bici","Next bike")+"   /   "+R.NAMES[0][i]
+ dash(heading,x+19,y+5,w-70,36,26 if tall else 22,display_face)
+ dash(tr2("Apri officina","Open garage") if complete else bike_status(i),x+19,y+39,w-56,34,23 if tall else 19,number_face,ACCENT)
+ dash("›",x+w-39,y,36,78,38,display_face)
+
+func bike_status(i):
+ var meters=maxi(0,ceili(R.BIKE_KM[i]*1000-p.total))
+ var coins=maxi(0,R.PRICES[0][i]-p.coins)
+ var missing=[]
+ if meters: missing.append("%d m"%meters)
+ if coins: missing.append("%d FB"%coins)
+ if missing.is_empty(): return tr2("Acquista","Buy")+"   ·   %d FB"%R.PRICES[0][i]
+ return tr2("Mancano ","Still needed  ")+"  +  ".join(missing)
+
 func mobile_home():
  button(tr2("Carriera","Career")+"   Lv. %d"%profile.level(),24,119,330,76,career)
  rect(30,197,318,6,"344557")
@@ -1312,8 +1352,11 @@ func mobile_home():
  button("",614,16,82,72,settings)
  icon("tune",636,33,38,"ffffff")
  var y=screen_h-420
+ dash(R.NAMES[0][p.equip[0]].to_upper(),24,210,672,76,48,display_face,"ffffff",HORIZONTAL_ALIGNMENT_CENTER)
+ bike_target(24,y-94,672)
  rect(0,y,720,420,"090e13f8")
- dash("%d km/h    ·    Record  %d m    ·    %.1f km"%[p.peak,p.best,p.total/1000.],20,y+8,680,68,31,number_face,ACCENT,HORIZONTAL_ALIGNMENT_CENTER)
+ dash("%d km/h   ·   Record  %d m"%[p.peak,p.best],24,y+8,363,68,25,number_face)
+ button(tr2("Traguardi","Milestones")+"  ·  %.2f km  ›"%(p.total/1000.),396,y+10,300,65,goals)
  for i in 5:
   var x=10+i*140
   button("",x,y+88,134,137,[workshop,shop,look,daily,tour][i])

@@ -296,9 +296,13 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
  phase+=dt*cadence*smoothstep(0.,75.,watts)*(.83 if tired else 1.)
  spider.rotation.x=-phase
  for w in wheels: w.rotation.x-=dt*speed/1.224
- rotation.z=lerpf(rotation.z,lean,minf(1,dt*11))
- body.position=Vector3(.013*sin(phase),1.01+.006*cos(2*phase),.11 if tt else .19)
+ var drive=smoothstep(0.,380.,watts)*(1.-.7*tuck) if speed>0. else 0.
+ var stroke=sin(phase)*drive
+ rotation.z=lerpf(rotation.z,lean+.057*stroke,minf(1,dt*11))
+ body.position=Vector3(.013*sin(phase)+.019*stroke,1.01+(.006+.009*drive)*cos(2*phase),.11 if tt else .19)
  body.scale.y=size_factor
+ body.rotation.y=.065*stroke-.35*lean
+ body.rotation.z=-.048*stroke-.48*lean
  body.rotation.x=-(1.0 if tt else .797)-tuck*(.39 if tt else .50)-(.07 if tired else 0.)
  pose_head(tuck)
  for i in 2:
