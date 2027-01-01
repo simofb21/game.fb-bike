@@ -49,13 +49,13 @@ void fragment(){
  if(t>hem-.007 && t<hem)cloth=vec3(.05,.07,.092);
  if(!leg && t>.17 && t<.187)cloth=trim;
  vec3 color=long_kit || t<hem?cloth:skin;
- if(leg && t>.808){
-  color=vec3(.63,.67,.68);
-  if(t<.822 || (t>.836 && t<.85))color=fabric;
+ if(leg && t>.758){
+  color=vec3(.93,.95,.97);
+  if(t<.768 || (t>.78 && t<.788))color=fabric;
  }
  if(!leg && t>.91) color=vec3(.008,.012,.02);
  float crease=1.-.15*(1.-smoothstep(.0,.075,abs(t-.49)));
- bool textile=long_kit || t<hem || (leg && t>.808);
+ bool textile=long_kit || t<hem || (leg && t>.758);
  if(textile){
   float rib=sin(59.*angle)*sin(441.*t);
   float fold=sin(156.*t+7.*radial.y);

@@ -10,6 +10,11 @@ var body
 var cyclist
 var spider
 var phase=.54
+var pelvis
+# Shoe-local attachment points, in metres.
+const CLEAT=Vector3(0,-.06,-.045)
+const ANKLE=Vector3(0,.068,.035)
+const LEG_SEGMENT=.438
 var tt=false
 var size_factor=1.
 var build=1.
@@ -91,11 +96,14 @@ func setup(e,a,detail=true,designs={},indoor=false):
   return
  var frame=R.original(0,b)[0].left(6)
  var width=geo[6] if aero else [.028,.04,.05][b]
- var saddle=Vector3(0,geo[0],geo[1]) if aero else Vector3(0,.92,.19)
+ var junction_ref=Vector3(0,geo[0],geo[1]) if aero else Vector3(0,.92,.19)
  var crank=Vector3(0,.31,.06)
  var head=Vector3(0,geo[2],geo[3]) if aero else Vector3(0,.84-b*.006,-.4)
  var crown=head.lerp(Vector3(0,.34,-.54),.305 if aero else .24)
- var top=saddle.lerp(crank,geo[4] if aero else [.12,.19,.3][b])
+ var top=junction_ref.lerp(crank,geo[4] if aero else [.12,.19,.3][b])
+ # Adjust the exposed post without stretching the frame triangle.
+ var saddle=Vector3(0,1.005 if tt else .997,junction_ref.z+.016)
+ pelvis=saddle+Vector3(0,.12,-.043 if tt else -.013)
  var stay=top.lerp(crank,geo[5]) if aero else top
  for side in [-1,1]:
   var hub=Vector3(0,.34,.54*side)
@@ -238,8 +246,13 @@ func setup(e,a,detail=true,designs={},indoor=false):
   var upper=[WHITE,DARK,WHITE,SILVER,WHITE,WHITE][e[2]]
   paintable(tailored(shoe,"upper",upper,[
    [0,.83,2.51,-.14],[.13,.97,2.46,-.15],[.36,1.,2.34,-.13],
-   [.54,.94,2.13,-.07],[.72,.84,1.71,.04],[.94,.76,1.24,.15],
-   [1,.62,1.17,.16]],Vector3(0,.008,-.021),Vector3(.108,.096,.106)),2)
+   [.54,.94,2.18,.01],[.72,.84,1.93,.19],[.88,.8,1.48,.37],
+   [1,.76,1.15,.51]],Vector3(0,.008,-.021),Vector3(.108,.096,.106)),2)
+  # The sock overlaps the articulated shin and sits inside the heel cup.
+  ball(shoe,"f6f7fa",0,.055,.034,.064,.091,.077)
+  paintable(tailored(shoe,"collar",upper,[
+   [0,.99,1.16,0],[.65,1.,1.16,0],[1,.91,1.15,0]],
+   Vector3(0,.054,.033),Vector3(.083,.012,.082)),2)
   tailored(shoe,"sole","20232a",[
    [0,.35,1.43,0],[.05,.78,.821,-.14],[.16,.986,.49,-.13],
    [.31,1.,.38,-.05],[.6,.775,.49,0],[.81,.853,.52,.028],
@@ -299,31 +312,35 @@ func animate(dt,speed,tuck,lean,tired,fly,watts=330.):
  var drive=smoothstep(0.,380.,watts)*(1.-.7*tuck) if speed>0. else 0.
  var stroke=sin(phase)*drive
  rotation.z=lerpf(rotation.z,lean+.057*stroke,minf(1,dt*11))
- body.position=Vector3(.013*sin(phase)+.019*stroke,1.01+(.006+.009*drive)*cos(2*phase),.11 if tt else .19)
+ body.position=pelvis+Vector3(.009*sin(phase)+.012*stroke,(.003+.003*drive)*cos(2*phase),0)
  body.scale.y=size_factor
  body.rotation.y=.065*stroke-.35*lean
  body.rotation.z=-.048*stroke-.48*lean
- body.rotation.x=-(1.0 if tt else .797)-tuck*(.39 if tt else .50)-(.07 if tired else 0.)
+ body.rotation.x=-(1.25 if tt else 1.145)-tuck*(.14 if tt else .23)-(.07 if tired else 0.)
  pose_head(tuck)
  for i in 2:
   var leg=legs[i]
   var s=leg[0]
   wings[i].visible=fly
   wings[i].rotation.z=s*.31*sin(phase)
-  leg[1].rotation.x=-.14+.14*s*cos(phase)
+  leg[1].rotation.x=-.205+.14*s*cos(phase)+.025*s*sin(phase)
   var pedal=Vector3(s*.116,.31+s*.17*sin(phase),.06+s*.17*cos(phase))
-  var foot=pedal-leg[1].quaternion*Vector3(0,-.06,-.045)
+  var foot=pedal-leg[1].quaternion*CLEAT
   leg[4].position=pedal
   leg[4].rotation.x=leg[1].rotation.x
   leg[1].position=foot
+  var ankle=leg[1].transform*ANKLE
   var hip=body.position+Vector3(.091*s,0,0)
-  var line=foot-hip
-  var knee=(foot+hip)*.5+Vector3(0,-line.z,line.y).normalized()*sqrt(maxf(.003,.438*.438-line.length_squared()*.25))
-  pose(leg[2],hip,knee,foot)
+  var line=ankle-hip
+  var forward=Vector3(0,-line.z,line.y).normalized()
+  var knee=(ankle+hip)*.5+forward*sqrt(maxf(0.,LEG_SEGMENT*LEG_SEGMENT-line.length_squared()*.25))
+  pose(leg[2],hip,knee,ankle)
   rod(leg[3],Vector3(s*.104,.31,.06),pedal,.027)
   var arm=arms[i]
   var shoulder=body.transform*Vector3(.148*s*build,.423,.004)
-  var elbow=(shoulder+arm[1])*.5+Vector3(s*.033,-.027,.049+tuck*.11)
+  var reach=arm[1]-shoulder
+  var flex=sqrt(maxf(0.,.30*.30-reach.length_squared()*.25))
+  var elbow=shoulder+reach*.5+Vector3(.15*s,reach.z,-reach.y).normalized()*flex
   if tt: elbow=Vector3(s*.096,.926,-.458)
   pose(arm[2],shoulder,elbow,arm[1])
 
@@ -361,7 +378,7 @@ func make_limb(is_leg,colour,accent,winter):
   [.445,.62,1.14,0],[.47,.626,1.12,0],[.486,.64,1.13,0],[.50,.651,1.15,0],[.514,.641,1.139,0],[.53,.61,1.12,0],
   [.568,.55,1.09,0],[.62,.602,1.23,.035],[.67,.62,1.29,.05],
   [.72,.56,1.31,.043],[.78,.44,1.3,.019],[.84,.37,1.23,.006],
-  [.912,.329,1.26,0],[.96,.367,1.18,0],[1,.34,1.11,0]] if is_leg else [
+  [.912,.354,1.26,0],[.96,.374,1.19,0],[.987,.392,1.14,0],[1,.344,1.13,0]] if is_leg else [
   [0,.39,1,0],[.04,.98,1,0],[.10,1.12,1,0],[.16,1.07,1.01,0],
   [.22,.97,1.04,0],[.3,.956,1.06,0],[.38,.83,1.11,0],
   [.39,.80,1.07,0],[.46,.67,1,0],[.50,.72,1.08,0],[.54,.71,1.,0],
@@ -412,12 +429,7 @@ func dress(e,a,kit,accent,indoor):
   [0,.38,.9,0],[.09,.72,.95,0],[.26,.934,.96,.04],[.45,1.,.959,.047],
   [.62,.98,.963,.036],[.83,.916,.879,.018],[1,.81,.82,.014]],
   Vector3(0,.01,0),Vector3(.326*build,.238,.278))
- var patch=Sprite3D.new()
- jersey_logo=patch
- patch.texture=preload("res://assets/fb-bike.png")
- patch.pixel_size=.00049
- patch.position=Vector3(0,.36,.405*torso.scale.z)
- body.add_child(patch)
+ weave.set_shader_parameter("badge",preload("res://assets/fb-bike.png"))
  var neck_width=.096 if female else .112
  var neck=tailored(body,"neck",skin,[
   [0,1.18,1.,0],[.25,1.14,1.04,-.03],[.38,.99,1.05,-.09],
@@ -560,7 +572,6 @@ func helmet(skull,model,fit):
 
 # Per-rider materials keep previews independent of the purchased finish.
 var finishes=[[],[],[],[],[]]
-var jersey_logo
 func paintable(n,c):
  var mat=ShaderMaterial.new()
  mat.shader=preload("kit/paint.gdshader")
@@ -570,7 +581,6 @@ func paintable(n,c):
  n.material_override=mat
  finishes[c].append(mat)
 func apply_finish(c,design):
- if c==4: jersey_logo.visible=design[2]!=4
  var texture
  if design[2]==4:
   var img=Image.create_empty(8,8,false,Image.FORMAT_R8)

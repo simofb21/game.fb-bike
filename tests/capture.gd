@@ -18,6 +18,27 @@ func launch():
   return
  game.p.settings[1]=2
  game.quality()
+ if "--pedal" in OS.get_cmdline_user_args():
+  game.home()
+  await create_timer(.9).timeout
+  await capture("review-pedal-home")
+  game.set_process(false)
+  game.ui.visible=false
+  game.cam.position=Vector3(-3.43,.88,0)
+  game.cam.look_at(Vector3(0,.88,0))
+  game.cam.h_offset=0.
+  game.cam.v_offset=0.
+  game.cam.fov=31
+  for bike in [0,5,9]:
+   game.p.equip[0]=bike
+   game.preview(game.p.equip)
+   await process_frame
+   for step in 8:
+    game.rider.phase=step*PI/4
+    game.rider.animate(0,0,0,0,false,false)
+    await capture("review-pedal%d-%d"%[bike,step])
+  quit()
+  return
  if "--themes" in OS.get_cmdline_user_args():
   for size in [Vector2i(1040,730),Vector2i(1280,540),Vector2i(360,640)]:
    root.size=size

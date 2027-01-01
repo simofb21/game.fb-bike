@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "design.gdshaderinc"
 uniform bool skinsuit;
+uniform sampler2D badge : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 cloth : source_color;
 uniform vec3 trim : source_color;
 varying vec3 local;
@@ -28,6 +29,11 @@ void fragment(){
   vec2 uv=vec2(local.x/.56+.5,(.704-t)/.41);
   if(uv.x>=0. && uv.x<1. && uv.y>=0. && uv.y<1.)dye=finish_coat(cloth,uv);
   else if(t>.236 && t<.725)dye=mix(cloth,base_ink.rgb,base_ink.a);
+ }
+ if(local.z>0. && motif!=4){
+  vec2 badge_uv=vec2(local.x/.228,(.67-t)/.152)+.5;
+  vec4 mark=texture(badge,badge_uv);
+  if(all(lessThan(abs(badge_uv-.5),vec2(.5)))) dye=mix(dye,mark.rgb,mark.a);
  }
  float knit=sin(345.*local.x)*sin(486.*local.y);
  float tension=exp(-46.*(t-.39)*(t-.39))*.54+.08;

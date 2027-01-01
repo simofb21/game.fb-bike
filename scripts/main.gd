@@ -149,6 +149,7 @@ func preview(e):
  if state=="glasses":
   appearance[7]=tint_preview
   rider.glasses_model=glasses_preview
+ if state=="home": rider.phase=-1.24
  rider.setup(e,appearance,not ((OS.has_feature("web") or OS.has_feature("android")) and state in ["home","ride"] and p.settings[1]<2),profile.race_colours() if state in ["home","ride","look"] else p.designs,state!="ride")
  if state in ["home","ride"]: rider.batch_bike()
  if state in ["workshop","paint"]:

@@ -571,6 +571,25 @@ func endurance(main):
  main.notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
  check(main.world.quality==0 and main.world.active.size()==active and main.world.pool.values().all(func(bucket):return bucket.is_empty()),"memory warning preserves active models")
  main.draw_ride(.1,Race.grade(sim.time))
+func test_pedal_fit(main):
+ var Rider=preload("res://scripts/rider.gd")
+ for bike in R.NAMES[0].size():
+  var rider=Rider.new()
+  main.add_child(rider)
+  rider.setup([bike,0,bike%6,0,0],main.p.look,false)
+  for step in 72:
+   rider.phase=step*TAU/72.
+   rider.animate(0,40.,0.,0.,false,false,380.)
+   for leg in rider.legs:
+    var hip=leg[2].get_shader_parameter("root_joint")
+    var knee=leg[2].get_shader_parameter("bend")
+    var ankle=leg[2].get_shader_parameter("tip")
+    check((leg[1].transform*Rider.CLEAT).is_equal_approx(leg[4].position),"cleat stays clipped in")
+    check((leg[1].transform*Rider.ANKLE).is_equal_approx(ankle),"shin ends inside shoe collar")
+    check(is_equal_approx(hip.distance_to(knee),Rider.LEG_SEGMENT) and is_equal_approx(knee.distance_to(ankle),Rider.LEG_SEGMENT),"leg lengths stay constant")
+    check(knee.z<(hip.z+ankle.z)*.5-.05,"knee stays flexed forward")
+  rider.free()
+
 func test_home_drag(main):
  var initial=main.angle
  main.process_scene(.01)
@@ -811,6 +830,7 @@ func scene_test():
  main.p.coins=260
  main.home()
  test_home_drag(main)
+ test_pedal_fit(main)
  check(main.world.quality==1,"restore studio quality")
  var dash=main.ui.get_child(0)
  for lang in 2:

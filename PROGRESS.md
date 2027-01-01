@@ -343,3 +343,9 @@ Branch `main`, allineato a `origin/main` e pulito prima di questo aggiornamento.
 - Tema chiaro bianco e verde condiviso da menu, officina e pannelli di gara. Tema scuro opzionale in Impostazioni, salvato nel profilo normale. Le vecchie carriere si aprono in chiaro. Anteprime dei colori personalizzati e segnali di pericolo mantengono colori propri.
 - Nuove carrozzerie per furgone e camion, gruppi ottici e dettagli della berlina. Nessuna modifica alle collisioni in questa milestone. tools/capture.sh --themes ha prodotto 24 viste dei menu nei due temi e due viste del traffico, comprese prove verticali simulate a 360×640. Nessun telefono fisico, nessuna misura prestazionale su strada.
 - Godot 4.7 Compatibility, tools/test.sh con 22.051 controlli superati nella copia di lavoro, tools/package-web.sh con 10 file verificati (14,1 MB). Le modifiche locali preesistenti ai salti e ai relativi test rimangono escluse dal commit.
+
+## Assetto del ciclista e pedalata
+
+- Reggisella più alto sulle dieci bici, bacino riferito alla sella, busto più inclinato e gomiti flessi. Aggancio della tacchetta separato dalla caviglia, tallone e calza raccordati. Logo integrato nel tessuto della maglia. Geometria del telaio e fisica di gara invariate.
+- Godot 4.7 Compatibility. tools/capture.sh --pedal ha prodotto una vista della home e 24 viste laterali su Acciaio, Y e Da Crono. Verifiche geometriche su entrambe le gambe in 72 posizioni per ciascuna bici con corporatura standard. Posa stilizzata, nessuna misurazione biomeccanica o prova su dispositivo fisico.
+- tools/test.sh con 27.811 controlli superati nella copia di lavoro, inclusi 5.760 nuovi controlli di pedalata. tools/package-web.sh ha verificato 10 file (14,1 MB). Modifiche preesistenti ai salti e relativi test escluse dal commit.
